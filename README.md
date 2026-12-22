@@ -26,6 +26,20 @@ The main application includes a local procedural Audio Studio:
 
 **No audio uploads or remote generation service are required for these built-in synthesized effects.** Local procedural generation has no per-clip credit meter, but practical clip length, memory, CPU, and storage are limited by the visitor's device. These are synthesized sound designs, not sampled real-world recordings or a library of licensed commercial sound effects. The built-in music pad is a simple synthesized ambience, not a complete song composer.
 
+## Neural Character Voice Engine
+
+The AutoSound Director now has an experimental **on-device neural dialogue renderer**:
+
+- Uses the 15-million-parameter KittenTTS Nano v0.8 ONNX model through Transformers.js in the browser. The model card documents browser WebGPU/WASM support, eight built-in voices, 24 kHz output, and Apache-2.0 model licensing.
+- First use downloads the browser runtime and model assets (the FP32 ONNX file is about 56.8 MB). The browser can cache model assets for later use. A first download requires internet access; generation itself runs locally after the model loads.
+- Reads screenplay lines formatted as `CHARACTER NAME: spoken words`, assigns a stable built-in voice to each detected character, synthesizes the lines, and joins them into a WAV dialogue track.
+- Lets the user preview/download the dialogue track or add it to the local audio session. The existing compatible short-take recorder can include that session audio.
+- No speech API key, account, subscription, per-generation credit meter, or user-managed audio uploads are required.
+
+**Experimental compatibility note:** This is a browser integration, not a verified iPhone certification. iPhone Safari may select WebGPU when available or WASM otherwise; memory, thermal limits, browser support, and first-download reliability must be tested on the actual device. The model is English-only. These are synthesized character voices, not real actor recordings. The voice engine renders existing screenplay dialogue; it does not independently write a screenplay.
+
+The separate Stable Audio Open Small on-device sound-effects model is not integrated yet. It has a mobile-CPU deployment path, but that does not by itself provide a ready-to-use Safari/WebAssembly runtime. Do not describe automatic AI-generated sound effects, music, lip-sync, or full movie assembly as active until those are implemented and tested.
+
 ## Movie production scope at launch
 
 The Movie & Cinematic Studio and Production Toolkit are included in the main application and are not hidden behind a feature flag. They provide a practical pre-production workspace and exportable production packet. The browser can also capture short individual viewport takes on compatible browsers.
