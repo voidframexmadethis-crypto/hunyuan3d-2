@@ -347,7 +347,31 @@ function startRide(){rideActive=true;rideStart=performance.now();controls.enable
 async function exportGlb(){toast('Preparing GLB export…');try{const exporter=new GLTFExporter();const result=await exporter.parseAsync(coasterGroup,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});const safeName=(activeModelName||'3d-model').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'3d-model';download(blob,safeName+'.glb');toast('3D model exported as GLB. Check your Files app.')}catch(e){console.error(e);toast('GLB export failed in this browser.')}} 
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function snapshot(){renderer.render(scene,camera);renderer.domElement.toBlob(b=>{if(b)download(b,'coaster-snapshot.png')})}
-function record(){if(recording)return;if(!renderer.domElement.captureStream||!window.MediaRecorder){toast('This browser does not support canvas video recording.');return}const seconds=Math.min(60,Math.max(5,Number(document.getElementById('takeLength')?.value||60)));const stream=renderer.domElement.captureStream(30);let mime='video/webm';if(MediaRecorder.isTypeSupported('video/mp4'))mime='video/mp4';else if(!MediaRecorder.isTypeSupported(mime)){toast('Video recording format is not supported here.');return}let chunks=[];let rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){toast('Video recording is unavailable on this iPhone browser.');return}recording=true;document.getElementById('recordVideo').textContent='■ Stop this take';rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{recording=false;stream.getTracks().forEach(t=>t.stop());download(new Blob(chunks,{type:mime}),mime==='video/mp4'?'studio-take.mp4':'studio-take.webm');document.getElementById('recordVideo').textContent='● Record video';document.getElementById('recordVideo').onclick=record;toast('Take saved. Record the next shot when ready.')};rec.start();startRide();const timer=setTimeout(()=>{if(rec.state==='recording'){stopRide();rec.stop()}},seconds*1000);document.getElementById('recordVideo').onclick=()=>{clearTimeout(timer);if(rec.state==='recording'){stopRide();rec.stop()}}}
+async function record(){
+ if(recording)return;
+ if(!renderer.domElement.captureStream||!window.MediaRecorder){toast('This browser does not support canvas video recording.');return}
+ const seconds=Math.min(60,Math.max(5,Number(document.getElementById('takeLength')?.value||60)));
+ const stream=renderer.domElement.captureStream(30);let recordAudioContext=null,audioDestination=null;
+ if(audioSession.length&&AudioContextClass){
+  try{
+   recordAudioContext=new AudioContextClass();if(recordAudioContext.state==='suspended')await recordAudioContext.resume();
+   audioDestination=recordAudioContext.createMediaStreamDestination();const audioTrack=audioDestination.stream.getAudioTracks()[0];if(audioTrack)stream.addTrack(audioTrack);
+   let offset=recordAudioContext.currentTime+.12,elapsed=0,clipIndex=0;
+   while(elapsed<seconds&&audioSession.length){
+    const clip=audioSession[clipIndex%audioSession.length],source=recordAudioContext.createBufferSource();source.buffer=clip.buffer;
+    const gain=recordAudioContext.createGain();gain.gain.value=.85;source.connect(gain);gain.connect(audioDestination);gain.connect(recordAudioContext.destination);
+    source.start(offset);offset+=clip.buffer.duration+.08;elapsed=offset-(recordAudioContext.currentTime+.12);clipIndex++;
+   }
+  }catch(e){if(recordAudioContext)recordAudioContext.close();recordAudioContext=null;toast('Video will record without the audio session: '+e.message)}
+ }
+ let mime='video/webm';if(MediaRecorder.isTypeSupported('video/mp4'))mime='video/mp4';else if(!MediaRecorder.isTypeSupported(mime)){stream.getTracks().forEach(t=>t.stop());if(recordAudioContext)recordAudioContext.close();toast('Video recording format is not supported here.');return}
+ let chunks=[],rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){stream.getTracks().forEach(t=>t.stop());if(recordAudioContext)recordAudioContext.close();toast('Video recording is unavailable on this iPhone browser.');return}
+ recording=true;document.getElementById('recordVideo').textContent='■ Stop this take';
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{recording=false;stream.getTracks().forEach(t=>t.stop());if(recordAudioContext)recordAudioContext.close();download(new Blob(chunks,{type:mime}),mime==='video/mp4'?'studio-take.mp4':'studio-take.webm');document.getElementById('recordVideo').textContent='● Record video';document.getElementById('recordVideo').onclick=record;toast(audioDestination?'Take saved with your audio session.':'Take saved. Record the next shot when ready.')};
+ rec.start();startRide();const timer=setTimeout(()=>{if(rec.state==='recording'){stopRide();rec.stop()}},seconds*1000);
+ document.getElementById('recordVideo').onclick=()=>{clearTimeout(timer);if(rec.state==='recording'){stopRide();rec.stop()}};
+}
 
 function buildMovieStoryboard(){
  const idea=document.getElementById('moviePrompt').value.trim();if(idea.length<8){toast('Add a little more of your movie idea first.');return}
@@ -391,10 +415,13 @@ function makeNoiseBuffer(ctx,duration){
  return buffer;
 }
 function audioEnvelope(gain,ctx,start,duration,peak){
+ const attack=Math.max(.002,Math.min(.025,duration*.2));
+ const hold=Math.max(start+attack,start+duration*.55);
+ const release=Math.max(hold+.003,start+duration);
  gain.gain.setValueAtTime(0.0001,start);
- gain.gain.linearRampToValueAtTime(Math.max(.0002,peak),start+Math.min(.04,duration*.15));
- gain.gain.setValueAtTime(Math.max(.0002,peak),Math.max(start+.05,start+duration*.72));
- gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+ gain.gain.linearRampToValueAtTime(Math.max(.0002,peak),start+attack);
+ gain.gain.setValueAtTime(Math.max(.0002,peak),hold);
+ gain.gain.exponentialRampToValueAtTime(.0001,release);
 }
 function addTone(ctx,dest,frequency,endFrequency,start,duration,wave,volume,filterFrequency){
  const osc=ctx.createOscillator(),gain=ctx.createGain();
@@ -629,6 +656,7 @@ function currentProjectData(){
   gamePrompt:document.getElementById('gamePrompt').value,
   movieGenre:document.getElementById('movieGenre').value,movieRuntime:document.getElementById('movieRuntime').value,
   moviePrompt:document.getElementById('moviePrompt').value,takeLength:document.getElementById('takeLength').value,
+  audioPreset:document.getElementById('audioPreset').value,audioDuration:document.getElementById('audioDuration').value,audioIntensity:document.getElementById('audioIntensity').value,audioPitch:document.getElementById('audioPitch').value,voiceText:document.getElementById('voiceText').value,voiceRate:document.getElementById('voiceRate').value,
   movieCast:document.getElementById('movieCast').value,movieLocations:document.getElementById('movieLocations').value,movieScript:document.getElementById('movieScript').value,
   productionChecks:[...document.querySelectorAll('.production-check')].map(x=>x.checked),
   includeCurrentAsset:document.getElementById('includeCurrentAsset').checked,
@@ -681,6 +709,12 @@ async function loadSelectedProject(){
   document.getElementById('movieGenre').value=p.movieGenre||'';
   document.getElementById('movieRuntime').value=p.movieRuntime||'5';
   document.getElementById('moviePrompt').value=p.moviePrompt||'';
+  document.getElementById('audioPreset').value=p.audioPreset||'engine';
+  ['audioDuration','audioIntensity','audioPitch','voiceText','voiceRate'].forEach(k=>{if(p[k]!=null)document.getElementById(k).value=p[k]});
+  document.getElementById('audioDurationValue').textContent=document.getElementById('audioDuration').value+' seconds';
+  document.getElementById('audioIntensityValue').textContent=document.getElementById('audioIntensity').value+'%';
+  document.getElementById('audioPitchValue').textContent=document.getElementById('audioPitch').value+'%';
+  document.getElementById('voiceRateValue').textContent=Number(document.getElementById('voiceRate').value).toFixed(1)+'×';
   document.getElementById('movieCast').value=p.movieCast||'';
   document.getElementById('movieLocations').value=p.movieLocations||'';
   document.getElementById('movieScript').value=p.movieScript||'';
