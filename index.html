@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#090d18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Hunyuan Studio — Mobile 3D Lab</title>
+<title>3D Studio — Create Anything in 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -70,13 +70,13 @@ body.studio-ready .prompt-entry{display:none}
 </head>
 <body>
 <section id="promptEntry" class="prompt-entry">
- <div class="entry-brand"><span class="entry-mark">✦</span><span>HUNYUAN <i>STUDIO</i></span></div>
+ <div class="entry-brand"><span class="entry-mark">✦</span><span>3D <i>STUDIO</i></span></div>
  <div class="entry-copy"><span class="entry-kicker">ONE GENERATOR · ANY 3D CREATION</span><h1>What should we build?</h1><p>Describe any object, vehicle, creature, building, environment or ride. The same 3D generator handles the request.</p></div>
  <textarea id="prompt" class="entry-prompt" aria-label="Describe what you want to create" placeholder="A giant snake-themed monster truck with detailed scales, huge tires, glowing eyes and chrome details..."></textarea>
  <div class="entry-status"><span class="pulse-dot"></span><span id="entryStatus">Start typing. Your studio is standing by.</span></div>
  <div class="holo holo-a"></div><div class="holo holo-b"></div><div class="holo holo-c"></div>
 </section>
-<header><div class="brand"><div class="logo">H</div><div><strong>HUNYUAN STUDIO</strong><small>Mobile 3D Lab</small></div></div><div class="status">● CREATIVE MODE</div></header>
+<header><div class="brand"><div class="logo">3D</div><div><strong>3D STUDIO</strong><small>Creative Production Suite</small></div></div><div class="status">● CREATIVE MODE</div></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Your all-purpose 3D creation studio</div><h1>Create anything.<br><span style="background:linear-gradient(90deg,#6ce5ef,#a78bfa,#ff86bd);background-clip:text;color:transparent">Build it in 3D.</span></h1><p>Generate vehicles, creatures, buildings, objects, environments and roller coasters in one shared modeling workspace. Games and movies can reuse the same creations.</p></div><div class="hero-tag">✦ iPhone-first interface</div></section>
 <div class="workspace">
@@ -167,11 +167,32 @@ body.studio-ready .prompt-entry{display:none}
  </div>
  <div class="movie-actions"><button class="accent" id="buildStoryboard">✦ Build movie storyboard</button><button id="downloadStoryboard">⇩ Save storyboard</button></div>
  <div class="storyboard" id="storyboard" aria-live="polite"><b>YOUR MOVIE STORYBOARD</b><p>Choose a movie idea and build a storyboard. Your current 3D creation is included only if you leave the opt-in box checked.</p><ol id="storyboardList"></ol></div>
+
+ <div class="section-line"></div>
+ <div class="movie-head"><h2>🎥 Production Toolkit</h2><span>PRE-PRODUCTION · SHOT PLANNING</span></div>
+ <p class="movie-note">Build a production packet alongside your storyboard. Everything here works locally in your browser and exports as a portable text file.</p>
+ <div class="movie-grid">
+  <div class="movie-field"><label for="movieCast">CAST & CHARACTER NOTES</label><textarea id="movieCast" placeholder="Lead explorer — brave but impulsive\nThe creature — ancient guardian..."></textarea></div>
+  <div class="movie-field"><label for="movieLocations">LOCATIONS & SETS</label><textarea id="movieLocations" placeholder="Abandoned city, underground temple, coastal village..."></textarea></div>
+  <div class="movie-field" style="grid-column:1/-1"><label for="movieScript">SCRIPT, DIALOGUE & SCENE NOTES</label><textarea id="movieScript" style="min-height:125px" placeholder="Paste or write screenplay pages, dialogue, action, and scene directions here."></textarea></div>
+ </div>
+ <div class="movie-grid">
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Lock story and screenplay draft"> Lock story and screenplay draft</label>
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Confirm cast and character designs"> Confirm cast and character designs</label>
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Prepare locations and sets"> Prepare locations and sets</label>
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Create or approve 3D assets"> Create or approve 3D assets</label>
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Record and review each shot"> Record and review each shot</label>
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Add dialogue, voice, sound and music"> Add dialogue, voice, sound and music</label>
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Edit, composite and color grade"> Edit, composite and color grade</label>
+  <label class="asset-choice"><input type="checkbox" class="production-check" value="Export and quality-check final film"> Export and quality-check final film</label>
+ </div>
+ <div class="movie-actions"><button class="accent" id="downloadProductionPack">⇩ Export complete production pack</button></div>
+ <p class="movie-note" id="productionStatus" aria-live="polite">Production packet includes your storyboard, scene schedule, cast, locations, script notes, and checklist. It does not claim to render or assemble a finished film.</p>
  <p class="movie-note"><b>Long-film workflow:</b> Three-hour productions are planned as many separate shots and scenes, not one giant recording. This browser prototype records individual takes up to 60 seconds; automatic multi-hour rendering, AI scene generation, voice acting, music, and one-click film assembly are future build stages. iPhone browser memory, storage, and background limits make one uninterrupted three-hour capture unreliable.</p>
 </section>
 \n<div class="bottom-grid"><div class="mini"><b>01 · Model</b><span>Generate vehicles, creatures, buildings, props, environments or rides from one prompt.</span></div><div class="mini"><b>02 · Refine</b><span>Orbit, zoom, change detail and regenerate quickly from an updated description.</span></div><div class="mini"><b>03 · Reuse</b><span>Export GLB models for your games, movies and other 3D projects.</span></div></div>
 </main>
-<footer>HUNYUAN STUDIO · MOBILE CREATIVE PROTOTYPE · Built for touch</footer>
+<footer>3D STUDIO · MOBILE CREATIVE PROTOTYPE · Built for touch</footer>
 <div class="toast" id="toast"></div>
 <script type="module">
 import * as THREE from 'three';
@@ -289,14 +310,30 @@ function buildMovieStoryboard(){
  const list=[];for(let i=0;i<totalShots;i++){const beat=beats[i%beats.length];const minute=Math.floor(i*runtime/totalShots);list.push('Scene '+String(i+1).padStart(2,'0')+' · '+String(minute).padStart(2,'0')+':00 · '+beat+(include&&i===Math.floor(totalShots*.45)?' [YOUR 3D MODEL: MARKED FOR INCLUSION]':''));}
  if(include&&!list.some(x=>x.includes('[YOUR 3D MODEL')))list.splice(Math.floor(list.length/2),0,'Featured scene · YOUR CURRENT 3D MODEL: MARKED FOR INCLUSION');
  const assetLine=include?'Current 3D creation: YES — marked for inclusion in the production plan.':'Current 3D creation: NO — excluded by user choice.';
- storyboardText='HUNYUAN STUDIO — MOVIE STORYBOARD\nGenre: '+genre+'\nTarget runtime: '+runtime+' minutes\nStory idea: '+idea+'\n'+assetLine+'\n\n'+list.join('\n')+'\n\nProduction note: storyboard plan only; model compositing into rendered movie scenes, AI-generated scenes, dialogue, voice, music, long-form rendering and automatic assembly are not yet implemented.';
+ storyboardText='3D STUDIO — MOVIE STORYBOARD\nGenre: '+genre+'\nTarget runtime: '+runtime+' minutes\nStory idea: '+idea+'\n'+assetLine+'\n\n'+list.join('\n')+'\n\nProduction note: storyboard plan only; model compositing into rendered movie scenes, AI-generated scenes, dialogue, voice, music, long-form rendering and automatic assembly are not yet implemented.';
  document.getElementById('storyboardList').innerHTML=list.map(x=>'<li>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</li>').join('');
  document.querySelector('#storyboard > p').textContent=runtime+'-minute '+genre+' plan · '+totalShots+' planned scenes. '+assetLine;
  toast('Your movie storyboard is ready.');
 }
 document.getElementById('buildStoryboard').onclick=buildMovieStoryboard;
 document.getElementById('downloadStoryboard').onclick=()=>{if(!storyboardText){toast('Build your storyboard first.');return}download(new Blob([storyboardText],{type:'text/plain;charset=utf-8'}),'movie-storyboard.txt');toast('Storyboard saved.')};
-\ndocument.getElementById('build').onclick=buildCoaster;
+\
+document.getElementById('downloadProductionPack').onclick=()=>{
+ const idea=document.getElementById('moviePrompt').value.trim();
+ if(idea.length<8){toast('Add your movie idea and build its storyboard first.');return}
+ const genre=document.getElementById('movieGenre').value||'Unspecified';
+ const runtime=document.getElementById('movieRuntime').value+' minutes';
+ const cast=document.getElementById('movieCast').value.trim()||'Not added yet';
+ const locations=document.getElementById('movieLocations').value.trim()||'Not added yet';
+ const script=document.getElementById('movieScript').value.trim()||'No screenplay or dialogue notes added yet.';
+ const scenes=[...document.querySelectorAll('#storyboardList li')].map((x,i)=>String(i+1).padStart(2,'0')+'. '+x.textContent);
+ const checks=[...document.querySelectorAll('.production-check')].map(x=>(x.checked?'[x] ':'[ ] ')+x.value);
+ const currentAsset=document.getElementById('includeCurrentAsset').checked?'Marked for inclusion in the plan':'Not included';
+ const pack=['3D STUDIO — MOVIE PRODUCTION PACK','==================================','Genre: '+genre,'Target runtime: '+runtime,'Story idea:',idea,'','CURRENT 3D ASSET',currentAsset,'','CAST & CHARACTER NOTES',cast,'','LOCATIONS & SETS',locations,'','SCREENPLAY / DIALOGUE / SCENE NOTES',script,'','SCENE & STORYBOARD PLAN',scenes.length?scenes.join('\\n'):'Build the storyboard to populate the scene plan.','','PRODUCTION CHECKLIST',checks.join('\\n'),'','SHOT CAPTURE NOTE','The browser can record individual short takes when supported. Review each saved take and assemble/edit them in a suitable video editor.','', 'IMPLEMENTATION NOTE','This packet is a local pre-production organizer. It does not generate AI footage, voice acting, music, or a finished feature film, and it does not automatically composite GLB assets into rendered scenes.'].join('\\n');
+ const blob=new Blob([pack],{type:'text/plain;charset=utf-8'});download(blob,'3d-studio-movie-production-pack.txt');
+ document.getElementById('productionStatus').textContent='Production pack exported. Your notes and checklist were included.';toast('Movie production pack exported.');
+};
+ndocument.getElementById('build').onclick=buildCoaster;
 document.getElementById('generateModel').onclick=generateFromStudioPrompt;
 document.getElementById('modelDetail').oninput=e=>document.getElementById('detailVal').textContent=e.target.value+' / 5';
 document.getElementById('cameraMode').onchange=e=>{cameraMode=e.target.value;if(rideActive){rideActive=false;startRide()}};
@@ -446,7 +483,7 @@ function exportProjectBackup(){
 async function importProjectBackupFile(file){
  try{
   const p=JSON.parse(await file.text());
-  if(!p||p.format!=='hunyuan-studio-project'||!p.name)throw new Error('This is not a Hunyuan Studio project backup.');
+  if(!p||p.format!=='hunyuan-studio-project'||!p.name)throw new Error('This is not a 3D Studio project backup.');
   p.id='project-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);p.savedAt=new Date().toISOString();
   await projectTransaction('readwrite',store=>store.put(p));document.getElementById('projectName').value=p.name;
   await refreshSavedProjects(p.id);toast('Project backup imported into this browser.');
