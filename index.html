@@ -467,6 +467,7 @@ function analyzeAutoAudioProduction(){
  autoAudioCueData=cues;document.getElementById('autoAudioSummary').textContent=cues.length+' AUTOMATIC AUDIO CUES · '+speakers.length+' SPEAKING ROLES';
  document.getElementById('autoAudioIntro').textContent='Analyzed '+source.length+' characters across your movie, cast, 3D and game prompts. Dialogue roles are detected from screenplay lines formatted as CHARACTER NAME: spoken words.';
  document.getElementById('exportAutoAudio').disabled=false;
+ document.getElementById('generateAutoAudio').disabled=false;
 }
 document.getElementById('analyzeAutoAudio').onclick=analyzeAutoAudioProduction;
 
