@@ -282,6 +282,19 @@ body.studio-ready .prompt-entry{display:none}
  <div class="movie-actions"><button class="accent" id="downloadProductionPack">⇩ Export complete production pack</button></div>
  <p class="movie-note" id="productionStatus" aria-live="polite">Production packet includes your storyboard, scene schedule, cast, locations, script notes, and checklist. It does not claim to render or assemble a finished film.</p>
  <p class="movie-note"><b>Long-film workflow:</b> Three-hour productions are planned as many separate shots and scenes, not one giant recording. This browser prototype records individual takes up to 60 seconds; automatic multi-hour rendering, AI scene generation, voice acting, music, and one-click film assembly are future build stages. iPhone browser memory, storage, and background limits make one uninterrupted three-hour capture unreliable.</p>
+
+ <div class="section-line"></div>
+ <div class="movie-head"><h2>🎞️ Movie Shot Recorder & Editor</h2><span>LOCAL VIDEO PRODUCTION</span></div>
+ <p class="movie-note">Record separate shots from the current 3D scene, review them, then assemble the recorded clips into one movie file. Your clips stay in this browser session until you export them.</p>
+ <div class="movie-grid">
+  <div class="movie-field"><label for="movieShotName">SHOT NAME</label><input id="movieShotName" type="text" value="Opening scene" placeholder="Name this shot"></div>
+  <div class="movie-field"><label for="movieShotLength">MAXIMUM SHOT LENGTH</label><select id="movieShotLength"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60" selected>60 seconds</option></select></div>
+ </div>
+ <div class="movie-actions"><button class="accent" id="movieRecordShot">● Record movie shot</button><button id="movieStopShot" disabled>■ Stop shot</button><button id="movieClearShots">Clear shot list</button></div>
+ <p class="movie-note" id="movieRecorderStatus" aria-live="polite">Ready to record. Video format depends on browser support.</p>
+ <div class="storyboard"><b>RECORDED MOVIE SHOTS</b><ol id="movieRecordedShots"><li>No shots recorded yet.</li></ol></div>
+ <div class="movie-actions"><button class="accent" id="movieAssembleExport" disabled>🎬 Assemble & export finished movie</button></div>
+ <p class="movie-note" id="movieAssemblyStatus" aria-live="polite">Record at least one shot to enable movie assembly. Longer films should be built from manageable clips.</p>
 </section>
 
 
@@ -488,6 +501,95 @@ async function record(){
  rec.start();startRide();const timer=setTimeout(()=>{if(rec.state==='recording'){stopRide();rec.stop()}},seconds*1000);
  document.getElementById('recordVideo').onclick=()=>{clearTimeout(timer);if(rec.state==='recording'){stopRide();rec.stop()}};
 }
+
+
+/* Local movie shot recorder and sequential clip assembly. */
+const movieRecordedTakes=[];
+let movieShotRecorder=null,movieShotChunks=[],movieShotStream=null,movieShotTimer=null,movieShotAudioContext=null;
+function movieSafeName(value){return String(value||'movie').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'movie'}
+function movieVideoMime(){const options=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];return options.find(type=>MediaRecorder.isTypeSupported(type))||''}
+function renderMovieTakeList(){
+ const list=document.getElementById('movieRecordedShots');list.replaceChildren();
+ if(!movieRecordedTakes.length){const li=document.createElement('li');li.textContent='No shots recorded yet.';list.append(li)}
+ movieRecordedTakes.forEach((take,index)=>{
+  const li=document.createElement('li'),label=document.createElement('span'),play=document.createElement('button'),remove=document.createElement('button');
+  label.textContent=take.name+' · '+take.duration+' sec · '+take.extension+' ';
+  play.type='button';play.textContent='Preview';play.onclick=()=>{const url=URL.createObjectURL(take.blob);const win=window.open(url,'_blank');if(!win){const a=document.createElement('a');a.href=url;a.download=take.filename;a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  remove.type='button';remove.textContent='Remove';remove.onclick=()=>{movieRecordedTakes.splice(index,1);renderMovieTakeList()};
+  li.append(label,play,remove);list.append(li);
+ });
+ document.getElementById('movieAssembleExport').disabled=!movieRecordedTakes.length;
+}
+async function startMovieShot(){
+ if(movieShotRecorder&&movieShotRecorder.state==='recording')return;
+ const canvas=renderer?.domElement;
+ if(!canvas?.captureStream||!window.MediaRecorder){document.getElementById('movieRecorderStatus').textContent='This browser does not support local 3D video recording.';return}
+ const mime=movieVideoMime();if(!mime){document.getElementById('movieRecorderStatus').textContent='No supported MP4 or WebM video format is available in this browser.';return}
+ const seconds=Math.max(5,Math.min(60,Number(document.getElementById('movieShotLength').value)||60));
+ const stream=canvas.captureStream(30);movieShotStream=stream;movieShotAudioContext=null;
+ if(audioSession.length&&AudioContextClass){
+  try{
+   movieShotAudioContext=new AudioContextClass();if(movieShotAudioContext.state==='suspended')await movieShotAudioContext.resume();
+   const destination=movieShotAudioContext.createMediaStreamDestination();stream.addTrack(destination.stream.getAudioTracks()[0]);
+   let at=movieShotAudioContext.currentTime+.15,elapsed=0,index=0;
+   while(elapsed<seconds&&audioSession.length){const clip=audioSession[index%audioSession.length],source=movieShotAudioContext.createBufferSource(),gain=movieShotAudioContext.createGain();source.buffer=clip.buffer;gain.gain.value=.85;source.connect(gain);gain.connect(destination);source.start(at);at+=clip.buffer.duration+.08;elapsed=at-(movieShotAudioContext.currentTime+.15);index++}
+  }catch(e){if(movieShotAudioContext)movieShotAudioContext.close();movieShotAudioContext=null}
+ }
+ try{movieShotRecorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){stream.getTracks().forEach(track=>track.stop());if(movieShotAudioContext)movieShotAudioContext.close();document.getElementById('movieRecorderStatus').textContent='Could not start recording: '+e.message;return}
+ movieShotChunks=[];const name=document.getElementById('movieShotName').value.trim()||('Scene '+(movieRecordedTakes.length+1));
+ movieShotRecorder.ondataavailable=e=>{if(e.data?.size)movieShotChunks.push(e.data)};
+ movieShotRecorder.onerror=()=>{document.getElementById('movieRecorderStatus').textContent='The browser interrupted this recording.';finishMovieShotCleanup()};
+ movieShotRecorder.onstop=()=>{
+  const blob=new Blob(movieShotChunks,{type:mime}),extension=mime.includes('mp4')?'mp4':'webm',filename=movieSafeName(document.getElementById('projectName')?.value||'movie')+'-'+movieSafeName(name)+'.'+extension;
+  if(blob.size){const duration=Math.max(1,Math.round(blob.size/(mime.includes('mp4')?180000:150000)));movieRecordedTakes.push({name,blob,filename,extension,duration});renderMovieTakeList();document.getElementById('movieRecorderStatus').textContent='Saved '+name+' to the temporary movie shot list. Export the finished movie before closing this page.'}
+  finishMovieShotCleanup();
+ };
+ movieShotRecorder.start(250);document.getElementById('movieRecordShot').disabled=true;document.getElementById('movieStopShot').disabled=false;
+ document.getElementById('movieRecorderStatus').textContent='Recording “'+name+'”…';startRide();
+ movieShotTimer=setTimeout(()=>stopMovieShot(),seconds*1000);
+}
+function finishMovieShotCleanup(){
+ clearTimeout(movieShotTimer);movieShotTimer=null;if(movieShotStream)movieShotStream.getTracks().forEach(track=>track.stop());movieShotStream=null;
+ if(movieShotAudioContext){movieShotAudioContext.close().catch(()=>{});movieShotAudioContext=null}
+ document.getElementById('movieRecordShot').disabled=false;document.getElementById('movieStopShot').disabled=true;
+}
+function stopMovieShot(){
+ clearTimeout(movieShotTimer);if(movieShotRecorder&&movieShotRecorder.state==='recording'){stopRide();movieShotRecorder.stop()}else finishMovieShotCleanup();
+}
+async function assembleMovieTakes(){
+ const status=document.getElementById('movieAssemblyStatus');if(!movieRecordedTakes.length)return;
+ if(!window.MediaRecorder){status.textContent='This browser cannot assemble video locally.';return}
+ const mime=movieVideoMime();if(!mime){status.textContent='No supported output video format is available.';return}
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d');
+ const stream=canvas.captureStream(30),audioCtx=AudioContextClass?new AudioContextClass():null;let audioDestination=null;
+ if(audioCtx){try{audioDestination=audioCtx.createMediaStreamDestination();stream.addTrack(audioDestination.stream.getAudioTracks()[0]);if(audioCtx.state==='suspended')await audioCtx.resume()}catch(e){audioDestination=null}}
+ const chunks=[];let recorder;
+ try{recorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();status.textContent='Could not start movie export: '+e.message;return}
+ status.textContent='Assembling '+movieRecordedTakes.length+' shot(s) into one movie. Keep this page open until export finishes…';
+ recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+ recorder.onerror=()=>{status.textContent='Movie assembly stopped because the browser reported an error.';stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close()};
+ recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),extension=mime.includes('mp4')?'mp4':'webm',filename=movieSafeName(document.getElementById('projectName')?.value||'my-movie')+'-complete.'+extension;download(blob,filename);stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();status.textContent='Finished movie exported as '+extension.toUpperCase()+'. On iPhone, use the share/download controls to save it, then upload it yourself wherever you choose.'};
+ recorder.start(500);
+ try{
+  for(let i=0;i<movieRecordedTakes.length;i++){
+   const take=movieRecordedTakes[i],video=document.createElement('video'),url=URL.createObjectURL(take.blob);
+   video.src=url;video.muted=!audioDestination;video.playsInline=true;video.preload='auto';
+   await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Could not read '+take.name));video.load()});
+   if(audioDestination){try{const source=audioCtx.createMediaElementSource(video);source.connect(audioDestination);source.connect(audioCtx.destination)}catch(e){}}
+   await video.play();
+   await new Promise(resolve=>{
+    const draw=()=>{if(video.ended||video.paused){resolve();return}ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/video.videoWidth,canvas.height/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;ctx.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);requestAnimationFrame(draw)};
+    draw();video.onended=resolve;
+   });
+   video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);
+  }
+  recorder.stop();
+ }catch(e){if(recorder.state!=='inactive')recorder.stop();status.textContent='Could not assemble the complete movie: '+e.message}
+}
+document.getElementById('movieRecordShot').addEventListener('click',startMovieShot);
+document.getElementById('movieStopShot').addEventListener('click',stopMovieShot);
+document.getElementById('movieClearShots').addEventListener('click',()=>{if(movieShotRecorder?.state==='recording')stopMovieShot();movieRecordedTakes.splice(0);renderMovieTakeList();document.getElementById('movieRecorderStatus').textContent='Movie shot list cleared.'});
+document.getElementById('movieAssembleExport').addEventListener('click',assembleMovieTakes);
 
 function buildMovieStoryboard(){
  const idea=document.getElementById('moviePrompt').value.trim();if(idea.length<8){toast('Add a little more of your movie idea first.');return}
