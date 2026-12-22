@@ -113,6 +113,17 @@ body.studio-ready .prompt-entry{display:none}
 .audio-session p{font-size:10px;color:#91a5b9;line-height:1.5;margin:6px 0 0}
 @media(max-width:600px){.audio-grid{grid-template-columns:1fr}.audio-studio{padding:14px}}
 
+
+/* Free local intro/outro maker */
+.intro-maker{margin-top:14px;background:linear-gradient(145deg,#111b2b,#080f19);border:1px solid #2a4052;border-radius:20px;padding:17px}
+.intro-maker .intro-preview{width:100%;aspect-ratio:16/9;display:block;background:#03070d;border:1px solid #294354;border-radius:14px;margin:12px 0;object-fit:contain}
+.intro-maker .intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.intro-maker input,.intro-maker select{width:100%;background:#0a1422;border:1px solid #30445c;border-radius:11px;padding:12px;color:#f3f6ff;font-size:14px}
+.intro-maker .intro-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.intro-maker .intro-actions button{flex:1;min-width:130px}
+.intro-maker .intro-status{font-size:11px;color:#a8c4d2;line-height:1.5;margin-top:10px}
+@media(max-width:560px){.intro-maker .intro-grid{grid-template-columns:1fr}.intro-maker{padding:14px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
@@ -289,6 +300,22 @@ body.studio-ready .prompt-entry{display:none}
  <div class="audio-buttons"><button class="accent" id="previewVoice">▶ Preview dialogue</button><button id="stopVoice">■ Stop voice</button></div>
  <p class="audio-status" id="audioStatus" role="status" aria-live="polite">Ready. Audio effects are synthesized locally with browser audio processing. Generated clips can be downloaded as WAV.</p>
  <p class="audio-status">Unlimited local sound-effect generation means no per-clip credit meter or service quota. Your device's memory, processing power and available storage still set practical limits. These are original synthesized effects, not recordings of real engines or licensed sound libraries.</p>
+</section>
+
+
+<section class="intro-maker" id="freeIntroStudio">
+ <div class="movie-head"><h2>✨ Free Intro & Outro Maker</h2><span>LOCAL VIDEO · NO CREDITS</span></div>
+ <p class="sub" style="margin:7px 0 0">Create a short animated title reveal right in this browser. Rendering happens on the device; no paid video-generation service or upload is involved.</p>
+ <div class="intro-grid">
+  <div><label class="field-label" for="introTitle">MAIN TITLE</label><input id="introTitle" maxlength="64" value="YOUR CREATION"></div>
+  <div><label class="field-label" for="introSubtitle">SUBTITLE</label><input id="introSubtitle" maxlength="100" value="A 3D STUDIO PRODUCTION"></div>
+  <div><label class="field-label" for="introStyle">VISUAL STYLE</label><select id="introStyle"><option value="cinematic">Cinematic glow</option><option value="neon">Neon energy</option><option value="cosmic">Cosmic space</option><option value="minimal">Clean minimal</option></select></div>
+  <div><label class="field-label" for="introDuration">DURATION</label><select id="introDuration"><option value="5">5 seconds</option><option value="8" selected>8 seconds</option><option value="10">10 seconds</option><option value="12">12 seconds</option></select></div>
+ </div>
+ <canvas id="introPreview" class="intro-preview" width="1280" height="720" aria-label="Animated intro preview"></canvas>
+ <div class="intro-actions"><button class="primary" id="introPreviewButton">▶ Preview animation</button><button class="accent" id="introExportButton">⇩ Export video</button><button id="introOutroButton">Switch to outro</button></div>
+ <p class="intro-status" id="introStatus" role="status" aria-live="polite">Ready. Preview or export a locally rendered 16:9 title animation. Video format depends on browser support.</p>
+ <p class="hint">This is a free, locally rendered motion-graphics tool—not neural text-to-video. Export requires browser canvas capture and MediaRecorder support. Longer or higher-resolution productions depend on the device's performance.</p>
 </section>
 
 <div class="bottom-grid"><div class="mini"><b>01 · Model</b><span>Generate vehicles, creatures, buildings, props, environments or rides from one prompt.</span></div><div class="mini"><b>02 · Refine</b><span>Orbit, zoom, change detail and regenerate quickly from an updated description.</span></div><div class="mini"><b>03 · Reuse</b><span>Export GLB models for your games, movies and other 3D projects.</span></div></div>
@@ -1085,6 +1112,52 @@ openProjectDb().then(async()=>{
  else localStatus('IndexedDB is ready. This browser does not expose a persistent-storage protection request; export backups for extra safety.');
  await refreshSavedProjects();
 }).catch(e=>localStatus('Local project storage is unavailable: '+e.message+'. You can still export project backups.'));
+
+
+/* Free Intro & Outro Maker: all rendering and recording stay in this browser. */
+(()=>{
+ const canvas=document.getElementById('introPreview');if(!canvas)return;
+ const ctx=canvas.getContext('2d');const title=document.getElementById('introTitle'),subtitle=document.getElementById('introSubtitle'),style=document.getElementById('introStyle'),duration=document.getElementById('introDuration'),status=document.getElementById('introStatus'),modeButton=document.getElementById('introOutroButton');
+ let outro=false,raf=0,started=0,recording=false;
+ const palettes={cinematic:['#07111f','#55ddeb','#a78bfa'],neon:['#10051b','#ff4fb8','#57f2ff'],cosmic:['#08051b','#a78bfa','#55ddeb'],minimal:['#101820','#e8f1f7','#9fb8c8']};
+ function draw(t){
+  const [bg,a,b]=palettes[style.value]||palettes.cinematic,w=canvas.width,h=canvas.height;
+  const p=Math.max(0,Math.min(1,t/Number(duration.value))),ease=1-Math.pow(1-p,3);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  const glow=ctx.createRadialGradient(w/2,h/2,20,w/2,h/2,Math.max(w,h)*.72);glow.addColorStop(0,a+'38');glow.addColorStop(1,bg);ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<48;i++){const x=(i*197+Math.sin(t*.6+i)*80)%w,y=(i*113+Math.cos(t*.45+i)*55)%h;ctx.globalAlpha=.15+.25*(.5+.5*Math.sin(t*1.4+i));ctx.fillStyle=i%2?a:b;ctx.beginPath();ctx.arc(x,y,(i%3)+1,0,Math.PI*2);ctx.fill()}
+  ctx.globalAlpha=1;
+  const entering=outro?Math.max(0,1-p*1.35):Math.min(1,p*1.8);
+  const scale=.78+.22*ease,alpha=Math.min(1,entering*1.6);
+  ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.globalAlpha=alpha;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const main=(title.value.trim()||'YOUR CREATION').toUpperCase();
+  const fontSize=Math.min(94,Math.max(38,900/main.length));
+  ctx.shadowColor=a;ctx.shadowBlur=style.value==='minimal'?8:38;ctx.fillStyle='#f4fbff';ctx.font='700 '+fontSize+'px system-ui, sans-serif';ctx.fillText(main,0,-25,w*.86);
+  ctx.shadowBlur=12;ctx.fillStyle=b;ctx.font='500 25px system-ui, sans-serif';ctx.letterSpacing='5px';ctx.fillText((subtitle.value||'').toUpperCase(),0,65,w*.86);
+  ctx.restore();
+  const lineW=w*.56*ease;ctx.strokeStyle=a;ctx.lineWidth=3;ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(w/2-lineW/2,h*.64);ctx.lineTo(w/2+lineW/2,h*.64);ctx.stroke();ctx.globalAlpha=1;
+ }
+ function animate(){const elapsed=(performance.now()-started)/1000;draw(elapsed);if(elapsed<Number(duration.value))raf=requestAnimationFrame(animate);else draw(Number(duration.value))}
+ function preview(){cancelAnimationFrame(raf);started=performance.now();animate();status.textContent='Preview playing. Your title animation is rendered locally.'}
+ document.getElementById('introPreviewButton').addEventListener('click',preview);
+ [title,subtitle,style,duration].forEach(el=>el.addEventListener('input',()=>draw(Number(duration.value)*.35)));
+ modeButton.addEventListener('click',()=>{outro=!outro;modeButton.textContent=outro?'Switch to intro':'Switch to outro';status.textContent=outro?'Outro mode: title fades away at the end.':'Intro mode: title reveals into the scene.';draw(Number(duration.value)*.35)});
+ document.getElementById('introExportButton').addEventListener('click',async()=>{
+  if(recording)return;
+  if(!canvas.captureStream||!window.MediaRecorder){status.textContent='This browser does not support local canvas video recording. Preview still works.';return}
+  const stream=canvas.captureStream(30),types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'],mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+  if(!mime){status.textContent='No supported video recording format was found in this browser.';return}
+  let chunks=[];let recorder;
+  try{recorder=new MediaRecorder(stream,{mimeType:mime});recording=true;document.getElementById('introExportButton').disabled=true;status.textContent='Rendering and recording your intro on this device…';
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+   recorder.onerror=()=>{recording=false;document.getElementById('introExportButton').disabled=false;status.textContent='The browser stopped the local recording.'};
+   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(outro?'3d-studio-outro':'3d-studio-intro')+'.'+(mime.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);stream.getTracks().forEach(track=>track.stop());recording=false;document.getElementById('introExportButton').disabled=false;status.textContent='Video exported from this device. Keep the downloaded file as your backup.'};
+   recorder.start(250);started=performance.now();animate();setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop()},Number(duration.value)*1000+150);
+  }catch(e){stream.getTracks().forEach(track=>track.stop());recording=false;document.getElementById('introExportButton').disabled=false;status.textContent='Could not record on this device: '+e.message}
+ });
+ draw(2);
+})();
 
 init();
 </script>
