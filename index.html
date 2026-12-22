@@ -215,6 +215,19 @@ body.studio-ready .prompt-entry{display:none}
  <div class="audio-session" aria-live="polite"><b id="autoAudioSummary">READY TO ANALYZE</b><p id="autoAudioIntro">The director identifies human dialogue, speakers, vehicles, impacts, movement, coaster activity, weather, crowds and ambience.</p><ol id="autoAudioCues"></ol></div>
  <p class="movie-note" id="autoAudioTruth">This creates an automatic sound and dialogue plan, not audio recordings. Final playback requires licensed recorded assets or a connected neural voice and sound-generation engine. Local oscillator effects are not used as substitutes in this director.</p>
 </section>
+</section>
+<section class="audio-studio" id="neuralVoiceStudio">
+ <div class="movie-head"><h2>🗣️ Neural Character Voice Engine</h2><span>ON-DEVICE AI SPEECH</span></div>
+ <p class="sub" style="margin:7px 0 0">Generate real neural character dialogue from your screenplay. The small KittenTTS model runs in the browser; voices are assigned consistently by character name. First use downloads the model and runtime, then the browser can cache them.</p>
+ <div class="audio-buttons"><button class="accent" id="generateNeuralDialogue">✦ Generate all detected character dialogue</button><button id="downloadNeuralDialogue" disabled>⇩ Download dialogue WAV</button><button id="addNeuralDialogueToSession" disabled>＋ Add to movie audio</button></div>
+ <div class="audio-session">
+  <b id="neuralVoiceSummary">NEURAL VOICE ENGINE NOT LOADED</b>
+  <p id="neuralVoiceStatus" role="status" aria-live="polite">Ready to load the 15M-parameter KittenTTS Nano model (about 57 MB). The model is English-only and requires an internet connection for its first download. No account, API key or generation credits.</p>
+  <audio id="neuralDialoguePlayer" controls preload="none" style="display:none;width:100%;margin-top:12px"></audio>
+  <ol id="neuralDialogueLines"></ol>
+ </div>
+ <p class="movie-note">This creates synthesized AI speech, not recordings of real actors. Dialogue is read from screenplay lines formatted as CHARACTER NAME: spoken words. Eight built-in voices can be assigned consistently to detected characters. Generated dialogue can be added to the local audio session and included in compatible short video takes. Sound-effect and music generation are separate future integration work; this voice engine does not pretend to generate those.</p>
+</section>
 <section class="audio-studio" id="audioStudio">
  <div class="movie-head"><h2>🎧 Audio Studio</h2><span>LOCAL SOUND DESIGN · WAV EXPORT</span></div>
  <p class="sub" style="margin:7px 0 0">Create original sound effects directly in your browser. No sound-file uploads, API keys, subscriptions or generation credits. Build effects, preview them, and export WAV files.</p>
@@ -452,6 +465,129 @@ document.getElementById('exportAutoAudio').onclick=()=>{
  lines.push('Audio source requirement: use licensed recordings or a real neural audio / voice engine. Do not substitute oscillator placeholders for final production audio.');
  download(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),'3d-studio-autosound-cue-sheet.txt');
 };
+/* Neural dialogue engine: KittenTTS ONNX inference runs locally in the browser. */
+let neuralSpeechPipeline=null,neuralSpeechLoadPromise=null,neuralDialogueBlob=null,neuralDialogueBuffer=null;
+const neuralModelId='onnx-community/KittenTTS-Nano-v0.8-ONNX';
+const neuralVoiceNames=['Bella','Jasper','Luna','Bruno','Rosie','Hugo','Kiki','Leo'];
+const neuralVoiceIds=['expr-voice-2-f','expr-voice-2-m','expr-voice-3-f','expr-voice-3-m','expr-voice-4-f','expr-voice-4-m','expr-voice-5-f','expr-voice-5-m'];
+function neuralStatus(message){document.getElementById('neuralVoiceStatus').textContent=message}
+function parseNeuralDialogue(){
+ const script=document.getElementById('movieScript').value||'';
+ const lines=[],seen=new Set();
+ script.split(/\\r?\\n/).forEach((raw)=>{
+  const match=raw.trim().match(/^([A-Z][A-Z0-9 _.'-]{1,35})(?:\\s*\\([^)]*\\))?\\s*:\\s*(.+)$/);
+  if(!match)return;
+  const role=match[1].trim(),text=match[2].trim();
+  if(text&&!seen.has(role+'|'+text)){seen.add(role+'|'+text);lines.push({role,text})}
+ });
+ return lines;
+}
+async function loadNeuralSpeech(){
+ if(neuralSpeechPipeline)return neuralSpeechPipeline;
+ if(neuralSpeechLoadPromise)return neuralSpeechLoadPromise;
+ neuralSpeechLoadPromise=(async()=>{
+  neuralStatus('Loading the browser AI runtime…');
+  const transformers=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+  transformers.env.useBrowserCache=true;
+  const device=(navigator.gpu&&window.isSecureContext)?'webgpu':'wasm';
+  document.getElementById('neuralVoiceSummary').textContent='DOWNLOADING / INITIALIZING NEURAL VOICE MODEL';
+  neuralStatus('Preparing '+device.toUpperCase()+' inference and downloading the KittenTTS model assets. Keep this page open during the first setup.');
+  try{
+   neuralSpeechPipeline=await transformers.pipeline('text-to-speech',neuralModelId,{
+    device,
+    dtype:'fp32',
+    progress_callback:(event)=>{
+     if(event&&typeof event.progress==='number')neuralStatus('Downloading model assets: '+Math.round(event.progress)+'% · '+(event.file||event.status||'Preparing'));
+     else if(event&&event.status)neuralStatus('Neural voice setup: '+event.status);
+    }
+   });
+  }catch(firstError){
+   if(device!=='webgpu')throw firstError;
+   neuralStatus('WebGPU initialization was not available. Retrying with the browser WASM engine…');
+   neuralSpeechPipeline=await transformers.pipeline('text-to-speech',neuralModelId,{
+    device:'wasm',
+    dtype:'fp32',
+    progress_callback:(event)=>{
+     if(event&&typeof event.progress==='number')neuralStatus('Preparing WASM voice model: '+Math.round(event.progress)+'%');
+    }
+   });
+  }
+  document.getElementById('neuralVoiceSummary').textContent='NEURAL VOICE MODEL READY';
+  neuralStatus('KittenTTS is loaded in this browser. Dialogue generation now runs on this device; the spoken text is not sent to a speech API.');
+  return neuralSpeechPipeline;
+ })();
+ try{return await neuralSpeechLoadPromise}catch(error){
+  neuralSpeechLoadPromise=null;
+  document.getElementById('neuralVoiceSummary').textContent='NEURAL VOICE MODEL COULD NOT LOAD';
+  neuralStatus('Model setup failed: '+(error&&error.message?error.message:String(error))+'. Check the connection and browser memory, then try again. No placeholder audio was substituted.');
+  throw error;
+ }
+}
+function neuralFloatToWav(samples,sampleRate){
+ const bytes=44+samples.length*2,buffer=new ArrayBuffer(bytes),view=new DataView(buffer);
+ const write=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i))};
+ write(0,'RIFF');view.setUint32(4,bytes-8,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);
+ view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,sampleRate,true);view.setUint32(28,sampleRate*2,true);
+ view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,samples.length*2,true);
+ let offset=44;for(let i=0;i<samples.length;i++){const v=Math.max(-1,Math.min(1,samples[i]));view.setInt16(offset,v<0?v*32768:v*32767,true);offset+=2}
+ return new Blob([buffer],{type:'audio/wav'});
+}
+async function generateNeuralDialogue(){
+ const lines=parseNeuralDialogue();
+ if(!lines.length){
+  neuralStatus('No screenplay dialogue lines found. Add lines in CHARACTER NAME: spoken words format in the screenplay, then analyze and generate again.');
+  document.getElementById('neuralVoiceSummary').textContent='NO CHARACTER DIALOGUE DETECTED';
+  return;
+ }
+ const button=document.getElementById('generateNeuralDialogue');button.disabled=true;
+ const list=document.getElementById('neuralDialogueLines');list.replaceChildren();
+ lines.forEach((line,index)=>{const li=document.createElement('li');li.textContent=(index+1)+'. '+line.role+': '+line.text;list.append(li)});
+ try{
+  const pipe=await loadNeuralSpeech(),voiceByRole=new Map(),segments=[],sampleRate=24000,gap=Math.round(sampleRate*.32);
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   if(!voiceByRole.has(line.role))voiceByRole.set(line.role,voiceByRole.size%neuralVoiceIds.length);
+   const speakerId=voiceByRole.get(line.role);
+   neuralStatus('Generating line '+(i+1)+' of '+lines.length+' · '+line.role+' · '+neuralVoiceNames[speakerId]+'. Keep the studio open.');
+   const result=await pipe(line.text,{speaker_id:speakerId});
+   if(!result||!result.audio||!result.audio.length)throw new Error('The neural model returned no audio for '+line.role+'.');
+   if(result.sampling_rate&&result.sampling_rate!==sampleRate)throw new Error('Unexpected model sample rate: '+result.sampling_rate+' Hz.');
+   segments.push(result.audio);
+  }
+  const total=segments.reduce((sum,a)=>sum+a.length,0)+gap*Math.max(0,segments.length-1);
+  const joined=new Float32Array(total);let offset=0;
+  segments.forEach((segment,index)=>{joined.set(segment,offset);offset+=segment.length;if(index<segments.length-1)offset+=gap});
+  neuralDialogueBlob=neuralFloatToWav(joined,sampleRate);
+  neuralDialogueBuffer=null;
+  if(AudioContextClass){
+   if(!audioPreviewContext)audioPreviewContext=new AudioContextClass();
+   neuralDialogueBuffer=audioPreviewContext.createBuffer(1,joined.length,sampleRate);
+   neuralDialogueBuffer.copyToChannel(joined,0);
+  }
+  const player=document.getElementById('neuralDialoguePlayer');
+  if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
+  const url=URL.createObjectURL(neuralDialogueBlob);player.dataset.objectUrl=url;player.src=url;player.style.display='block';
+  document.getElementById('downloadNeuralDialogue').disabled=false;
+  document.getElementById('neuralVoiceSummary').textContent=lines.length+' LINES · '+voiceByRole.size+' DISTINCT CHARACTER VOICES';
+  neuralStatus('Dialogue generated successfully on this device. Each character keeps the same assigned voice across their lines. You can play it, download the WAV, or add the track to your audio session.');
+  document.getElementById('addNeuralDialogueToSession').disabled=!neuralDialogueBuffer;
+ }catch(error){
+  document.getElementById('neuralVoiceSummary').textContent='DIALOGUE GENERATION FAILED';
+  neuralStatus('Neural speech generation stopped: '+(error&&error.message?error.message:String(error))+'. No synthetic placeholder was used. Try a shorter script or reload the model.');
+ }finally{button.disabled=false}
+}
+document.getElementById('generateNeuralDialogue').onclick=generateNeuralDialogue;
+document.getElementById('downloadNeuralDialogue').onclick=()=>{
+ if(!neuralDialogueBlob)return;
+ downloadAudioBlob(neuralDialogueBlob,'3d-studio-neural-character-dialogue.wav');
+};
+document.getElementById('addNeuralDialogueToSession').onclick=()=>{
+ if(!neuralDialogueBuffer)return;
+ audioSession.push({name:'Neural character dialogue',buffer:neuralDialogueBuffer});
+ updateAudioSession();
+ neuralStatus('Generated dialogue added to the local audio session. Compatible short video takes can include the session audio.');
+};
+
 /* Local procedural audio studio — no remote audio service or uploaded source files. */
 let latestSoundBuffer=null,latestSoundName='studio-sound',audioSession=[],audioPreviewContext=null,deviceVoices=[];
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;
