@@ -1,4 +1,4 @@
-# HUNYUAN STUDIO — 500-FEATURE MASTER ROADMAP
+# 3D STUDIO — 500-FEATURE MASTER ROADMAP
 
 **Status:** Proposed product vision and planning inventory. These are ideas, not a claim that the features are already implemented.
 
