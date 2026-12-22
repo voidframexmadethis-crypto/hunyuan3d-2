@@ -40,6 +40,27 @@ footer{text-align:center;color:#65748d;font-size:10px;padding:24px 10px}
 <h2>Scene designer</h2><div class="sub">Describe the ride you imagine. This mobile prototype builds an editable procedural coaster scene from your settings.</div>
 <label class="field-label" for="prompt">YOUR CREATIVE BRIEF</label>
 <textarea id="prompt" class="prompt">A breathtaking steel roller coaster with three inversions, a vertical lift hill, glowing cyan rails, dramatic drops, and a futuristic amusement park at sunset.</textarea>
+<label class="field-label" for="manufacturer">ROLLER COASTER MANUFACTURER</label>
+<select id="manufacturer" class="prompt" style="min-height:48px;padding:10px 12px">
+<option value="generic">Custom / independent design</option>
+<option value="b-and-m">Bolliger & Mabillard (B&M)</option>
+<option value="intamin">Intamin</option>
+<option value="rmc">Rocky Mountain Construction (RMC)</option>
+<option value="vekoma">Vekoma</option>
+<option value="mack">Mack Rides</option>
+<option value="gerstlauer">Gerstlauer</option>
+<option value="premier">Premier Rides</option>
+<option value="s-and-s">S&amp;S</option>
+<option value="gci">Great Coasters International (GCI)</option>
+<option value="gravity-group">The Gravity Group</option>
+<option value="maurer">Maurer Rides</option>
+<option value="zierer">Zierer</option>
+<option value="zamperla">Zamperla</option>
+<option value="chance">Chance Rides</option>
+<option value="arrow">Arrow Dynamics (historic)</option>
+<option value="schwarzkopf">Schwarzkopf (historic)</option>
+</select>
+<div class="hint" id="manufacturerHint">Choose a design reference. Presets are original, manufacturer-inspired starting points—not official engineering drawings or licensed manufacturer designs.</div>
 <label class="field-label">STARTING STYLE</label>
 <div class="chips" id="styles"><button class="chip active" data-style="steel">Steel</button><button class="chip" data-style="wood">Wooden</button><button class="chip" data-style="neon">Neon night</button><button class="chip" data-style="fantasy">Fantasy</button></div>
 <label class="field-label">RIDE PARAMETERS</label>
@@ -84,24 +105,45 @@ function init(){
  animate();
 }
 function resize(){if(!renderer)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
+const manufacturerProfiles={
+ generic:{name:'Custom design',rail:.28,offset:1.15,spacing:1.0,description:'Flexible custom track and support language.'},
+ 'b-and-m':{name:'B&M-inspired',rail:.34,offset:1.35,spacing:.82,description:'Wide, sculptural steel-track proportions and substantial support rhythm.'},
+ intamin:{name:'Intamin-inspired',rail:.3,offset:1.2,spacing:.72,description:'Compact high-performance layout proportions and dense structural rhythm.'},
+ rmc:{name:'RMC-inspired',rail:.32,offset:1.25,spacing:.78,description:'Hybrid coaster visual language with bold rail and support proportions.'},
+ vekoma:{name:'Vekoma-inspired',rail:.27,offset:1.05,spacing:.9,description:'Compact modern steel-coaster proportions.'},
+ mack:{name:'Mack Rides-inspired',rail:.3,offset:1.18,spacing:.88,description:'Smooth flowing steel-coaster proportions.'},
+ gerstlauer:{name:'Gerstlauer-inspired',rail:.27,offset:1.08,spacing:.84,description:'Compact, tightly articulated track proportions.'},
+ premier:{name:'Premier Rides-inspired',rail:.3,offset:1.16,spacing:.86,description:'Modern steel-coaster visual proportions.'},
+ 's-and-s':{name:'S&S-inspired',rail:.32,offset:1.22,spacing:.7,description:'Bold, heavy-duty visual proportions.'},
+ gci:{name:'GCI-inspired',rail:.24,offset:.96,spacing:.68,description:'Timber-coaster-inspired structure and closely spaced bents.'},
+ 'gravity-group':{name:'Gravity Group-inspired',rail:.24,offset:.96,spacing:.64,description:'Wooden-coaster-inspired track and dense timber structure.'},
+ maurer:{name:'Maurer Rides-inspired',rail:.25,offset:1.0,spacing:.9,description:'Compact steel-track proportions.'},
+ zierer:{name:'Zierer-inspired',rail:.23,offset:.92,spacing:.95,description:'Smaller-scale family-coaster proportions.'},
+ zamperla:{name:'Zamperla-inspired',rail:.24,offset:.96,spacing:.92,description:'Family and thrill ride proportions.'},
+ chance:{name:'Chance Rides-inspired',rail:.27,offset:1.04,spacing:.9,description:'Classic steel-coaster proportions.'},
+ arrow:{name:'Arrow Dynamics-inspired',rail:.25,offset:1.0,spacing:.78,description:'Historic steel-coaster visual proportions.'},
+ schwarzkopf:{name:'Schwarzkopf-inspired',rail:.25,offset:1.0,spacing:.82,description:'Historic looping-coaster visual proportions.'}
+};
 function buildCoaster(){
  while(coasterGroup.children.length) {const o=coasterGroup.children.pop();o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
  const height=+document.getElementById('height').value,length=+document.getElementById('length').value,loops=+document.getElementById('loops').value,supports=+document.getElementById('supports').value,style=document.querySelector('.chip.active')?.dataset.style||'steel';
+ const manufacturer=manufacturerProfiles[document.getElementById('manufacturer').value]||manufacturerProfiles.generic;
+ document.getElementById('manufacturerHint').textContent=manufacturer.description+' These are editable visual presets, not certified engineering specifications.';
  const colors={steel:['#9bd7e8','#e5f6ff','#51758e'],wood:['#d79a55','#f0c27c','#76502d'],neon:['#39f4ee','#ff66c7','#5553a9'],fantasy:['#b6f58a','#e4c1ff','#547f70']};const c=colors[style],rail=mat(c[0],.72,.22),rail2=mat(c[1],.65,.25),supportMat=mat(c[2],.35,.55);
  const pts=[new THREE.Vector3(-48,5,0),new THREE.Vector3(-34,height*.55,-5),new THREE.Vector3(-20,height,0),new THREE.Vector3(-6,height*.8,10),new THREE.Vector3(8,height*.42,4)];
  for(let i=0;i<loops;i++){const x=20+i*13;const radius=5.5;for(let j=0;j<=18;j++){const a=j/18*Math.PI*2;pts.push(new THREE.Vector3(x+Math.sin(a)*radius,Math.max(6,12+Math.cos(a)*radius),-7+(i%2)*13))}}
  pts.push(new THREE.Vector3(35+loops*10,Math.max(8,height*.72),-4),new THREE.Vector3(50+loops*10,8,0),new THREE.Vector3(66+loops*10,5,12));
  rideCurve=new THREE.CatmullRomCurve3(pts);rideCurve.curveType='catmullrom';rideCurve.tension=.35;
- const track=new THREE.Mesh(new THREE.TubeGeometry(rideCurve,Math.max(240,Math.floor(length/2)),.28,10,false),rail);coasterGroup.add(track);
- const parallel=new THREE.CatmullRomCurve3(rideCurve.getPoints(280).map(p=>new THREE.Vector3(p.x,p.y,p.z+1.15)));
+ const track=new THREE.Mesh(new THREE.TubeGeometry(rideCurve,Math.max(240,Math.floor(length/2)),manufacturer.rail,10,false),rail);coasterGroup.add(track);
+ const parallel=new THREE.CatmullRomCurve3(rideCurve.getPoints(280).map(p=>new THREE.Vector3(p.x,p.y,p.z+manufacturer.offset)));
  coasterGroup.add(new THREE.Mesh(new THREE.TubeGeometry(parallel,280,.22,8,false),rail2));
  const crossCount=Math.max(80,Math.floor(length/5));for(let i=0;i<=crossCount;i++){const t=i/crossCount,p=rideCurve.getPointAt(t),tan=rideCurve.getTangentAt(t);const side=new THREE.Vector3(-tan.z,0,tan.x).normalize();const bar=new THREE.Mesh(new THREE.BoxGeometry(1.55,.18,.38),supportMat);bar.position.copy(p).add(new THREE.Vector3(0,-.42,0));bar.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),side);coasterGroup.add(bar)}
- const supportCount=10+supports*5;for(let i=0;i<supportCount;i++){const t=.06+i/(supportCount-1)*.88,p=rideCurve.getPointAt(t);if(p.y<4)continue;for(const side of [-1,1]){const x=p.x+side*2.6,z=p.z+(side*.9);const h=p.y;const leg=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,h,8),supportMat);leg.position.set(x,h/2,z);coasterGroup.add(leg);if(i%2===0){const brace=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,Math.sqrt(h*h+22),6),supportMat);brace.position.set((x+p.x)/2,h/2,(z+p.z)/2);brace.rotation.z=Math.atan2(2.6,h);coasterGroup.add(brace)}}}
+ const supportCount=Math.max(8,Math.floor((10+supports*5)*manufacturer.spacing));for(let i=0;i<supportCount;i++){const t=.06+i/(supportCount-1)*.88,p=rideCurve.getPointAt(t);if(p.y<4)continue;for(const side of [-1,1]){const x=p.x+side*2.6,z=p.z+(side*.9);const h=p.y;const leg=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,h,8),supportMat);leg.position.set(x,h/2,z);coasterGroup.add(leg);if(i%2===0){const brace=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,Math.sqrt(h*h+22),6),supportMat);brace.position.set((x+p.x)/2,h/2,(z+p.z)/2);brace.rotation.z=Math.atan2(2.6,h);coasterGroup.add(brace)}}}
  const platform=new THREE.Mesh(new THREE.CylinderGeometry(78,78,.6,64),mat('#24334a',.05,.88));platform.position.y=-.55;coasterGroup.add(platform);
  const station=new THREE.Mesh(new THREE.BoxGeometry(14,5,12),mat('#263d5a',.25,.55));station.position.set(-48,2.5,0);coasterGroup.add(station);
  for(let i=0;i<7;i++){const lamp=new THREE.PointLight(style==='neon'?0xff55dd:0x6eeaff,14,24);const p=rideCurve.getPointAt(.08+i*.13);lamp.position.copy(p).add(new THREE.Vector3(0,3,0));coasterGroup.add(lamp)}
  camera.position.set(65,Math.max(38,height+15),88);controls.target.set(10,height*.35,0);controls.update();
- document.getElementById('sceneState').textContent='SCENE UPDATED · '+(loops)+' LOOPS';toast('Your coaster scene has been rebuilt.');
+ document.getElementById('sceneState').textContent=manufacturer.name.toUpperCase()+' · '+loops+' LOOPS';toast(manufacturer.name+' scene rebuilt.');
 }
 function animate(){requestAnimationFrame(animate);if(rideActive&&rideCurve){const elapsed=(performance.now()-rideStart)%rideDuration,t=elapsed/rideDuration,p=rideCurve.getPointAt(t),look=rideCurve.getPointAt(Math.min(.999,t+.018));camera.position.copy(p).add(new THREE.Vector3(0,2.8,0));camera.lookAt(look);document.getElementById('progress').style.width=(t*100)+'%';document.getElementById('timeReadout').textContent='00:'+String(Math.floor(elapsed/1000)).padStart(2,'0')+' / 00:18'}controls.update();renderer.render(scene,camera)}
 function stopRide(){rideActive=false;controls.enabled=true;document.getElementById('previewRide').textContent='▶ Preview ride'}
