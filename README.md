@@ -321,9 +321,12 @@ The model detail slider adjusts procedural mesh complexity. Generated models sha
 - Movie genre planning includes Minecraft-style block-world, live-action, 3D animation, fantasy, science fiction, action, documentary, and theme-park cinematic concepts.
 - Storyboard runtime choices range from 5 minutes to 3 hours; scene outlines can be saved as text.
 - An explicit opt-in marks whether the current 3D creation is intended for the movie production plan. Actual model compositing into rendered scenes is a future feature.
-- Browser video capture is organized into separate takes of up to 60 seconds each, rather than promising one uninterrupted multi-hour recording.
+- The Movie Shot Recorder captures the current 3D viewport into named, separate takes of up to 60 seconds. Each take is held in temporary page memory and can be previewed or removed.
+- The local Movie Shot Editor sequentially assembles the recorded takes into one downloadable MP4 or WebM file when the browser supports the selected format. Audio already present in each take is carried through the assembly where browser media playback/capture permits it.
+- Movie exports are user-controlled downloads to the device. The studio has no YouTube API, publishing connection, or automatic upload workflow; users publish exported files themselves.
+- Roller coaster video recording remains a separate workflow with its own camera presets and ride-take controls.
 
-**Prototype limitation:** The storyboard is a structured outline, not a finished movie renderer. AI-generated movie scenes, Minecraft assets, characters, dialogue, voice acting, music, automatic clip assembly, and multi-hour rendering are not implemented yet. Recording and downloads depend on iPhone/browser support.
+**Prototype limitation:** This is a local viewport recorder and straight-cut clip assembler, not an AI feature-film renderer or nonlinear editor. The movie recorder captures the current 3D viewport; it does not yet generate screenplay scenes, automatically stage actors, animate characters, composite assets, add transitions/titles, or create lip-sync. The storyboard remains a production plan, not rendered footage. Clips are held in memory until export and are not automatically restored after closing or refreshing the page. Long-form rendering and multi-hour projects are not guaranteed; device memory, storage, browser codec support, and iPhone background limits apply. Test on the target iPhone/browser before relying on a production export.
 
 
 ### Master feature roadmap
