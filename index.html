@@ -71,14 +71,14 @@ body.studio-ready .prompt-entry{display:none}
 <body>
 <section id="promptEntry" class="prompt-entry">
  <div class="entry-brand"><span class="entry-mark">✦</span><span>HUNYUAN <i>STUDIO</i></span></div>
- <div class="entry-copy"><span class="entry-kicker">YOUR IMAGINATION, IN 3D</span><h1>What are we creating?</h1><p>Describe your world. Your studio will open automatically when your idea is ready.</p></div>
- <textarea id="prompt" class="entry-prompt" aria-label="Describe what you want to create" placeholder="A towering hybrid roller coaster twisting through a moonlit mountain..."></textarea>
+ <div class="entry-copy"><span class="entry-kicker">ONE GENERATOR · ANY 3D CREATION</span><h1>What should we build?</h1><p>Describe any object, vehicle, creature, building, environment or ride. The same 3D generator handles the request.</p></div>
+ <textarea id="prompt" class="entry-prompt" aria-label="Describe what you want to create" placeholder="A giant snake-themed monster truck with detailed scales, huge tires, glowing eyes and chrome details..."></textarea>
  <div class="entry-status"><span class="pulse-dot"></span><span id="entryStatus">Start typing. Your studio is standing by.</span></div>
  <div class="holo holo-a"></div><div class="holo holo-b"></div><div class="holo holo-c"></div>
 </section>
 <header><div class="brand"><div class="logo">H</div><div><strong>HUNYUAN STUDIO</strong><small>Mobile 3D Lab</small></div></div><div class="status">● CREATIVE MODE</div></header>
 <main>
-<section class="hero"><div><div class="eyebrow">Your pocket-sized 3D playground</div><h1>Build worlds.<br><span style="background:linear-gradient(90deg,#6ce5ef,#a78bfa,#ff86bd);background-clip:text;color:transparent">Ride the impossible.</span></h1><p>Shape a roller coaster, explore it in 3D, and capture a cinematic fly-through. Designed for touch screens first.</p></div><div class="hero-tag">✦ iPhone-first interface</div></section>
+<section class="hero"><div><div class="eyebrow">Your all-purpose 3D creation studio</div><h1>Create anything.<br><span style="background:linear-gradient(90deg,#6ce5ef,#a78bfa,#ff86bd);background-clip:text;color:transparent">Build it in 3D.</span></h1><p>Generate vehicles, creatures, buildings, objects, environments and roller coasters in one shared modeling workspace. Games and movies can reuse the same creations.</p></div><div class="hero-tag">✦ iPhone-first interface</div></section>
 <div class="workspace">
 <section class="viewport-card">
 <div class="viewport-head"><strong>◈ 3D SCENE VIEWPORT</strong><span id="sceneState">SCENE READY · 01</span></div>
@@ -87,9 +87,12 @@ body.studio-ready .prompt-entry{display:none}
 <div class="timeline-buttons"><button id="previewRide">▶ Preview ride</button><button id="recordVideo" class="primary">● Record video</button></div></div>
 </section>
 <aside class="panel">
-<h2>Scene designer</h2><div class="sub">Describe the ride you imagine. This mobile prototype builds an editable procedural coaster scene from your settings.</div>
+<h2>Universal 3D generator</h2><div class="sub">Describe anything. The browser builds an editable 3D mesh assembly, then you can orbit it, refine the prompt and export a GLB model.</div>
+<label class="field-label" for="modelPrompt">WHAT DO YOU WANT TO MODEL?</label><textarea id="modelPrompt" class="prompt" style="min-height:112px" placeholder="A realistic monster truck with a giant snake body, sculpted scales, huge tires and glowing headlights..."></textarea>
+<div class="controls" style="margin-top:10px"><div class="control"><label for="modelType">Model category</label><select id="modelType" style="width:100%;background:#0b1423;color:#eafaff;border:1px solid #293951;border-radius:9px;padding:9px"><option value="auto">Automatic detection</option><option value="vehicle">Vehicle</option><option value="creature">Character / creature</option><option value="building">Building / structure</option><option value="environment">Environment</option><option value="object">Object / prop</option><option value="coaster">Roller coaster</option></select></div><div class="control"><label>Model detail <b id="detailVal">3 / 5</b></label><input id="modelDetail" type="range" min="1" max="5" value="3"></div></div>
+<button class="primary wide" id="generateModel">✦ Generate 3D model</button><div class="hint" id="generatorStatus">Fast, local procedural mesh generation. No project upload or server-side rendering.</div>
 <div class="design-brief"><b>YOUR CREATIVE BRIEF</b><p id="briefSummary">Your idea will appear here after the automatic build.</p></div>
-<label class="field-label" for="manufacturer">ROLLER COASTER MANUFACTURER</label>
+<div id="coasterControls"><label class="field-label" for="manufacturer">ROLLER COASTER DESIGN REFERENCE</label>
 <select id="manufacturer" class="prompt" style="min-height:48px;padding:10px 12px">
 <option value="generic">Custom / independent design</option>
 <option value="b-and-m">Bolliger & Mabillard (B&M)</option>
@@ -119,11 +122,12 @@ body.studio-ready .prompt-entry{display:none}
 <div class="control"><label>Inversions <b id="loopVal">3</b></label><input id="loops" type="range" min="0" max="5" value="3"></div>
 <div class="control"><label>Support detail <b id="supportVal">7 / 10</b></label><input id="supports" type="range" min="1" max="10" value="7"></div>
 </div>
-<button class="primary wide" id="build">✦ Build / update 3D scene</button>
+<button class="primary wide" id="build">✦ Rebuild coaster from settings</button>
+</div>
 <div class="section-line"></div>
 <h2>Studio tools</h2><div class="sub">Work with the scene and save your creation.</div>
 <div class="tool-grid"><button id="exportGlb">⇩ Export 3D · GLB</button><button id="screenshot">▣ Save snapshot</button><button id="fullscreen">⛶ Fullscreen view</button><button id="addLights">✧ Toggle lights</button></div>
-<div class="notice"><b>Prototype status:</b> The coaster builder and 3D viewport run in the browser. Hunyuan neural generation is not connected yet; this page does not claim to generate Hunyuan AI meshes on the iPhone. Video recording depends on browser support.</div>
+<div class="notice"><b>Generation status:</b> This build creates editable procedural 3D geometry directly in your browser. It is a real mesh-building prototype, not connected Hunyuan neural inference. Higher detail can take longer on an iPhone.</div>
 </aside>
 </div>
 
@@ -165,7 +169,7 @@ body.studio-ready .prompt-entry{display:none}
  <div class="storyboard" id="storyboard" aria-live="polite"><b>YOUR MOVIE STORYBOARD</b><p>Choose a movie idea and build a storyboard. Your current 3D creation is included only if you leave the opt-in box checked.</p><ol id="storyboardList"></ol></div>
  <p class="movie-note"><b>Long-film workflow:</b> Three-hour productions are planned as many separate shots and scenes, not one giant recording. This browser prototype records individual takes up to 60 seconds; automatic multi-hour rendering, AI scene generation, voice acting, music, and one-click film assembly are future build stages. iPhone browser memory, storage, and background limits make one uninterrupted three-hour capture unreliable.</p>
 </section>
-\n<div class="bottom-grid"><div class="mini"><b>01 · Design</b><span>Build a ride layout, adjust its height, length, loops, and support structure.</span></div><div class="mini"><b>02 · Explore</b><span>Drag to orbit, pinch to zoom, and preview a camera journey along the track.</span></div><div class="mini"><b>03 · Capture</b><span>Export a GLB scene or record a browser-supported camera fly-through.</span></div></div>
+\n<div class="bottom-grid"><div class="mini"><b>01 · Model</b><span>Generate vehicles, creatures, buildings, props, environments or rides from one prompt.</span></div><div class="mini"><b>02 · Refine</b><span>Orbit, zoom, change detail and regenerate quickly from an updated description.</span></div><div class="mini"><b>03 · Reuse</b><span>Export GLB models for your games, movies and other 3D projects.</span></div></div>
 </main>
 <footer>HUNYUAN STUDIO · MOBILE CREATIVE PROTOTYPE · Built for touch</footer>
 <div class="toast" id="toast"></div>
@@ -175,13 +179,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 const host=document.getElementById('viewport'), toastEl=document.getElementById('toast');
-let scene,camera,renderer,controls,coasterGroup,rideCurve,rideDuration=18000,rideStart=0,rideActive=false,lightMode=true,recording=false,cameraMode='orbit',promptTimer=null,storyboardText='';
+let scene,camera,renderer,controls,coasterGroup,activeModelName='3D model',activeModelKind='object',rideCurve,rideDuration=18000,rideStart=0,rideActive=false,lightMode=true,recording=false,cameraMode='orbit',promptTimer=null,storyboardText='';
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2600)}
 function mat(color,metalness=.25,roughness=.48){return new THREE.MeshStandardMaterial({color,metalness,roughness})}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color('#0a1220');scene.fog=new THREE.Fog('#0a1220',85,230);
  camera=new THREE.PerspectiveCamera(48,host.clientWidth/host.clientHeight,.1,600);camera.position.set(65,48,88);
- renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,16,0);controls.maxDistance=190;controls.minDistance=12;
  scene.add(new THREE.HemisphereLight(0xb9d9ff,0x263047,2));
  const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(35,70,25);scene.add(key);
@@ -212,8 +216,45 @@ const manufacturerProfiles={
  arrow:{name:'Arrow Dynamics-inspired',rail:.25,offset:1.0,spacing:.78,description:'Historic steel-coaster visual proportions.'},
  schwarzkopf:{name:'Schwarzkopf-inspired',rail:.25,offset:1.0,spacing:.82,description:'Historic looping-coaster visual proportions.'}
 };
+
+function clearModelGroup(){while(coasterGroup.children.length){const o=coasterGroup.children.pop();o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else x.material.dispose()}})}}
+function mm(color,metalness=.2,roughness=.5){return new THREE.MeshStandardMaterial({color,metalness,roughness})}
+function box(g,w,h,d,x,y,z,m,rx=0,ry=0,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o}
+function ball(g,x,y,z,sx,sy,sz,m,n=3){const o=new THREE.Mesh(new THREE.SphereGeometry(1,Math.max(8,n*6),Math.max(6,n*4)),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);g.add(o);return o}
+function cyl(g,r1,r2,h,x,y,z,m,n=12,rx=0,rz=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;g.add(o);return o}
+function link(g,a,b,r,m){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),d=v2.clone().sub(v1);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),7),m);o.position.copy(v1.add(v2).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o)}
+function colorFromPrompt(p){if(/red|crimson|fire/i.test(p))return 0xc83b36;if(/blue|ocean|ice/i.test(p))return 0x287fc1;if(/green|snake|forest/i.test(p))return 0x3b9b65;if(/gold|yellow/i.test(p))return 0xc99b32;if(/purple|violet/i.test(p))return 0x8156bd;if(/pink/i.test(p))return 0xd45e9d;if(/black|dark/i.test(p))return 0x202a39;return 0x6e91b7}
+function detectKind(p,choice){if(choice&&choice!=='auto')return choice;const s=p.toLowerCase();if(/roller coaster|rollercoaster|theme park|inversion|looping coaster/.test(s))return 'coaster';if(/monster truck|truck|car|vehicle|bus|motorcycle|bike|boat|airplane|plane|train/.test(s))return 'vehicle';if(/dragon|snake|serpent|monster|creature|dinosaur|animal|character|robot|alien|person/.test(s))return 'creature';if(/building|skyscraper|house|castle|tower|stadium|warehouse|hangar|bridge/.test(s))return 'building';if(/landscape|environment|island|forest|mountain|city|world|terrain|desert|ocean|beach/.test(s))return 'environment';return 'object'}
+function buildVehicle(g,p,n,m){
+ const monster=/monster truck|monster-truck|huge tires|big tires|crush/i.test(p),dark=mm(0x172333,.65,.32),glass=mm(0x6dc8e0,.4,.2),rubber=mm(0x11151b,.05,.86),chrome=mm(0xbac9d8,.85,.22),accent=mm(/snake|serpent/i.test(p)?0x49a75d:/fire|flame/i.test(p)?0xd75b27:0xe5b64e,.45,.3);
+ box(g,monster?8:5.5,1.05,3.1,0,1.4,0,dark);box(g,monster?6.3:4.8,1.25,2.7,0,2.2,0,m);box(g,monster?3.4:2.7,1.2,2.4,-.25,3.05,0,m,0,0,-.08);box(g,2.5,.72,2.2,-.2,3.1,0,glass);
+ box(g,5.8,.25,3.35,0,1.9,0,accent);
+ for(const x of [-2.4,2.4])for(const z of [-1.65,1.65]){const r=monster?1.15:.64;const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.62,Math.max(12,n*8)),rubber);t.rotation.z=Math.PI/2;t.position.set(x,1.05,z);g.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.46,r*.46,.66,Math.max(12,n*8)),chrome);h.rotation.z=Math.PI/2;h.position.set(x,1.05,z);g.add(h);cyl(g,.08,.08,.7,x,1.05,z,accent,10,Math.PI/2)}
+ box(g,.35,.5,3.3,monster?4.05:2.9,1.25,0,chrome);box(g,.3,.5,3.3,monster?-4.05:-2.9,1.25,0,chrome);
+ for(const z of [-.9,.9]){ball(g,monster?3.45:2.5,2.05,z,.18,.16,.16,mm(0xffe9a0));ball(g,-(monster?3.45:2.5),2.05,z,.15,.14,.14,mm(0xe34d3e))}
+ for(let i=0;i<5;i++)box(g,.12,.1,.18,-1.7+i*.85,2,-1.57,chrome);
+ if(/snake|serpent/i.test(p)){for(let i=0;i<7;i++)ball(g,-2.5+i*.75,3.35+Math.sin(i*.55)*.25,-.1,.48,.22,.32,accent,n);ball(g,2.2,3.65,0,.55,.36,.42,accent,n);for(const z of [-.25,.25])ball(g,2.52,3.73,z,.1,.1,.08,mm(0xffdf48))}
+ if(monster){for(const x of [-1.9,1.9])for(const z of [-1.65,1.65])cyl(g,.13,.13,1.4,x,2.15,z,chrome,10);box(g,1.1,.35,3.5,0,4,0,accent)}
+}
+function buildCreature(g,p,n,m){
+ const dark=mm(0x202b39,.3,.5),eye=mm(0xffd34d,.2,.2),accent=mm(/ice|frost/i.test(p)?0x82d9ed:/fire|lava/i.test(p)?0xd95a32:0x58a86b,.25,.4),dragon=/dragon|wyvern/i.test(p),snake=/snake|serpent/i.test(p),robot=/robot|android/i.test(p);
+ if(snake){for(let i=0;i<13;i++){const t=i/12;ball(g,-5+t*9,1.2+Math.sin(t*Math.PI*2)*.75,0,.65,.62,.62,i%3?m:accent,n)}ball(g,4.5,1.45,0,.95,.68,.72,m,n);for(const z of [-.42,.42])ball(g,4.9,1.7,z,.12,.12,.1,eye);return}
+ ball(g,0,1.9,0,1.7,1.25,1,m,n);ball(g,1.45,2.55,0,.9,.85,.78,m,n);ball(g,2.1,2.75,0,.78,.55,.62,m,n);
+ for(const z of [-.42,.42]){ball(g,2.4,3,z,.13,.13,.12,eye);ball(g,2.44,3.02,z*1.15,.045,.045,.04,dark)}
+ for(const x of [-1.05,1.05])for(const z of [-.62,.62]){link(g,[x,1.65,z],[x*1.1,.35,z*1.2],.2,dark);ball(g,x*1.1,.28,z*1.2,.3,.2,.28,accent)}
+ for(let i=0;i<7;i++)ball(g,-1.6-i*.45,1.9-i*.12,0,.55-i*.045,.48-i*.035,.5-i*.04,m,n);
+ if(dragon){for(const side of [-1,1]){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(-1.6,2);sh.lineTo(.15,1.45);sh.lineTo(1.7,1.8);sh.lineTo(.85,0);sh.closePath();const wing=new THREE.Mesh(new THREE.ShapeGeometry(sh,Math.max(2,n)),new THREE.MeshStandardMaterial({color:0x477b68,side:THREE.DoubleSide,roughness:.7}));wing.position.set(-.35,2.35,side*.65);wing.rotation.y=side*Math.PI/2;wing.scale.set(1.1,1.1,1);g.add(wing);link(g,[-.35,2.35,side*.65],[-1.3,3.9,side*1.1],.07,accent)}}
+ if(robot)for(let i=0;i<3;i++)box(g,.25,.25,.25,-.3+i*.3,2.1,1,accent)
+}
+function buildBuilding(g,p,n,m){const tower=/skyscraper|tower|high-rise/i.test(p),castle=/castle|fortress/i.test(p),floors=tower?Math.min(24,Math.max(8,n*4)):castle?3:Math.min(8,Math.max(2,n+2)),h=floors*2.2,base=mm(0x68778b,.25,.6),glass=mm(0x70b9d4,.4,.2),roof=mm(castle?0x46506b:0x293b55,.3,.4);box(g,12,.7,10,0,.35,0,base);box(g,8,h,7,0,h/2+.7,0,m);for(let f=0;f<floors;f++){const y=1.4+f*2.2;for(let x=-3;x<=3;x+=2)for(const z of [-3.56,3.56])box(g,.95,1.05,.12,x,y,z,glass);for(let z=-2;z<=2;z+=2)for(const x of [-4.06,4.06])box(g,.12,1.05,.95,x,y,z,glass)}box(g,8.8,.4,7.8,0,h+1,0,roof);if(castle)for(const x of [-4.2,4.2])for(const z of [-3.8,3.8]){box(g,1.3,4,1.3,x,h+2.8,z,base);cyl(g,0,.95,2.2,x,h+5.9,z,roof,8)}else if(tower)box(g,5,2,4,0,h+2.1,0,roof);box(g,2.2,2.8,.18,0,1.7,5.08,roof)}
+function buildEnvironment(g,p,n,m){const ground=mm(0x557b54,.02,.95),rock=mm(0x667080,.05,.9),water=mm(0x267eaa,.3,.22),leaf=mm(0x347c50,.05,.9);box(g,32,.8,32,0,-.5,0,ground);for(let i=0;i<n*3+5;i++){const x=Math.sin(i*12.31)*13,z=Math.cos(i*7.17)*13,h=3+(i%5)*1.8;cyl(g,0,h*.65,h,x,-.1+h*.5,z,rock,Math.max(5,n*3));if(/forest|jungle|island/i.test(p)){cyl(g,.22,.36,2,x,.9,z,mm(0x654a32),7);ball(g,x,2.5,z,1.4,2,1.4,leaf,n)}}if(/ocean|water|beach|island/i.test(p))box(g,31,.12,31,0,.04,0,water);if(/city|town|urban/i.test(p))for(let i=0;i<8;i++){const x=-12+i*3.4,h=5+(i%4)*3;box(g,2.6,h,2.6,x,h/2,4,m);for(let y=1;y<h;y+=1.6)box(g,.28,.4,.05,x,y,5.34,mm(0x9bd8ed))}}
+function buildObject(g,p,n,m){const a=mm(/gold|royal/i.test(p)?0xd9ae45:0x53c5cb,.5,.28),dark=mm(0x26364b,.3,.42);if(/gear|cog/i.test(p)){cyl(g,2.1,2.1,.55,0,1.5,0,m,Math.max(12,n*8));cyl(g,.75,.75,.7,0,1.5,0,dark,Math.max(12,n*8));for(let i=0;i<12;i++){const t=i*Math.PI/6;box(g,.6,.55,.75,Math.cos(t)*2.1,1.5+Math.sin(t)*2.1,0,m,0,0,-t)}}else if(/chair|sofa|couch/i.test(p)){box(g,2,.3,2,0,1.5,0,m);box(g,2,1.7,.3,0,2.3,-.85,m);for(const x of [-.8,.8])for(const z of [-.8,.8])box(g,.18,1,.18,x,.5,z,dark)}else if(/tree|plant|flower/i.test(p)){cyl(g,.28,.4,2.8,0,1.4,0,dark,10);for(let i=0;i<5;i++)ball(g,Math.sin(i*1.25)*.9,3+Math.cos(i*1.8)*.65,Math.cos(i*1.25)*.9,1.05,1.1,1.05,i%2?a:m,n)}else{ball(g,0,1.55,0,1.5,1.5,1.5,m,n);cyl(g,.95,.95,.42,0,1.55,0,a,Math.max(12,n*8));ball(g,0,3,0,.72,.72,.72,m,n);for(let i=0;i<n*2;i++){const t=i*Math.PI/n;ball(g,Math.cos(t)*1.5,1.55+Math.sin(t)*1.5,0,.12,.12,.12,a,n)}}}
+function frameModel(g){const b=new THREE.Box3().setFromObject(g);if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),r=Math.max(sz.x,sz.y,sz.z,4);controls.target.copy(c);camera.position.set(c.x+r*1.8,c.y+r*1.15,c.z+r*2.2);camera.near=Math.max(.1,r/1000);camera.far=r*20+100;camera.updateProjectionMatrix();controls.maxDistance=r*8;controls.minDistance=Math.max(1,r*.12);controls.update()}
+function generateUniversalModel(prompt){const n=Number(document.getElementById('modelDetail').value),kind=detectKind(prompt,document.getElementById('modelType').value),p=prompt.toLowerCase();if(kind==='coaster'){document.getElementById('coasterControls').style.display='block';buildCoaster();document.getElementById('generatorStatus').textContent='Specialized roller-coaster builder selected. Adjust track parameters below.';return}stopRide();clearModelGroup();const m=mm(colorFromPrompt(prompt),.32,.42);if(kind==='vehicle')buildVehicle(coasterGroup,p,n,m);else if(kind==='creature')buildCreature(coasterGroup,p,n,m);else if(kind==='building')buildBuilding(coasterGroup,p,n,m);else if(kind==='environment')buildEnvironment(coasterGroup,p,n,m);else buildObject(coasterGroup,p,n,m);activeModelName=prompt.slice(0,72)||'3D model';activeModelKind=kind;coasterGroup.userData={prompt,kind,detail:n};document.getElementById('coasterControls').style.display='none';document.getElementById('previewRide').style.display='none';document.getElementById('recordVideo').style.display='none';document.getElementById('sceneState').textContent=kind.toUpperCase()+' · '+coasterGroup.children.length+' MESHES';document.getElementById('generatorStatus').textContent='Generated an editable '+kind+' mesh assembly with '+coasterGroup.children.length+' parts at detail level '+n+'. Export as GLB or refine your prompt.';frameModel(coasterGroup);toast('Your '+kind+' model is ready in the 3D viewport')}
+function generateFromStudioPrompt(){const p=document.getElementById('modelPrompt').value.trim()||document.getElementById('prompt').value.trim();if(p.length<5){toast('Describe the 3D model you want to create first.');return}document.getElementById('prompt').value=p;generateUniversalModel(p)}
+
 function buildCoaster(){
- while(coasterGroup.children.length) {const o=coasterGroup.children.pop();o.traverse(x=>{if(x.geometry)x.geometry.dispose()})}
+ stopRide();clearModelGroup();activeModelName=(document.getElementById('modelPrompt')?.value||'roller-coaster').slice(0,72);activeModelKind='coaster';document.getElementById('coasterControls').style.display='block';document.getElementById('previewRide').style.display='';document.getElementById('recordVideo').style.display='';
  const height=+document.getElementById('height').value,length=+document.getElementById('length').value,loops=+document.getElementById('loops').value,supports=+document.getElementById('supports').value,style=document.querySelector('.chip.active')?.dataset.style||'steel';
  const manufacturer=manufacturerProfiles[document.getElementById('manufacturer').value]||manufacturerProfiles.generic;
  document.getElementById('manufacturerHint').textContent=manufacturer.description+' These are editable visual presets, not certified engineering specifications.';
@@ -236,7 +277,7 @@ function buildCoaster(){
 function animate(){requestAnimationFrame(animate);if(rideActive&&rideCurve){const elapsed=(performance.now()-rideStart)%rideDuration,t=elapsed/rideDuration,p=rideCurve.getPointAt(t),look=rideCurve.getPointAt(Math.min(.999,t+.018)),tan=rideCurve.getTangentAt(t);if(cameraMode==='front'){camera.position.copy(p).add(new THREE.Vector3(0,2.1,0));camera.lookAt(look)}else if(cameraMode==='chase'){camera.position.copy(p).add(new THREE.Vector3(-tan.x*10,5,-tan.z*10));camera.lookAt(p)}else if(cameraMode==='aerial'){camera.position.copy(p).add(new THREE.Vector3(0,24,0));camera.lookAt(p)}else if(cameraMode==='side'){camera.position.copy(p).add(new THREE.Vector3(-tan.z*16,4,tan.x*16));camera.lookAt(p)}else if(cameraMode!=='orbit'){camera.position.copy(p).add(new THREE.Vector3(0,2.8,0));camera.lookAt(look)}document.getElementById('progress').style.width=(t*100)+'%';document.getElementById('timeReadout').textContent='00:'+String(Math.floor(elapsed/1000)).padStart(2,'0')+' / 00:18'}controls.update();renderer.render(scene,camera)}
 function stopRide(){rideActive=false;controls.enabled=true;document.getElementById('previewRide').textContent='▶ Preview ride'}
 function startRide(){rideActive=true;rideStart=performance.now();controls.enabled=false;document.getElementById('previewRide').textContent='Ⅱ Stop preview'}
-async function exportGlb(){toast('Preparing GLB export…');try{const exporter=new GLTFExporter();const result=await exporter.parseAsync(coasterGroup,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});download(blob,'my-roller-coaster.glb');toast('GLB saved. Check your Files app.')}catch(e){console.error(e);toast('GLB export failed in this browser.')}} 
+async function exportGlb(){toast('Preparing GLB export…');try{const exporter=new GLTFExporter();const result=await exporter.parseAsync(coasterGroup,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});const safeName=(activeModelName||'3d-model').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'3d-model';download(blob,safeName+'.glb');toast('3D model exported as GLB. Check your Files app.')}catch(e){console.error(e);toast('GLB export failed in this browser.')}} 
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function snapshot(){renderer.render(scene,camera);renderer.domElement.toBlob(b=>{if(b)download(b,'coaster-snapshot.png')})}
 function record(){if(recording)return;if(!renderer.domElement.captureStream||!window.MediaRecorder){toast('This browser does not support canvas video recording.');return}const seconds=Math.min(60,Math.max(5,Number(document.getElementById('takeLength')?.value||60)));const stream=renderer.domElement.captureStream(30);let mime='video/webm';if(MediaRecorder.isTypeSupported('video/mp4'))mime='video/mp4';else if(!MediaRecorder.isTypeSupported(mime)){toast('Video recording format is not supported here.');return}let chunks=[];let rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){toast('Video recording is unavailable on this iPhone browser.');return}recording=true;document.getElementById('recordVideo').textContent='■ Stop this take';rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{recording=false;stream.getTracks().forEach(t=>t.stop());download(new Blob(chunks,{type:mime}),mime==='video/mp4'?'studio-take.mp4':'studio-take.webm');document.getElementById('recordVideo').textContent='● Record video';document.getElementById('recordVideo').onclick=record;toast('Take saved. Record the next shot when ready.')};rec.start();startRide();const timer=setTimeout(()=>{if(rec.state==='recording'){stopRide();rec.stop()}},seconds*1000);document.getElementById('recordVideo').onclick=()=>{clearTimeout(timer);if(rec.state==='recording'){stopRide();rec.stop()}}}
@@ -256,6 +297,8 @@ function buildMovieStoryboard(){
 document.getElementById('buildStoryboard').onclick=buildMovieStoryboard;
 document.getElementById('downloadStoryboard').onclick=()=>{if(!storyboardText){toast('Build your storyboard first.');return}download(new Blob([storyboardText],{type:'text/plain;charset=utf-8'}),'movie-storyboard.txt');toast('Storyboard saved.')};
 \ndocument.getElementById('build').onclick=buildCoaster;
+document.getElementById('generateModel').onclick=generateFromStudioPrompt;
+document.getElementById('modelDetail').oninput=e=>document.getElementById('detailVal').textContent=e.target.value+' / 5';
 document.getElementById('cameraMode').onchange=e=>{cameraMode=e.target.value;if(rideActive){rideActive=false;startRide()}};
 const entry=document.getElementById('promptEntry'),entryPrompt=document.getElementById('prompt'),entryStatus=document.getElementById('entryStatus');
 function autoCreateFromPrompt(){
@@ -270,12 +313,12 @@ function autoCreateFromPrompt(){
  document.getElementById('height').value=lower.includes('mega')||lower.includes('hyper')||lower.includes('giant')?50:lower.includes('family')?18:32;
  document.getElementById('loops').value=(lower.match(/inversion|loop|cobra|roll/g)||[]).length?Math.min(5,Math.max(1,(lower.match(/inversion|loop|cobra|roll/g)||[]).length)):3;
  document.getElementById('length').value=lower.includes('mile')?1400:lower.includes('compact')?420:680;
- document.getElementById('briefSummary').textContent=brief;
+ document.getElementById('briefSummary').textContent=brief;document.getElementById('modelPrompt').value=brief;
  document.getElementById('heightVal').textContent=document.getElementById('height').value+' m';
  document.getElementById('lengthVal').textContent=document.getElementById('length').value+' m';
  document.getElementById('loopVal').textContent=document.getElementById('loops').value;
- document.body.classList.add('studio-ready');buildCoaster();
- toast('Your prompt has opened the 3D studio. This prototype uses editable procedural generation; neural AI generation is not connected yet.');
+ document.body.classList.add('studio-ready');generateUniversalModel(brief);
+ toast('Your prompt opened the universal 3D modeling studio. This prototype builds editable procedural meshes; neural AI generation is not connected yet.');
 }
 entryPrompt.addEventListener('input',()=>{clearTimeout(promptTimer);entryStatus.textContent='Idea received. Creating automatically after you pause…';promptTimer=setTimeout(autoCreateFromPrompt,1700)});
 
