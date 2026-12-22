@@ -505,7 +505,7 @@ async function record(){
 
 /* Local movie shot recorder and sequential clip assembly. */
 const movieRecordedTakes=[];
-let movieShotRecorder=null,movieShotChunks=[],movieShotStream=null,movieShotTimer=null,movieShotAudioContext=null;
+let movieShotRecorder=null,movieShotChunks=[],movieShotStream=null,movieShotTimer=null,movieShotAudioContext=null,movieShotStartedAt=0;
 function movieSafeName(value){return String(value||'movie').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'movie'}
 function movieVideoMime(){const options=['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];return options.find(type=>MediaRecorder.isTypeSupported(type))||''}
 function renderMovieTakeList(){
@@ -541,10 +541,10 @@ async function startMovieShot(){
  movieShotRecorder.onerror=()=>{document.getElementById('movieRecorderStatus').textContent='The browser interrupted this recording.';finishMovieShotCleanup()};
  movieShotRecorder.onstop=()=>{
   const blob=new Blob(movieShotChunks,{type:mime}),extension=mime.includes('mp4')?'mp4':'webm',filename=movieSafeName(document.getElementById('projectName')?.value||'movie')+'-'+movieSafeName(name)+'.'+extension;
-  if(blob.size){const duration=Math.max(1,Math.round(blob.size/(mime.includes('mp4')?180000:150000)));movieRecordedTakes.push({name,blob,filename,extension,duration});renderMovieTakeList();document.getElementById('movieRecorderStatus').textContent='Saved '+name+' to the temporary movie shot list. Export the finished movie before closing this page.'}
+  if(blob.size){const duration=Math.max(1,Math.round((Date.now()-movieShotStartedAt)/1000));movieRecordedTakes.push({name,blob,filename,extension,duration});renderMovieTakeList();document.getElementById('movieRecorderStatus').textContent='Saved '+name+' to the temporary movie shot list. Export the finished movie before closing this page.'}
   finishMovieShotCleanup();
  };
- movieShotRecorder.start(250);document.getElementById('movieRecordShot').disabled=true;document.getElementById('movieStopShot').disabled=false;
+ movieShotStartedAt=Date.now();movieShotRecorder.start(250);document.getElementById('movieRecordShot').disabled=true;document.getElementById('movieStopShot').disabled=false;
  document.getElementById('movieRecorderStatus').textContent='Recording “'+name+'”…';startRide();
  movieShotTimer=setTimeout(()=>stopMovieShot(),seconds*1000);
 }
