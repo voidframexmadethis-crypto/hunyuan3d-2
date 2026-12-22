@@ -201,9 +201,26 @@ Hunyuan3D-2 Series
 
 The repository-root `index.html` is the mobile-first web entry point and can be deployed as a static site on Cloudflare Pages or Vercel.
 
+### Universal 3D modeling generator
+
+The primary mobile workspace is now a shared prompt-driven 3D modeling studio. A single prompt is classified into a modeling category, with an optional manual category override:
+
+- **Vehicles:** procedural car and monster-truck assemblies with chassis, cabin, windows, wheels, hubs, bumpers, lights, and optional snake-themed body details.
+- **Characters and creatures:** procedural creature bodies, heads, limbs, eyes, segmented snakes, and dragon wings.
+- **Buildings and structures:** procedural houses/towers/castles with floors, windows, roofs, doors, and structural masses.
+- **Environments:** procedural ground, terrain forms, trees, water, and simple city blocks.
+- **Objects and props:** procedural primitive assemblies, including gears, furniture, plants, and generic designed objects.
+- **Roller coasters:** the existing specialized track, inversion, support, and manufacturer-inspired visual builder remains available as a dedicated modeling category.
+
+The model detail slider adjusts procedural mesh complexity. Generated models share the same Three.js scene and can be exported as GLB. The renderer uses a capped device pixel ratio to reduce GPU load on mobile devices. Project saves retain the model prompt, category selection, and detail setting in local IndexedDB; loading a saved project rebuilds the matching model category.
+
+**Important generation boundary:** these are editable, browser-generated procedural meshes assembled from Three.js primitives and shapes. Prompt interpretation uses local keyword/category rules. This is a real 3D mesh-building prototype, but it is not yet neural text-to-3D inference, does not understand every arbitrary description semantically, and does not yet produce production-grade sculpted topology or automatically UV-texture every generated asset. Hunyuan3D model inference remains disconnected from the static iPhone site.
+
 ### Current browser features
 
 - Touch-friendly Three.js 3D viewport.
+- Shared prompt-driven procedural 3D model generator for vehicles, creatures, buildings, environments, props and roller coasters.
+- Adjustable mesh detail, category override, camera framing and shared GLB export.
 - Procedural roller-coaster scene builder and adjustable ride parameters.
 - Camera ride preview.
 - GLB scene export and snapshot export.
@@ -226,7 +243,7 @@ The [500-feature master roadmap](FEATURE_ROADMAP_500.md) is a proposed developme
 
 ### AI generation status
 
-The current mobile page creates procedural Three.js coaster geometry. It does not yet execute Hunyuan3D neural inference on iPhone. The original model-generation source and supporting assets remain in the repository for future work on an iPhone-compatible inference path. Do not interpret a successful static-site deployment as proof that the Hunyuan model runs on-device.
+The current mobile page creates procedural Three.js meshes for several model categories and specialized coaster geometry. It does not yet execute Hunyuan3D neural inference on iPhone. The original model-generation source and supporting assets remain in the repository for future work on an iPhone-compatible inference path. Do not interpret a successful static-site deployment as proof that the Hunyuan model runs on-device.
 
 ### Vercel deployment
 
