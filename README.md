@@ -26,6 +26,28 @@ The main application includes a local procedural Audio Studio:
 
 **No audio uploads or remote generation service are required for these built-in synthesized effects.** Local procedural generation has no per-clip credit meter, but practical clip length, memory, CPU, and storage are limited by the visitor's device. These are synthesized sound designs, not sampled real-world recordings or a library of licensed commercial sound effects. The built-in music pad is a simple synthesized ambience, not a complete song composer.
 
+## Automatic Foley and Cinematic Sound Director
+
+The AutoSound Director now does more than write a cue sheet. It can analyze production prompts and screenplay notes, identify likely sound events, synthesize matching original Foley-style effects locally, and queue the generated clips into the audio session for preview and WAV export.
+
+Current local synthesized categories include:
+
+- Monster-truck and car engine beds, acceleration/turbo sweeps, tire friction, gear changes
+- Metal crush/deformation, cinematic impacts, glass-like shatter and debris textures
+- Cinematic explosion-style booms, fast movement whooshes, risers and transition sweeps
+- Superhero/fantasy energy charges, sci-fi pulses, robot mechanisms and stylized creature growls
+- Fire crackle, doors, footsteps, crowd-like ambience, roller-coaster mechanics, rain, ocean, thunder, underwater ambience, wind, suspense and tonal ambient music sketches
+
+The director maps detected scene cues to the local sound synthesizer and creates multiple clips automatically. Generated clips are temporary in browser memory until the user exports the session WAV. They are original procedural sound-design effects, **not authentic field recordings, licensed recordings, or neural text-to-audio model outputs**. The crowd and creature sounds are stylized synthetic textures, not realistic human or animal performances. The ambient music preset is a tonal sketch, not a complete film score.
+
+### Neural character dialogue
+
+The separate Neural Character Voice Engine uses the KittenTTS ONNX model through Transformers.js for browser inference. It reads screenplay dialogue formatted as `CHARACTER NAME: spoken words`, assigns a stable built-in speaker identity per role, and generates a WAV dialogue track for preview, download, or addition to the local movie audio session. First-run model/runtime assets require internet access; later use may benefit from browser caching. The model supports WebGPU/WASM, but iPhone Safari performance and compatibility still require device testing. This is synthesized speech, not actor recordings.
+
+### Not yet implemented
+
+A full neural text-to-audio engine for realistic, prompt-conditioned sound effects and complete original music is not yet integrated. Stable Audio 3 Small has a browser-oriented ONNX export, but its current quantized bundle is about 640 MB and a published single-threaded WASM benchmark reports roughly 60–120 seconds to generate a 10-second clip on an M-series Mac; that is not a sensible default for an iPhone-first studio. See the model card and its license files before any later integration. Lip-sync, automatic sound-to-animation alignment, full film editing/compositing and long-form one-click movie rendering are also not complete.
+
 ## Neural Character Voice Engine
 
 The AutoSound Director now has an experimental **on-device neural dialogue renderer**:
