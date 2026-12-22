@@ -15,9 +15,24 @@ The current browser studio builds procedural Three.js coaster geometry. It does 
 
 The legacy Gradio web UI and Blender add-on have been removed from this fork to keep the project focused on the mobile studio. Core model code, model configuration, API implementation, assets, and license notices are retained.
 
+## Device-local project storage (no cloud project storage)
+
+The mobile studio now includes a separate Game Creation Prompt workspace and a local project library.
+
+- Project settings, prompts, storyboard text, and scene parameters are saved in the browser's **IndexedDB** database on the current device.
+- Saving, loading, and deleting a project are local browser operations. They do not send project data to Vercel, Cloudflare, or an application server.
+- The app requests persistent browser storage when the browser supports the Storage API. This is best-effort: browsers and users can still clear site data, and storage can be evicted in some circumstances.
+- Use **Export backup** to download a portable JSON copy, and **Import backup** to restore it on this or another device.
+- This is device/browser-specific storage, not cloud sync. A saved project on an iPhone will not automatically appear on another device.
+- The game prompt is a separate design workspace. It saves with the project, but a complete game-generation engine is still a future development stage.
+
+The app does not need a project database, user accounts, R2, KV, D1, Firebase, or a server-side project-storage API.
+
+**Bandwidth distinction:** Local project saves and loads do not consume hosting bandwidth. The deployed website itself still has to deliver its HTML, scripts, styles, and assets to visitors. A static deployment avoids server-side project uploads and database traffic; it cannot eliminate the bandwidth required to load the website.
+
 ## Deployment
 
-For the current static mobile studio, configure the Vercel project to use the repository root and deploy the root `index.html`. The Python model files are not executed by a static Vercel deployment.
+For the current static mobile studio, deploy the repository root as a static site with `index.html` as the entry point. Cloudflare Pages is a suitable static-hosting target; no Workers, database, or storage bucket are required for the browser-only project library. Vercel can also serve the static site, but local project saves do not need Vercel functions or storage. The Python model files are not executed by a static deployment.
 
 ---
 
@@ -184,7 +199,7 @@ Hunyuan3D-2 Series
 
 ## Mobile Studio
 
-The repository-root `index.html` is the mobile-first web entry point and the intended Vercel deployment target.
+The repository-root `index.html` is the mobile-first web entry point and can be deployed as a static site on Cloudflare Pages or Vercel.
 
 ### Current browser features
 
