@@ -30,8 +30,7 @@ accelerate
 #scikit-learn
 #scikit-image
 
-# Demo only
-gradio
+# API support for future mobile integration
 fastapi
 uvicorn
 rembg
