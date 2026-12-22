@@ -1,3 +1,26 @@
+# Hunyuan Studio — Mobile-first project
+
+This fork is being adapted around the touch-first web experience in `index.html`, with the repository root as the Vercel deployment root.
+
+## Current mobile studio
+
+- Responsive, touch-friendly 3D scene viewport.
+- Procedural roller-coaster scene builder with adjustable track parameters.
+- Camera ride preview, GLB scene export, and snapshot export.
+- Browser video recording where the browser supports canvas capture and MediaRecorder.
+
+## Important implementation status
+
+The current browser studio builds procedural Three.js coaster geometry. It does **not** yet run Hunyuan3D neural inference on the iPhone. The original Hunyuan3D model pipeline remains in this repository for future adaptation; native on-device inference is a separate engineering milestone and must be validated on supported iPhone hardware.
+
+The legacy Gradio web UI and Blender add-on have been removed from this fork to keep the project focused on the mobile studio. Core model code, model configuration, API implementation, assets, and license notices are retained.
+
+## Deployment
+
+For the current static mobile studio, configure the Vercel project to use the repository root and deploy the root `index.html`. The Python model files are not executed by a static Vercel deployment.
+
+---
+
 [中文阅读](README_zh_cn.md)
 [日本語で読む](README_ja_jp.md)
 
