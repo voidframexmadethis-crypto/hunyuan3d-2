@@ -51,6 +51,20 @@ body.studio-ready .prompt-entry{display:none}
 .camera-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.camera-row label{font-size:10px;letter-spacing:1px;color:var(--muted)}.camera-row select{flex:1;min-width:0;background:#0b1423;border:1px solid #293951;color:#eafaff;border-radius:10px;padding:10px;font-size:11px}
 
 .movie-panel{margin-top:14px;background:linear-gradient(145deg,#101b2a,#0a111c);border:1px solid #29404d;border-radius:20px;padding:17px;box-shadow:0 16px 50px #0003}.movie-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.movie-head h2{font:600 19px "Space Grotesk";margin:0}.movie-head span{font-size:10px;color:var(--cyan);letter-spacing:1.5px}.movie-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}.movie-field label{display:block;color:#aebdd0;font-size:10px;font-weight:700;margin-bottom:7px;letter-spacing:.6px}.movie-field select,.movie-field input,.movie-field textarea{width:100%;background:#080f19;color:#eef8ff;border:1px solid #2b4057;border-radius:11px;padding:11px;font:inherit;font-size:12px}.movie-field textarea{min-height:88px;resize:vertical;line-height:1.5}.movie-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.movie-actions button{flex:1;min-width:130px}.storyboard{margin-top:13px;padding:13px;border:1px solid #263c50;background:#080f18;border-radius:13px}.storyboard ol{margin:9px 0 0;padding-left:22px;color:#b9c8d9;font-size:11px;line-height:1.65}.storyboard p{color:#8094a9;font-size:11px;line-height:1.5;margin:7px 0 0}.movie-note{margin-top:11px;color:#91a5b9;font-size:10px;line-height:1.55}.asset-choice{display:flex;align-items:center;gap:8px;margin-top:8px;color:#c4d5e7;font-size:11px}.asset-choice input{width:18px;height:18px;accent-color:#61dce8}@media(max-width:600px){.movie-grid{grid-template-columns:1fr}.movie-panel{padding:14px}}
+
+/* Local-only project library */
+.local-library{margin-top:14px;background:linear-gradient(145deg,#101b2a,#0a111c);border:1px solid #29404d;border-radius:20px;padding:17px}
+.local-library h2,.game-studio h2{font:600 19px "Space Grotesk";margin:0}
+.local-library-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.local-library input,.local-library select,.game-studio input,.game-studio textarea{width:100%;background:#080f19;color:#eef8ff;border:1px solid #2b4057;border-radius:11px;padding:12px;font:inherit;font-size:13px}
+.local-library-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.local-library-actions button{flex:1;min-width:130px}
+.local-storage-status{font-size:11px;line-height:1.55;color:#a9c5d2;margin-top:10px}
+.game-studio{margin-top:14px;background:linear-gradient(145deg,#101b2a,#0a111c);border:1px solid #285344;border-radius:20px;padding:17px}
+.game-studio textarea{width:100%;min-height:130px;resize:vertical;line-height:1.55;margin-top:10px}
+.game-studio .game-output{margin-top:12px;padding:12px;background:#080f18;border:1px solid #263c50;border-radius:12px;color:#b9c8d9;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.local-library-grid{grid-template-columns:1fr}.local-library,.game-studio{padding:14px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
@@ -112,6 +126,31 @@ body.studio-ready .prompt-entry{display:none}
 <div class="notice"><b>Prototype status:</b> The coaster builder and 3D viewport run in the browser. Hunyuan neural generation is not connected yet; this page does not claim to generate Hunyuan AI meshes on the iPhone. Video recording depends on browser support.</div>
 </aside>
 </div>
+
+
+<section class="game-studio" id="gameStudio">
+ <div class="movie-head"><h2>🎮 Game Creation Prompt</h2><span>SEPARATE GAME WORKSPACE</span></div>
+ <p class="sub" style="margin:7px 0 0">Describe a complete playable game independently from your 3D and movie prompts. Your game prompt is saved locally with your project.</p>
+ <textarea id="gamePrompt" aria-label="Describe the game you want to create" placeholder="Create a realistic monster truck game with a snake-themed truck, destructible car obstacles, stadium crowds, ramps, mud physics, career progression and free roam..."></textarea>
+ <p class="movie-note">This is a dedicated game-design workspace. A complete playable game-generation engine is a separate development stage; this prompt box does not claim to generate a finished game yet.</p>
+</section>
+<section class="local-library" id="localLibrary">
+ <div class="movie-head"><h2>💾 My Saved Projects</h2><span>ON THIS DEVICE ONLY</span></div>
+ <p class="sub" style="margin:7px 0 0">Projects are stored in this browser using IndexedDB. Saving, loading and deleting them do not upload project data to Vercel or Cloudflare.</p>
+ <div class="local-library-grid">
+  <div><label class="field-label" for="projectName">PROJECT NAME</label><input id="projectName" type="text" maxlength="100" placeholder="My creative project"></div>
+  <div><label class="field-label" for="savedProjectSelect">SAVED PROJECTS</label><select id="savedProjectSelect"><option value="">Loading local projects…</option></select></div>
+ </div>
+ <div class="local-library-actions">
+  <button class="primary" id="saveProject">💾 Save project</button>
+  <button id="loadProject">↻ Load selected</button>
+  <button id="deleteProject">Delete selected</button>
+  <button id="exportProjectBackup">⇩ Export backup</button>
+  <button id="importProjectBackup">⇧ Import backup</button>
+ </div>
+ <input id="projectBackupFile" type="file" accept="application/json,.json" hidden>
+ <div class="local-storage-status" id="localStorageStatus" role="status" aria-live="polite">Opening your private browser project library…</div>
+</section>
 
 <section class="movie-panel" id="movieStudio">
  <div class="movie-head"><h2>🎬 Movie & Cinematic Studio</h2><span>STORY · SCENES · SHOTS</span></div>
@@ -249,6 +288,136 @@ document.getElementById('fullscreen').onclick=()=>{if(host.requestFullscreen)hos
 document.getElementById('addLights').onclick=()=>{lightMode=!lightMode;scene.traverse(o=>{if(o.isPointLight)o.visible=lightMode});toast(lightMode?'Scene lights enabled.':'Scene lights dimmed.')};
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active')});
 [['height','heightVal',' m'],['length','lengthVal',' m'],['loops','loopVal',''],['supports','supportVal',' / 10']].forEach(([id,out,suffix])=>{const el=document.getElementById(id);el.oninput=()=>document.getElementById(out).textContent=el.value+suffix});
+
+/* Persistent, device-local project storage. No project data is sent to a server. */
+const PROJECT_DB_NAME='hunyuan-studio-local-projects';
+const PROJECT_DB_VERSION=1;
+const PROJECT_STORE='projects';
+let projectDb=null;
+function localStatus(message){const el=document.getElementById('localStorageStatus');if(el)el.textContent=message}
+function openProjectDb(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB is unavailable in this browser.'));return}
+  const request=indexedDB.open(PROJECT_DB_NAME,PROJECT_DB_VERSION);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(PROJECT_STORE))db.createObjectStore(PROJECT_STORE,{keyPath:'id'})};
+  request.onsuccess=()=>{projectDb=request.result;projectDb.onversionchange=()=>projectDb.close();resolve(projectDb)};
+  request.onerror=()=>reject(request.error||new Error('Could not open local project storage.'));
+  request.onblocked=()=>localStatus('Project storage is busy in another tab. Close the other studio tab and try again.');
+ });
+}
+function projectTransaction(mode,work){
+ return new Promise((resolve,reject)=>{
+  if(!projectDb){reject(new Error('Local project storage is not ready.'));return}
+  const tx=projectDb.transaction(PROJECT_STORE,mode),store=tx.objectStore(PROJECT_STORE);
+  let result;
+  try{result=work(store)}catch(e){reject(e);return}
+  tx.oncomplete=()=>resolve(result?.result);
+  tx.onerror=()=>reject(tx.error||new Error('Local project storage operation failed.'));
+  tx.onabort=()=>reject(tx.error||new Error('Local project storage operation was cancelled.'));
+ });
+}
+function currentProjectData(){
+ const activeStyle=document.querySelector('.chip.active')?.dataset.style||'steel';
+ return {
+  format:'hunyuan-studio-project',version:1,id:document.getElementById('savedProjectSelect').value||('project-'+Date.now()),
+  name:document.getElementById('projectName').value.trim()||'Untitled project',savedAt:new Date().toISOString(),
+  scenePrompt:document.getElementById('prompt').value,briefSummary:document.getElementById('briefSummary').textContent,
+  manufacturer:document.getElementById('manufacturer').value,style:activeStyle,
+  height:document.getElementById('height').value,length:document.getElementById('length').value,
+  loops:document.getElementById('loops').value,supports:document.getElementById('supports').value,
+  gamePrompt:document.getElementById('gamePrompt').value,
+  movieGenre:document.getElementById('movieGenre').value,movieRuntime:document.getElementById('movieRuntime').value,
+  moviePrompt:document.getElementById('moviePrompt').value,takeLength:document.getElementById('takeLength').value,
+  includeCurrentAsset:document.getElementById('includeCurrentAsset').checked,
+  storyboardText,storyboardItems:[...document.querySelectorAll('#storyboardList li')].map(x=>x.textContent),
+  storyboardSummary:document.querySelector('#storyboard > p')?.textContent||''
+ };
+}
+function requestResult(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function refreshSavedProjects(selectId=''){
+ try{
+  const projects=await requestResult(projectDb.transaction(PROJECT_STORE,'readonly').objectStore(PROJECT_STORE).getAll());
+  projects.sort((a,b)=>String(b.savedAt||'').localeCompare(String(a.savedAt||'')));
+  const select=document.getElementById('savedProjectSelect');select.replaceChildren();
+  if(!projects.length){const option=document.createElement('option');option.value='';option.textContent='No saved projects yet';select.append(option)}
+  projects.forEach(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.name+' · '+new Date(p.savedAt).toLocaleDateString();select.append(option)});
+  if(selectId&&projects.some(p=>p.id===selectId))select.value=selectId;
+  localStatus(projects.length+' project'+(projects.length===1?'':'s')+' saved in this browser on this device. No project files are uploaded to the hosting provider.');
+ }catch(e){localStatus('Could not list local projects: '+e.message)}
+}
+async function saveCurrentProject(){
+ try{
+  const project=currentProjectData(),existingId=document.getElementById('savedProjectSelect').value;
+  if(existingId)project.id=existingId;
+  await projectTransaction('readwrite',store=>store.put(project));
+  document.getElementById('projectName').value=project.name;
+  await refreshSavedProjects(project.id);
+  localStatus('Saved “'+project.name+'” on this device. This save used IndexedDB only; no project data was sent to Vercel or Cloudflare.');
+  if(navigator.storage?.persist){try{const granted=await navigator.storage.persist();if(granted)localStatus('Saved “'+project.name+'” on this device. Browser persistent-storage protection was granted. No project data was uploaded.')}catch(e){}}
+ }catch(e){localStatus('Save failed: '+e.message+'. Export a backup if browser storage is unavailable.')}
+}
+async function loadSelectedProject(){
+ try{
+  const id=document.getElementById('savedProjectSelect').value;if(!id){toast('Choose a saved project first.');return}
+  const p=await requestResult(projectDb.transaction(PROJECT_STORE,'readonly').objectStore(PROJECT_STORE).get(id));if(!p){toast('That saved project could not be found.');return}
+  document.getElementById('projectName').value=p.name||'';
+  document.getElementById('prompt').value=p.scenePrompt||'';
+  document.getElementById('briefSummary').textContent=p.briefSummary||'';
+  document.getElementById('manufacturer').value=p.manufacturer||'generic';
+  document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.dataset.style===(p.style||'steel')));
+  ['height','length','loops','supports'].forEach(k=>{if(p[k]!=null)document.getElementById(k).value=p[k]});
+  document.getElementById('heightVal').textContent=document.getElementById('height').value+' m';
+  document.getElementById('lengthVal').textContent=document.getElementById('length').value+' m';
+  document.getElementById('loopVal').textContent=document.getElementById('loops').value;
+  document.getElementById('supportVal').textContent=document.getElementById('supports').value+' / 10';
+  document.getElementById('gamePrompt').value=p.gamePrompt||'';
+  document.getElementById('movieGenre').value=p.movieGenre||'';
+  document.getElementById('movieRuntime').value=p.movieRuntime||'5';
+  document.getElementById('moviePrompt').value=p.moviePrompt||'';
+  document.getElementById('takeLength').value=p.takeLength||'60';
+  document.getElementById('includeCurrentAsset').checked=p.includeCurrentAsset!==false;
+  storyboardText=p.storyboardText||'';
+  const list=document.getElementById('storyboardList');list.replaceChildren();
+  (p.storyboardItems||[]).forEach(item=>{const li=document.createElement('li');li.textContent=item;list.append(li)});
+  document.querySelector('#storyboard > p').textContent=p.storyboardSummary||'Loaded saved project.';
+  if(p.scenePrompt)document.body.classList.add('studio-ready');
+  buildCoaster();
+  localStatus('Loaded “'+p.name+'” from this device. Nothing was downloaded from or uploaded to the hosting provider.');
+  toast('Project loaded from this browser.');
+ }catch(e){localStatus('Could not load project: '+e.message)}
+}
+async function deleteSelectedProject(){
+ const id=document.getElementById('savedProjectSelect').value;if(!id){toast('Choose a saved project first.');return}
+ try{await projectTransaction('readwrite',store=>store.delete(id));document.getElementById('projectName').value='';await refreshSavedProjects();toast('Project deleted from this device.')}
+ catch(e){localStatus('Could not delete project: '+e.message)}
+}
+function exportProjectBackup(){
+ const p=currentProjectData(),blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});
+ download(blob,(p.name||'hunyuan-project').replace(/[^a-z0-9-_]+/gi,'-').toLowerCase()+'.json');
+ toast('Project backup exported to your device.');
+}
+async function importProjectBackupFile(file){
+ try{
+  const p=JSON.parse(await file.text());
+  if(!p||p.format!=='hunyuan-studio-project'||!p.name)throw new Error('This is not a Hunyuan Studio project backup.');
+  p.id='project-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);p.savedAt=new Date().toISOString();
+  await projectTransaction('readwrite',store=>store.put(p));document.getElementById('projectName').value=p.name;
+  await refreshSavedProjects(p.id);toast('Project backup imported into this browser.');
+ }catch(e){localStatus('Import failed: '+e.message)}
+}
+document.getElementById('saveProject').onclick=saveCurrentProject;
+document.getElementById('loadProject').onclick=loadSelectedProject;
+document.getElementById('deleteProject').onclick=deleteSelectedProject;
+document.getElementById('exportProjectBackup').onclick=exportProjectBackup;
+document.getElementById('importProjectBackup').onclick=()=>document.getElementById('projectBackupFile').click();
+document.getElementById('projectBackupFile').onchange=e=>{const file=e.target.files?.[0];if(file)importProjectBackupFile(file);e.target.value=''};
+openProjectDb().then(async()=>{
+ localStatus('Local browser project storage is ready. Checking whether this browser can protect it from automatic cleanup…');
+ if(navigator.storage?.persist){try{const protectedStorage=await navigator.storage.persist();localStatus(protectedStorage?'Your browser granted persistent-storage protection. Projects stay on this device and are not uploaded.':'Your browser is using IndexedDB, but did not grant persistent-storage protection. Export backups for extra safety.')}catch(e){localStatus('IndexedDB is ready. Browser persistence protection is not available here; export backups for extra safety.')}}
+ else localStatus('IndexedDB is ready. This browser does not expose a persistent-storage protection request; export backups for extra safety.');
+ await refreshSavedProjects();
+}).catch(e=>localStatus('Local project storage is unavailable: '+e.message+'. You can still export project backups.'));
+
 init();
 </script>
 </body></html>
