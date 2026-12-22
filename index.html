@@ -408,6 +408,8 @@ function currentProjectData(){
   gamePrompt:document.getElementById('gamePrompt').value,
   movieGenre:document.getElementById('movieGenre').value,movieRuntime:document.getElementById('movieRuntime').value,
   moviePrompt:document.getElementById('moviePrompt').value,takeLength:document.getElementById('takeLength').value,
+  movieCast:document.getElementById('movieCast').value,movieLocations:document.getElementById('movieLocations').value,movieScript:document.getElementById('movieScript').value,
+  productionChecks:[...document.querySelectorAll('.production-check')].map(x=>x.checked),
   includeCurrentAsset:document.getElementById('includeCurrentAsset').checked,
   storyboardText,storyboardItems:[...document.querySelectorAll('#storyboardList li')].map(x=>x.textContent),
   storyboardSummary:document.querySelector('#storyboard > p')?.textContent||''
@@ -458,6 +460,10 @@ async function loadSelectedProject(){
   document.getElementById('movieGenre').value=p.movieGenre||'';
   document.getElementById('movieRuntime').value=p.movieRuntime||'5';
   document.getElementById('moviePrompt').value=p.moviePrompt||'';
+  document.getElementById('movieCast').value=p.movieCast||'';
+  document.getElementById('movieLocations').value=p.movieLocations||'';
+  document.getElementById('movieScript').value=p.movieScript||'';
+  document.querySelectorAll('.production-check').forEach((x,i)=>x.checked=Boolean(p.productionChecks?.[i]));
   document.getElementById('takeLength').value=p.takeLength||'60';
   document.getElementById('includeCurrentAsset').checked=p.includeCurrentAsset!==false;
   storyboardText=p.storyboardText||'';
