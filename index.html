@@ -208,6 +208,13 @@ body.studio-ready .prompt-entry{display:none}
 </section>
 
 
+<section class="audio-studio" id="autoAudioDirector">
+ <div class="movie-head"><h2>🎬 AutoSound Director</h2><span>AUTOMATIC SCENE ANALYSIS</span></div>
+ <p class="sub" style="margin:7px 0 0">Reads your movie script, cast notes, 3D prompt and game prompt. It automatically builds a sound-design and character-dialogue cue sheet—no separate sound descriptions required.</p>
+ <div class="audio-buttons"><button class="accent" id="analyzeAutoAudio">✦ Analyze my production automatically</button><button id="exportAutoAudio" disabled>⇩ Export cue sheet</button></div>
+ <div class="audio-session" aria-live="polite"><b id="autoAudioSummary">READY TO ANALYZE</b><p id="autoAudioIntro">The director identifies human dialogue, speakers, vehicles, impacts, movement, coaster activity, weather, crowds and ambience.</p><ol id="autoAudioCues"></ol></div>
+ <p class="movie-note" id="autoAudioTruth">This creates an automatic sound and dialogue plan, not audio recordings. Final playback requires licensed recorded assets or a connected neural voice and sound-generation engine. Local oscillator effects are not used as substitutes in this director.</p>
+</section>
 <section class="audio-studio" id="audioStudio">
  <div class="movie-head"><h2>🎧 Audio Studio</h2><span>LOCAL SOUND DESIGN · WAV EXPORT</span></div>
  <p class="sub" style="margin:7px 0 0">Create original sound effects directly in your browser. No sound-file uploads, API keys, subscriptions or generation credits. Build effects, preview them, and export WAV files.</p>
@@ -404,6 +411,47 @@ document.getElementById('downloadProductionPack').onclick=()=>{
  document.getElementById('productionStatus').textContent='Production pack exported. Your notes and checklist were included.';toast('Movie production pack exported.');
 };
 
+
+/* AutoSound Director: infer production cues without faking finished audio. */
+let autoAudioCueData=[];
+function analyzeAutoAudioProduction(){
+ const source=[document.getElementById('moviePrompt').value,document.getElementById('movieScript').value,document.getElementById('movieCast').value,document.getElementById('modelPrompt').value,document.getElementById('gamePrompt').value,document.getElementById('prompt').value].join('\n').trim();
+ if(source.length<8){document.getElementById('autoAudioSummary').textContent='ADD A SCENE OR PRODUCTION PROMPT';document.getElementById('autoAudioIntro').textContent='Add a movie idea, script, character notes, 3D prompt or game prompt, then analyze again.';return}
+ const t=source.toLowerCase(),cues=[],seen=new Set();
+ const add=(key,label,trigger,detail)=>{if(!seen.has(key)){seen.add(key);cues.push({key,label,trigger,detail})}};
+ const script=document.getElementById('movieScript').value;
+ const speakers=[];
+ script.split(/\n+/).map(x=>x.trim()).forEach(line=>{const m=line.match(/^([A-Z][A-Z0-9 _.'-]{1,35})(?:\s*\([^)]*\))?\s*:\s*(.+)$/);if(m){if(!speakers.includes(m[1]))speakers.push(m[1]);add('voice-'+m[1],'Human dialogue · '+m[1],'Screenplay speaker cue','Create natural human speech for '+m[1]+' and keep the same voice identity throughout the production.')}});
+ if(/monster truck|monstertruck|bigfoot|grave digger|monster jam/.test(t))add('truck','Monster-truck engine','Truck present / engine active','Use a real recorded monster-truck engine with idle, throttle and load changes.');
+ if(/accelerat|revving|rev up|launch|speeding|race|racing/.test(t))add('accel','Vehicle acceleration','Throttle / speed change','Synchronize a recorded engine rise and drivetrain load to vehicle speed.');
+ if(/crush|crushing|run over|flatten|smash|wreck|collision|crash/.test(t))add('crush','Car crushing and impact','Contact / deformation event','Layer authentic metal deformation, body-panel crunch, glass and debris recordings at the contact frame.');
+ if(/tire|tyre|burnout|drifting|skid|spinout/.test(t))add('tires','Tire and ground contact','Wheel slip / traction change','Use recorded tire scrub and surface-matched gravel or dirt spray.');
+ if(/jump|airborne|ramp|landing|lands|takeoff/.test(t))add('landing','Jump and landing','Takeoff / landing event','Sync suspension compression, tire impact and loose debris recordings to landing.');
+ if(/roller coaster|coaster|ride train|track lift/.test(t))add('coaster','Roller-coaster mechanics','Train movement / lift / braking','Use recorded chain lift, wheel bogie rumble, track joints, wind and brake sounds.');
+ if(/scream|screaming|passenger|riders|crowd|audience|spectator/.test(t))add('crowd','Human reactions and crowd','People present / reaction beat','Use licensed human crowd recordings and individual rider reactions.');
+ if(/talk|talking|conversation|dialogue|says|said|whisper|shout|yell|narrat|speaks/.test(t)||speakers.length)add('human-voices','Human character voices','Dialogue / narration event','Render spoken lines with natural neural human voices, consistent speaker identities and emotional direction.');
+ if(/walk|walking|footstep|run|running/.test(t))add('steps','Footsteps and movement','Foot contact events','Use surface-matched recorded footsteps paced to the animation.');
+ if(/door|opens|slams|shuts/.test(t))add('doors','Doors and object handling','Door movement / latch / slam','Use recorded hinge, latch and impact sounds matched to the action.');
+ if(/rain|storm|thunder|lightning|wind|weather/.test(t))add('weather','Weather ambience','Weather visible / audible','Use real weather recordings; align thunder events with lightning where possible.');
+ if(/ocean|wave|water|underwater|river|lake|splash/.test(t))add('water','Water and environment','Water or shoreline present','Use recorded water ambience and action-specific splashes.');
+ if(/forest|jungle|birds|night|city|street|stadium|arena/.test(t))add('location','Location ambience','Scene location established','Select a real location-matched ambience bed such as forest, city, stadium or arena.');
+ if(/music|score|dramatic|emotional|suspense|trailer/.test(t))add('score','Cinematic music score','Scene mood / story beat','Use a full musical score that follows the scene arc, not a short loop placeholder.');
+ if(!cues.length)add('ambience','Scene ambience','Scene begins','Select real ambience appropriate to the production setting.');
+ const list=document.getElementById('autoAudioCues');list.replaceChildren();
+ cues.forEach((c,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+c.label+' — '+c.trigger+'. '+c.detail;list.append(li)});
+ if(speakers.length){const li=document.createElement('li');li.textContent='Detected speaking roles: '+speakers.join(', ')+'. Preserve each role’s voice identity across scenes.';list.append(li)}
+ autoAudioCueData=cues;document.getElementById('autoAudioSummary').textContent=cues.length+' AUTOMATIC AUDIO CUES · '+speakers.length+' SPEAKING ROLES';
+ document.getElementById('autoAudioIntro').textContent='Analyzed '+source.length+' characters across your movie, cast, 3D and game prompts. Dialogue roles are detected from screenplay lines formatted as CHARACTER NAME: spoken words.';
+ document.getElementById('exportAutoAudio').disabled=false;
+}
+document.getElementById('analyzeAutoAudio').onclick=analyzeAutoAudioProduction;
+document.getElementById('exportAutoAudio').onclick=()=>{
+ if(!autoAudioCueData.length)return;
+ const lines=['3D STUDIO — AUTOSOUND DIRECTOR CUE SHEET','Generated: '+new Date().toISOString(),'','Automatically inferred cue plan; this is not rendered audio.',''];
+ autoAudioCueData.forEach((c,i)=>lines.push((i+1)+'. '+c.label+'\nTrigger: '+c.trigger+'\nProduction direction: '+c.detail+'\n'));
+ lines.push('Audio source requirement: use licensed recordings or a real neural audio / voice engine. Do not substitute oscillator placeholders for final production audio.');
+ download(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}),'3d-studio-autosound-cue-sheet.txt');
+};
 /* Local procedural audio studio — no remote audio service or uploaded source files. */
 let latestSoundBuffer=null,latestSoundName='studio-sound',audioSession=[],audioPreviewContext=null,deviceVoices=[];
 const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -656,7 +704,7 @@ function currentProjectData(){
   gamePrompt:document.getElementById('gamePrompt').value,
   movieGenre:document.getElementById('movieGenre').value,movieRuntime:document.getElementById('movieRuntime').value,
   moviePrompt:document.getElementById('moviePrompt').value,takeLength:document.getElementById('takeLength').value,
-  audioPreset:document.getElementById('audioPreset').value,audioDuration:document.getElementById('audioDuration').value,audioIntensity:document.getElementById('audioIntensity').value,audioPitch:document.getElementById('audioPitch').value,voiceText:document.getElementById('voiceText').value,voiceRate:document.getElementById('voiceRate').value,
+  audioPreset:document.getElementById('audioPreset').value,audioDuration:document.getElementById('audioDuration').value,audioIntensity:document.getElementById('audioIntensity').value,audioPitch:document.getElementById('audioPitch').value,voiceText:document.getElementById('voiceText').value,voiceRate:document.getElementById('voiceRate').value,autoAudioCueData,
   movieCast:document.getElementById('movieCast').value,movieLocations:document.getElementById('movieLocations').value,movieScript:document.getElementById('movieScript').value,
   productionChecks:[...document.querySelectorAll('.production-check')].map(x=>x.checked),
   includeCurrentAsset:document.getElementById('includeCurrentAsset').checked,
@@ -715,6 +763,8 @@ async function loadSelectedProject(){
   document.getElementById('audioIntensityValue').textContent=document.getElementById('audioIntensity').value+'%';
   document.getElementById('audioPitchValue').textContent=document.getElementById('audioPitch').value+'%';
   document.getElementById('voiceRateValue').textContent=Number(document.getElementById('voiceRate').value).toFixed(1)+'×';
+  if(p.autoAudioCueData){autoAudioCueData=p.autoAudioCueData;const cueList=document.getElementById('autoAudioCues');cueList.replaceChildren();autoAudioCueData.forEach((cue,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+cue.label+' — '+cue.trigger+'. '+cue.detail;cueList.append(li)});document.getElementById('autoAudioSummary').textContent=autoAudioCueData.length+' SAVED AUTOMATIC AUDIO CUES';document.getElementById('exportAutoAudio').disabled=!autoAudioCueData.length;}
+
   document.getElementById('movieCast').value=p.movieCast||'';
   document.getElementById('movieLocations').value=p.movieLocations||'';
   document.getElementById('movieScript').value=p.movieScript||'';
