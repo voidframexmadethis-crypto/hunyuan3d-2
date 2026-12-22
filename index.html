@@ -512,11 +512,12 @@ function renderMovieTakeList(){
  const list=document.getElementById('movieRecordedShots');list.replaceChildren();
  if(!movieRecordedTakes.length){const li=document.createElement('li');li.textContent='No shots recorded yet.';list.append(li)}
  movieRecordedTakes.forEach((take,index)=>{
-  const li=document.createElement('li'),label=document.createElement('span'),play=document.createElement('button'),remove=document.createElement('button');
+  const li=document.createElement('li'),label=document.createElement('span'),play=document.createElement('button'),save=document.createElement('button'),remove=document.createElement('button');
   label.textContent=take.name+' · '+take.duration+' sec · '+take.extension+' ';
   play.type='button';play.textContent='Preview';play.onclick=()=>{const url=URL.createObjectURL(take.blob);const win=window.open(url,'_blank');if(!win){const a=document.createElement('a');a.href=url;a.download=take.filename;a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  save.type='button';save.textContent='Download';save.onclick=()=>download(take.blob,take.filename);
   remove.type='button';remove.textContent='Remove';remove.onclick=()=>{movieRecordedTakes.splice(index,1);renderMovieTakeList()};
-  li.append(label,play,remove);list.append(li);
+  li.append(label,play,save,remove);list.append(li);
  });
  document.getElementById('movieAssembleExport').disabled=!movieRecordedTakes.length;
 }
@@ -568,7 +569,8 @@ async function assembleMovieTakes(){
  status.textContent='Assembling '+movieRecordedTakes.length+' shot(s) into one movie. Keep this page open until export finishes…';
  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
  recorder.onerror=()=>{status.textContent='Movie assembly stopped because the browser reported an error.';stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close()};
- recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),extension=mime.includes('mp4')?'mp4':'webm',filename=movieSafeName(document.getElementById('projectName')?.value||'my-movie')+'-complete.'+extension;download(blob,filename);stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();status.textContent='Finished movie exported as '+extension.toUpperCase()+'. On iPhone, use the share/download controls to save it, then upload it yourself wherever you choose.'};
+ let assemblyFailed=false;
+ recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(audioCtx)audioCtx.close();if(assemblyFailed){status.textContent='Movie assembly did not finish. Your original recorded shots are still in the shot list.';return}const blob=new Blob(chunks,{type:mime}),extension=mime.includes('mp4')?'mp4':'webm',filename=movieSafeName(document.getElementById('projectName')?.value||'my-movie')+'-complete.'+extension;download(blob,filename);status.textContent='Finished movie exported as '+extension.toUpperCase()+'. On iPhone, use the share/download controls to save it, then upload it yourself wherever you choose.'};
  recorder.start(500);
  try{
   for(let i=0;i<movieRecordedTakes.length;i++){
@@ -584,11 +586,11 @@ async function assembleMovieTakes(){
    video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);
   }
   recorder.stop();
- }catch(e){if(recorder.state!=='inactive')recorder.stop();status.textContent='Could not assemble the complete movie: '+e.message}
+ }catch(e){assemblyFailed=true;if(recorder.state!=='inactive')recorder.stop();status.textContent='Could not assemble the complete movie: '+e.message}
 }
 document.getElementById('movieRecordShot').addEventListener('click',startMovieShot);
 document.getElementById('movieStopShot').addEventListener('click',stopMovieShot);
-document.getElementById('movieClearShots').addEventListener('click',()=>{if(movieShotRecorder?.state==='recording')stopMovieShot();movieRecordedTakes.splice(0);renderMovieTakeList();document.getElementById('movieRecorderStatus').textContent='Movie shot list cleared.'});
+document.getElementById('movieClearShots').addEventListener('click',()=>{if(movieShotRecorder?.state==='recording'){document.getElementById('movieRecorderStatus').textContent='Stop the active shot before clearing the shot list.';return}movieRecordedTakes.splice(0);renderMovieTakeList();document.getElementById('movieRecorderStatus').textContent='Movie shot list cleared.'});
 document.getElementById('movieAssembleExport').addEventListener('click',assembleMovieTakes);
 
 function buildMovieStoryboard(){
