@@ -407,7 +407,6 @@ function buildMovieStoryboard(){
 }
 document.getElementById('buildStoryboard').onclick=buildMovieStoryboard;
 document.getElementById('downloadStoryboard').onclick=()=>{if(!storyboardText){toast('Build your storyboard first.');return}download(new Blob([storyboardText],{type:'text/plain;charset=utf-8'}),'movie-storyboard.txt');toast('Storyboard saved.')};
-\
 document.getElementById('downloadProductionPack').onclick=()=>{
  const idea=document.getElementById('moviePrompt').value.trim();
  if(idea.length<8){toast('Add your movie idea and build its storyboard first.');return}
