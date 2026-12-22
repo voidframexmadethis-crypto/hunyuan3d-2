@@ -516,8 +516,8 @@ function neuralStatus(message){document.getElementById('neuralVoiceStatus').text
 function parseNeuralDialogue(){
  const script=document.getElementById('movieScript').value||'';
  const lines=[],seen=new Set();
- script.split(/\\r?\\n/).forEach((raw)=>{
-  const match=raw.trim().match(/^([A-Z][A-Z0-9 _.'-]{1,35})(?:\\s*\\([^)]*\\))?\\s*:\\s*(.+)$/);
+ script.split(/\r?\n/).forEach((raw)=>{
+  const match=raw.trim().match(/^([A-Z][A-Z0-9 _.'-]{1,35})(?:\s*\([^)]*\))?\s*:\s*(.+)$/);
   if(!match)return;
   const role=match[1].trim(),text=match[2].trim();
   if(text&&!seen.has(role+'|'+text)){seen.add(role+'|'+text);lines.push({role,text})}
