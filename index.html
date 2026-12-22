@@ -211,9 +211,9 @@ body.studio-ready .prompt-entry{display:none}
 <section class="audio-studio" id="autoAudioDirector">
  <div class="movie-head"><h2>🎬 AutoSound Director</h2><span>AUTOMATIC SCENE ANALYSIS</span></div>
  <p class="sub" style="margin:7px 0 0">Reads your movie script, cast notes, 3D prompt and game prompt. It automatically builds a sound-design and character-dialogue cue sheet—no separate sound descriptions required.</p>
- <div class="audio-buttons"><button class="accent" id="analyzeAutoAudio">✦ Analyze my production automatically</button><button id="exportAutoAudio" disabled>⇩ Export cue sheet</button></div>
+ <div class="audio-buttons"><button class="accent" id="analyzeAutoAudio">✦ Analyze my production automatically</button><button id="generateAutoAudio" disabled>♫ Generate all detected sounds</button><button id="exportAutoAudio" disabled>⇩ Export cue sheet</button></div>
  <div class="audio-session" aria-live="polite"><b id="autoAudioSummary">READY TO ANALYZE</b><p id="autoAudioIntro">The director identifies human dialogue, speakers, vehicles, impacts, movement, coaster activity, weather, crowds and ambience.</p><ol id="autoAudioCues"></ol></div>
- <p class="movie-note" id="autoAudioTruth">This creates an automatic sound and dialogue plan, not audio recordings. Final playback requires licensed recorded assets or a connected neural voice and sound-generation engine. Local oscillator effects are not used as substitutes in this director.</p>
+ <p class="movie-note" id="autoAudioTruth">The director can automatically synthesize a large library of original Foley-style effects on this device and add them to your movie audio session. These are generated sound-design effects, not authentic field recordings or a neural text-to-audio model. Character speech uses the separate neural voice engine. Full generative music and cinematic audio-model inference remain future upgrades.</p>
 </section>
 </section>
 <section class="audio-studio" id="neuralVoiceStudio">
@@ -233,9 +233,12 @@ body.studio-ready .prompt-entry{display:none}
  <p class="sub" style="margin:7px 0 0">Create original sound effects directly in your browser. No sound-file uploads, API keys, subscriptions or generation credits. Build effects, preview them, and export WAV files.</p>
  <div class="audio-grid">
   <div class="audio-field"><label for="audioPreset">SOUND CATEGORY</label><select id="audioPreset">
-   <optgroup label="Monster trucks & vehicles"><option value="engine">Monster truck engine idle / rev</option><option value="turbo">Turbo boost / acceleration</option><option value="tire">Tire squeal / burnout</option><option value="gear">Gear shift / mechanical clunk</option></optgroup>
+   <optgroup label="Monster trucks & vehicles"><option value="engine">Monster truck engine idle / rev</option><option value="car">Car engine idle / rev</option><option value="turbo">Turbo boost / acceleration</option><option value="tire">Tire squeal / burnout</option><option value="gear">Gear shift / mechanical clunk</option><option value="crunch">Metal body crush / deformation</option><option value="glass">Glass shatter / debris</option></optgroup>
+   <optgroup label="Action & cinematic"><option value="impact">Heavy cinematic impact</option><option value="explosion">Cinematic explosion / debris blast</option><option value="whoosh">Fast pass-by / superhero whoosh</option><option value="riser">Cinematic riser / transition</option><option value="power">Superpower energy charge</option></optgroup>
+   <optgroup label="Sci-fi & fantasy"><option value="laser">Sci-fi energy blast</option><option value="robot">Robot / mechanical movement</option><option value="creature">Monster / creature growl</option><option value="fire">Fire / crackling energy</option></optgroup>
+   <optgroup label="People & objects"><option value="door">Door open / close / slam</option><option value="footsteps">Footsteps</option><option value="crowd">Crowd atmosphere</option></optgroup>
    <optgroup label="Roller coasters"><option value="lift">Roller coaster chain lift</option><option value="track">Track rumble / wheel clatter</option><option value="wind">High-speed coaster wind</option><option value="brake">Coaster brake / station stop</option></optgroup>
-   <optgroup label="Movies & environments"><option value="impact">Cinematic impact</option><option value="suspense">Suspense drone</option><option value="rain">Rain ambience</option><option value="ocean">Ocean waves</option><option value="thunder">Thunder rumble</option><option value="underwater">Underwater ambience</option><option value="footsteps">Footsteps</option><option value="crowd">Crowd atmosphere</option><option value="music">Ambient music pad</option></optgroup>
+   <optgroup label="Movies & environments"><option value="suspense">Suspense drone</option><option value="rain">Rain ambience</option><option value="ocean">Ocean waves</option><option value="thunder">Thunder rumble</option><option value="underwater">Underwater ambience</option><option value="wind">Wind / atmospheric movement</option><option value="music">Ambient music pad</option></optgroup>
   </select></div>
   <div class="audio-field"><label for="audioDuration">CLIP LENGTH <span id="audioDurationValue">6 seconds</span></label><input id="audioDuration" type="range" min="2" max="20" step="1" value="6"></div>
   <div class="audio-field"><label for="audioIntensity">INTENSITY <span id="audioIntensityValue">70%</span></label><input id="audioIntensity" type="range" min="10" max="100" step="5" value="70"></div>
@@ -434,21 +437,30 @@ function analyzeAutoAudioProduction(){
  const script=document.getElementById('movieScript').value;
  const speakers=[];
  script.split(/\n+/).map(x=>x.trim()).forEach(line=>{const m=line.match(/^([A-Z][A-Z0-9 _.'-]{1,35})(?:\s*\([^)]*\))?\s*:\s*(.+)$/);if(m){if(!speakers.includes(m[1]))speakers.push(m[1]);add('voice-'+m[1],'Human dialogue · '+m[1],'Screenplay speaker cue','Create natural human speech for '+m[1]+' and keep the same voice identity throughout the production.')}});
- if(/monster truck|monstertruck|bigfoot|grave digger|monster jam/.test(t))add('truck','Monster-truck engine','Truck present / engine active','Use a real recorded monster-truck engine with idle, throttle and load changes.');
- if(/accelerat|revving|rev up|launch|speeding|race|racing/.test(t))add('accel','Vehicle acceleration','Throttle / speed change','Synchronize a recorded engine rise and drivetrain load to vehicle speed.');
- if(/crush|crushing|run over|flatten|smash|wreck|collision|crash/.test(t))add('crush','Car crushing and impact','Contact / deformation event','Layer authentic metal deformation, body-panel crunch, glass and debris recordings at the contact frame.');
- if(/tire|tyre|burnout|drifting|skid|spinout/.test(t))add('tires','Tire and ground contact','Wheel slip / traction change','Use recorded tire scrub and surface-matched gravel or dirt spray.');
- if(/jump|airborne|ramp|landing|lands|takeoff/.test(t))add('landing','Jump and landing','Takeoff / landing event','Sync suspension compression, tire impact and loose debris recordings to landing.');
- if(/roller coaster|coaster|ride train|track lift/.test(t))add('coaster','Roller-coaster mechanics','Train movement / lift / braking','Use recorded chain lift, wheel bogie rumble, track joints, wind and brake sounds.');
- if(/scream|screaming|passenger|riders|crowd|audience|spectator/.test(t))add('crowd','Human reactions and crowd','People present / reaction beat','Use licensed human crowd recordings and individual rider reactions.');
+ if(/monster truck|monstertruck|bigfoot|grave digger|monster jam/.test(t))add('truck','Monster-truck engine','Truck present / engine active','Synthesize a deep multi-layer engine idle and rev with low-frequency rumble.');
+ if(/car|sedan|coupe|mustang|chevy|vehicle|automobile|motorcycle|motorbike/.test(t))add('car-engine','Car and vehicle engine','Vehicle present / engine active','Synthesize a separate higher-revving vehicle engine bed.');
+ if(/accelerat|revving|rev up|launch|speeding|race|racing|turbo|boost/.test(t))add('accel','Vehicle acceleration','Throttle / speed change','Generate a rising engine sweep, turbo whine and drivetrain load.');
+ if(/crush|crushing|run over|flatten|smash|wreck|collision|crash|impact/.test(t))add('crush','Car crushing and cinematic impact','Contact / deformation event','Layer synthesized low impact, metallic body deformation and debris textures.');
+ if(/glass|window|windshield|shatter/.test(t))add('glass','Glass shatter and debris','Glass break event','Synthesize a bright brittle shatter with scattered debris tails.');
+ if(/tire|tyre|burnout|drifting|skid|spinout/.test(t))add('tires','Tire and ground contact','Wheel slip / traction change','Generate tire scrub, friction hiss and gritty surface spray.');
+ if(/jump|airborne|ramp|landing|lands|takeoff/.test(t))add('landing','Jump and landing','Takeoff / landing event','Generate a rising whoosh followed by a heavy landing impact.');
+ if(/explosion|blast|detonat|fireball/.test(t))add('explosion','Cinematic explosion','Explosion / blast beat','Generate a stylized cinematic low boom, rushing air and debris tail.');
+ if(/superhero|super hero|superpower|super power|magic|spell|energy shield|teleport/.test(t))add('power','Superhero / fantasy power effect','Power-up / ability event','Generate a rising energy charge and bright release shimmer.');
+ if(/laser|blaster|spaceship|space ship|sci.?fi|futuristic|alien technology/.test(t))add('laser','Sci-fi energy technology','Sci-fi device / energy event','Generate a synthetic energy pulse with a bright attack and descending resonant tail.');
+ if(/whoosh|flying|fly|flight|swoop|swinging|fast pass/.test(t))add('whoosh','Fast movement and pass-by','Fast object / character movement','Generate a stereo-style rushing pass-by sweep.');
+ if(/robot|android|cyborg|machine|mechanical arm/.test(t))add('robot','Robotic and mechanical movement','Machine / robot movement','Generate servo whines, metallic clicks and mechanical motion.');
+ if(/monster|creature|dragon|dinosaur|beast|alien|roar|growl/.test(t))add('creature','Creature and monster vocal effect','Creature presence / reaction','Generate a stylized synthetic creature growl from layered resonances and filtered noise.');
+ if(/fire|flame|burning|lava/.test(t))add('fire','Fire and crackling energy','Fire / heat environment','Generate a textured crackle and low roaring flame bed.');
+ if(/roller coaster|coaster|ride train|track lift/.test(t))add('coaster','Roller-coaster mechanics','Train movement / lift / braking','Generate a chain-lift rattle, wheel rumble, rushing wind and brake accents.');
+ if(/scream|screaming|passenger|riders|crowd|audience|spectator/.test(t))add('crowd','Human reactions and crowd','People present / reaction beat','Generate a soft synthetic crowd bed; neural character voices remain separate.');
  if(/talk|talking|conversation|dialogue|says|said|whisper|shout|yell|narrat|speaks/.test(t)||speakers.length)add('human-voices','Human character voices','Dialogue / narration event','Render spoken lines with natural neural human voices, consistent speaker identities and emotional direction.');
- if(/walk|walking|footstep|run|running/.test(t))add('steps','Footsteps and movement','Foot contact events','Use surface-matched recorded footsteps paced to the animation.');
- if(/door|opens|slams|shuts/.test(t))add('doors','Doors and object handling','Door movement / latch / slam','Use recorded hinge, latch and impact sounds matched to the action.');
- if(/rain|storm|thunder|lightning|wind|weather/.test(t))add('weather','Weather ambience','Weather visible / audible','Use real weather recordings; align thunder events with lightning where possible.');
- if(/ocean|wave|water|underwater|river|lake|splash/.test(t))add('water','Water and environment','Water or shoreline present','Use recorded water ambience and action-specific splashes.');
- if(/forest|jungle|birds|night|city|street|stadium|arena/.test(t))add('location','Location ambience','Scene location established','Select a real location-matched ambience bed such as forest, city, stadium or arena.');
- if(/music|score|dramatic|emotional|suspense|trailer/.test(t))add('score','Cinematic music score','Scene mood / story beat','Use a full musical score that follows the scene arc, not a short loop placeholder.');
- if(!cues.length)add('ambience','Scene ambience','Scene begins','Select real ambience appropriate to the production setting.');
+ if(/walk|walking|footstep|run|running/.test(t))add('steps','Footsteps and movement','Foot contact events','Generate rhythmic footfall thumps and surface texture.');
+ if(/door|opens|slams|shuts/.test(t))add('doors','Doors and object handling','Door movement / latch / slam','Generate a hinge sweep, latch click and body slam accent.');
+ if(/rain|storm|thunder|lightning|wind|weather/.test(t))add('weather','Weather ambience','Weather visible / audible','Generate weather beds and thunder accents; align them to scene events.');
+ if(/ocean|wave|water|underwater|river|lake|splash/.test(t))add('water','Water and environment','Water or shoreline present','Generate a water ambience bed and splash-like filtered effects.');
+ if(/forest|jungle|birds|night|city|street|stadium|arena/.test(t))add('location','Location ambience','Scene location established','Generate an atmospheric bed matched to the scene location.');
+ if(/music|score|dramatic|emotional|suspense|trailer/.test(t))add('score','Cinematic music score','Scene mood / story beat','Add a tonal ambient score sketch; this is not a full neural music composition.');
+ if(!cues.length)add('ambience','Scene ambience','Scene begins','Generate a subtle synthesized ambience bed for the scene.');
  const list=document.getElementById('autoAudioCues');list.replaceChildren();
  cues.forEach((c,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+c.label+' — '+c.trigger+'. '+c.detail;list.append(li)});
  if(speakers.length){const li=document.createElement('li');li.textContent='Detected speaking roles: '+speakers.join(', ')+'. Preserve each role’s voice identity across scenes.';list.append(li)}
@@ -457,6 +469,37 @@ function analyzeAutoAudioProduction(){
  document.getElementById('exportAutoAudio').disabled=false;
 }
 document.getElementById('analyzeAutoAudio').onclick=analyzeAutoAudioProduction;
+
+function soundTypeForCue(key){
+ const map={truck:'engine','car-engine':'car',accel:'turbo',crush:'crunch',glass:'glass',tires:'tire',landing:'impact',coaster:'track',crowd:'crowd','human-voices':null,steps:'footsteps',doors:'door',weather:'rain',water:'ocean',location:'wind',score:'music',explosion:'explosion',power:'power',laser:'laser',whoosh:'whoosh',robot:'robot',creature:'creature',fire:'fire',ambience:'suspense'};
+ return Object.prototype.hasOwnProperty.call(map,key)?map[key]:null;
+}
+async function generateAutoAudioProduction(){
+ if(!autoAudioCueData.length){analyzeAutoAudioProduction();if(!autoAudioCueData.length)return}
+ const button=document.getElementById('generateAutoAudio');button.disabled=true;
+ const generated=[],skipped=[];
+ try{
+  for(let i=0;i<autoAudioCueData.length;i++){
+   const cue=autoAudioCueData[i],type=soundTypeForCue(cue.key);
+   if(!type){skipped.push(cue.label);continue}
+   document.getElementById('autoAudioSummary').textContent='GENERATING '+(i+1)+' / '+autoAudioCueData.length+' · '+cue.label.toUpperCase();
+   const duration=(type==='engine'||type==='car'||type==='track'||type==='rain'||type==='ocean'||type==='wind'||type==='crowd'||type==='music')?5:3.2;
+   const buffer=await renderSound(type,duration,72,100);
+   audioSession.push({name:'Auto · '+cue.label,buffer});
+   generated.push(cue.label);
+   updateAudioSession();
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  document.getElementById('autoAudioSummary').textContent=generated.length+' SOUND EFFECTS GENERATED · '+skipped.length+' NON-AUDIO CUES';
+  document.getElementById('autoAudioIntro').textContent='Automatically synthesized '+generated.length+' sound clips and added them to your movie audio session. '+(skipped.length?'Dialogue cues are handled by the Neural Character Voice Engine. ':'')+'Play the session or export the complete WAV mix.';
+  if(generated.length&&audioPreviewContext&&audioPreviewContext.state==='suspended')await audioPreviewContext.resume();
+ }catch(error){
+  document.getElementById('autoAudioSummary').textContent='AUDIO GENERATION STOPPED';
+  document.getElementById('autoAudioIntro').textContent='Some clips may already be queued. Generation stopped because: '+(error&&error.message?error.message:String(error));
+ }finally{button.disabled=false;updateAudioSession()}
+}
+document.getElementById('generateAutoAudio').onclick=generateAutoAudioProduction;
+
 document.getElementById('exportAutoAudio').onclick=()=>{
  if(!autoAudioCueData.length)return;
  const lines=['3D STUDIO — AUTOSOUND DIRECTOR CUE SHEET','Generated: '+new Date().toISOString(),'','Automatically inferred cue plan; this is not rendered audio.',''];
@@ -627,6 +670,61 @@ function buildSoundGraph(ctx,type,duration,intensity,pitch){
   addTone(ctx,out,19*rate,27*rate,now,duration,'triangle',.13*amp,100);
   addNoise(ctx,out,now,duration,.055*amp,'lowpass',360);
   for(let t=.25;t<duration;t+=1.4)addTone(ctx,out,52*rate,90*rate,t,.35,'sawtooth',.045*amp,650);
+ }else if(type==='car'){
+  addTone(ctx,out,68*rate,145*rate,now,duration,'sawtooth',.085*amp,520);
+  addTone(ctx,out,136*rate,290*rate,now,duration,'square',.022*amp,900);
+  addNoise(ctx,out,now,duration,.025*amp,'lowpass',520);
+  for(let t=.5;t<duration;t+=1.1)addTone(ctx,out,100*rate,180*rate,t,.22,'sawtooth',.035*amp,1100);
+ }else if(type==='crunch'){
+  addTone(ctx,out,105*rate,34*rate,now,.72,'sine',.28*amp,260);
+  addNoise(ctx,out,now,.62,.22*amp,'bandpass',620,1.6);
+  for(let t=.08;t<.8;t+=.11){addNoise(ctx,out,t,.09,.065*amp,'highpass',1600,1.4);addTone(ctx,out,240*rate,90*rate,t,.12,'square',.035*amp,900)}
+ }else if(type==='glass'){
+  for(let i=0;i<15;i++){const t=.03+Math.random()*.38,f=900+Math.random()*4200;addTone(ctx,out,f,f*.45,t,.08+Math.random()*.2,'sine',(.025+Math.random()*.025)*amp,6500)}
+  addNoise(ctx,out,.12,.55,.045*amp,'highpass',3600,1.1);
+ }else if(type==='explosion'){
+  addNoise(ctx,out,now,1.8,.32*amp,'lowpass',260);
+  addNoise(ctx,out,now+.03,1.1,.2*amp,'bandpass',520,1.1);
+  addNoise(ctx,out,now+.08,.72,.13*amp,'highpass',2100,1.2);
+  addTone(ctx,out,72*rate,24*rate,now,1.55,'sine',.28*amp,150);
+  for(let t=.35;t<1.65;t+=.22)addNoise(ctx,out,t,.18,.035*amp,'highpass',1700,1);
+ }else if(type==='whoosh'){
+  const filter=ctx.createBiquadFilter(),gain=ctx.createGain(),noise=ctx.createBufferSource();
+  noise.buffer=makeNoiseBuffer(ctx,duration);filter.type='bandpass';filter.Q.value=.7;
+  filter.frequency.setValueAtTime(280,now);filter.frequency.exponentialRampToValueAtTime(4200,now+duration*.52);filter.frequency.exponentialRampToValueAtTime(360,now+duration);
+  noise.connect(filter);filter.connect(gain);audioEnvelope(gain,ctx,now,duration,.24*amp);gain.connect(out);noise.start(now);noise.stop(now+duration);
+  addTone(ctx,out,90*rate,240*rate,now,duration*.72,'sine',.04*amp,900);
+ }else if(type==='riser'){
+  addNoise(ctx,out,now,duration,.13*amp,'bandpass',1400,1.1);
+  addTone(ctx,out,55*rate,880*rate,now,duration,'sawtooth',.07*amp,2600);
+  addTone(ctx,out,110*rate,1760*rate,now,duration,'sine',.035*amp,3600);
+ }else if(type==='power'){
+  addTone(ctx,out,65*rate,520*rate,now,duration*.72,'sawtooth',.09*amp,2100);
+  addTone(ctx,out,130*rate,1040*rate,now+.04,duration*.66,'sine',.07*amp,3000);
+  addNoise(ctx,out,now,duration*.78,.065*amp,'bandpass',1900,1.3);
+  addTone(ctx,out,880*rate,1760*rate,duration*.72,.32,'sine',.055*amp,4000);
+ }else if(type==='laser'){
+  addTone(ctx,out,1700*rate,130*rate,now,.48,'sawtooth',.11*amp,3600);
+  addTone(ctx,out,920*rate,72*rate,now+.02,.62,'sine',.13*amp,2200);
+  addNoise(ctx,out,now,.22,.055*amp,'highpass',2600,1.4);
+  addTone(ctx,out,110*rate,42*rate,now+.16,.38,'triangle',.08*amp,420);
+ }else if(type==='robot'){
+  for(let t=.05;t<duration;t+=.38){addTone(ctx,out,420*rate,190*rate,t,.14,'square',.045*amp,1400);addNoise(ctx,out,t+.1,.07,.035*amp,'highpass',2300,1.5)}
+  addTone(ctx,out,75*rate,92*rate,now,duration,'sawtooth',.035*amp,360);
+ }else if(type==='creature'){
+  addTone(ctx,out,92*rate,38*rate,now,duration*.8,'sawtooth',.18*amp,360);
+  addTone(ctx,out,184*rate,61*rate,now+.04,duration*.72,'triangle',.1*amp,520);
+  addNoise(ctx,out,now,duration*.7,.085*amp,'bandpass',540,1.3);
+  addTone(ctx,out,58*rate,30*rate,duration*.7,.5,'sine',.13*amp,140);
+ }else if(type==='fire'){
+  addNoise(ctx,out,now,duration,.1*amp,'lowpass',780);
+  for(let t=.1;t<duration;t+=.16+Math.random()*.24){addNoise(ctx,out,t,.035+Math.random()*.08,.045*amp,'highpass',1800+Math.random()*2400,1.2)}
+  addTone(ctx,out,65*rate,48*rate,now,duration,'sine',.045*amp,150);
+ }else if(type==='door'){
+  addTone(ctx,out,310*rate,190*rate,now,.42,'sawtooth',.045*amp,1000);
+  addNoise(ctx,out,now,.18,.05*amp,'bandpass',1250,1.7);
+  addNoise(ctx,out,.42,.2,.13*amp,'lowpass',620);
+  addTone(ctx,out,90*rate,42*rate,.42,.32,'sine',.12*amp,180);
  }else if(type==='turbo'){
   addTone(ctx,out,90*rate,420*rate,now,duration*.82,'sawtooth',.13*amp,1800);
   addTone(ctx,out,180*rate,780*rate,now+.1,duration*.7,'square',.05*amp,2600);
