@@ -159,6 +159,8 @@ body.studio-ready .prompt-entry{display:none}
 <div class="viewport-head"><strong>◈ 3D SCENE VIEWPORT</strong><span id="sceneState">SCENE READY · 01</span></div>
 <div id="viewport"><div class="view-label">PERSPECTIVE · ORBIT TO EXPLORE</div><div class="view-actions"><button id="resetView">Reset view</button></div></div>
 <div class="timeline"><div class="timeline-top"><span>CAMERA TIMELINE</span><span id="timeReadout">00:00 / 00:18</span></div><div class="track"><i id="progress"></i></div><div class="camera-row"><label for="cameraMode">CAMERA MODE</label><select id="cameraMode"><option value="orbit">Studio orbit</option><option value="front">Front seat POV</option><option value="chase">Train chase</option><option value="aerial">Aerial follow</option><option value="side">Side tracking</option></select></div>
+<div class="camera-row"><label for="coasterFilmPreset">COASTER FILM PRESET</label><select id="coasterFilmPreset"><option value="pov">Front-row adrenaline · Steel</option><option value="wood">Wooden coaster chase · Wood</option><option value="aerial">Aerial park reveal · Fantasy</option><option value="speed">Side-speed night run · Neon</option></select></div>
+<p class="movie-note">Choose a film look, then record a 15, 30 or 60-second ride take. Add generated effects to the Audio Session first to include them in the video when supported.</p>
 <div class="timeline-buttons"><button id="previewRide">▶ Preview ride</button><button id="recordVideo" class="primary">● Record video</button></div></div>
 </section>
 <aside class="panel" id="modelGeneratorPanel">
@@ -482,7 +484,7 @@ async function record(){
  let chunks=[],rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){stream.getTracks().forEach(t=>t.stop());if(recordAudioContext)recordAudioContext.close();toast('Video recording is unavailable on this iPhone browser.');return}
  recording=true;document.getElementById('recordVideo').textContent='■ Stop this take';
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{recording=false;stream.getTracks().forEach(t=>t.stop());if(recordAudioContext)recordAudioContext.close();download(new Blob(chunks,{type:mime}),mime==='video/mp4'?'studio-take.mp4':'studio-take.webm');document.getElementById('recordVideo').textContent='● Record video';document.getElementById('recordVideo').onclick=record;toast(audioDestination?'Take saved with your audio session.':'Take saved. Record the next shot when ready.')};
+ rec.onstop=()=>{recording=false;stream.getTracks().forEach(t=>t.stop());if(recordAudioContext)recordAudioContext.close();const filmName=(activeModelName||'roller-coaster').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,36)||'roller-coaster';const shotName=filmName+'-'+cameraMode+'-ride-take.'+(mime==='video/mp4'?'mp4':'webm');download(new Blob(chunks,{type:mime}),shotName);document.getElementById('recordVideo').textContent='● Record video';document.getElementById('recordVideo').onclick=record;toast(audioDestination?'Take saved with your audio session.':'Take saved. Record the next shot when ready.')};
  rec.start();startRide();const timer=setTimeout(()=>{if(rec.state==='recording'){stopRide();rec.stop()}},seconds*1000);
  document.getElementById('recordVideo').onclick=()=>{clearTimeout(timer);if(rec.state==='recording'){stopRide();rec.stop()}};
 }
@@ -989,6 +991,7 @@ entryPrompt.addEventListener('input',()=>{clearTimeout(promptTimer);entryStatus.
 
 document.getElementById('previewRide').onclick=()=>rideActive?stopRide():startRide();
 document.getElementById('recordVideo').onclick=record;
+document.getElementById('coasterFilmPreset').addEventListener('change',e=>{const presets={pov:{camera:'front',style:'steel'},wood:{camera:'chase',style:'wood'},aerial:{camera:'aerial',style:'fantasy'},speed:{camera:'side',style:'neon'}};const preset=presets[e.target.value]||presets.pov;cameraMode=preset.camera;document.getElementById('cameraMode').value=preset.camera;document.querySelectorAll('#styles .chip').forEach(b=>b.classList.toggle('active',b.dataset.style===preset.style));toast('Film preset applied. Preview or record your coaster shot.');});
 document.getElementById('exportGlb').onclick=exportGlb;
 document.getElementById('screenshot').onclick=snapshot;
 document.getElementById('resetView').onclick=()=>{stopRide();camera.position.set(65,48,88);controls.target.set(10,15,0);controls.update()};
