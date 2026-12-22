@@ -38,7 +38,7 @@ Current local synthesized categories include:
 - Superhero/fantasy energy charges, sci-fi pulses, robot mechanisms and stylized creature growls
 - Fire crackle, doors, footsteps, crowd-like ambience, roller-coaster mechanics, rain, ocean, thunder, underwater ambience, wind, suspense and tonal ambient music sketches
 
-The director maps detected scene cues to the local sound synthesizer and creates multiple clips automatically. Generated clips are temporary in browser memory until the user exports the session WAV. They are original procedural sound-design effects, **not authentic field recordings, licensed recordings, or neural text-to-audio model outputs**. The crowd and creature sounds are stylized synthetic textures, not realistic human or animal performances. The ambient music preset is a tonal sketch, not a complete film score.
+The director maps detected scene cues to the local sound synthesizer and creates multiple clips automatically. When screenplay dialogue lines are detected, the same action also invokes the neural character voice renderer and adds its generated dialogue track to the session when synthesis succeeds. Generated clips are temporary in browser memory until the user exports the session WAV. Scene analysis is currently keyword/rule-based automation, not a separate large language model. They are original procedural sound-design effects, **not authentic field recordings, licensed recordings, or neural text-to-audio model outputs**. The crowd and creature sounds are stylized synthetic textures, not realistic human or animal performances. The ambient music preset is a tonal sketch, not a complete film score.
 
 ### Neural character dialogue
 
