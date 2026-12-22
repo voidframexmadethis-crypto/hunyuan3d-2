@@ -23,6 +23,8 @@
   },
   "featureList": [
     "Procedural 3D modeling",
+    "Playable HTML5 starter-game generation and export",
+    "Local intro and outro video maker",
     "Game asset creation",
     "Cinematic scene building",
     "Browser-based video recording",
@@ -149,7 +151,7 @@ body.studio-ready .prompt-entry{display:none}
  <div class="holo holo-a"></div><div class="holo holo-b"></div><div class="holo holo-c"></div>
 </section>
 <header><div class="brand"><div class="logo">3D</div><div><strong>3D STUDIO</strong><small>Creative Production Suite</small></div></div><div class="status">● CREATIVE MODE</div></header>
-<nav class="studio-nav" aria-label="Creative studio sections"><a href="#generator">🧊 3D Models</a><a href="#gameStudio">🎮 Games</a><a href="#movieStudio">🎬 Movies</a><a href="#autoAudioDirector">🎧 Sound</a><a href="#freeIntroStudio">✨ Intros</a><a href="#localLibrary">💾 Projects</a></nav>
+<nav class="studio-nav" aria-label="Creative studio sections"><a href="#modelGeneratorPanel">🧊 3D Models</a><a href="#gameStudio">🎮 Games</a><a href="#movieStudio">🎬 Movies</a><a href="#autoAudioDirector">🎧 Sound</a><a href="#freeIntroStudio">✨ Intros</a><a href="#localLibrary">💾 Projects</a></nav>
 <main>
 <section class="hero"><div><div class="eyebrow">Your all-purpose 3D creation studio</div><h1>Create anything.<br><span style="background:linear-gradient(90deg,#6ce5ef,#a78bfa,#ff86bd);background-clip:text;color:transparent">Build it in 3D.</span></h1><p>Generate vehicles, creatures, buildings, objects, environments and roller coasters in one shared modeling workspace. Games and movies can reuse the same creations.</p></div><div class="hero-tag">✦ iPhone-first interface</div></section>
 <div class="workspace">
@@ -159,7 +161,7 @@ body.studio-ready .prompt-entry{display:none}
 <div class="timeline"><div class="timeline-top"><span>CAMERA TIMELINE</span><span id="timeReadout">00:00 / 00:18</span></div><div class="track"><i id="progress"></i></div><div class="camera-row"><label for="cameraMode">CAMERA MODE</label><select id="cameraMode"><option value="orbit">Studio orbit</option><option value="front">Front seat POV</option><option value="chase">Train chase</option><option value="aerial">Aerial follow</option><option value="side">Side tracking</option></select></div>
 <div class="timeline-buttons"><button id="previewRide">▶ Preview ride</button><button id="recordVideo" class="primary">● Record video</button></div></div>
 </section>
-<aside class="panel">
+<aside class="panel" id="modelGeneratorPanel">
 <h2>Universal 3D generator</h2><div class="sub">Describe anything. The browser builds an editable 3D mesh assembly, then you can orbit it, refine the prompt and export a GLB model.</div>
 <label class="field-label" for="modelPrompt">WHAT DO YOU WANT TO MODEL?</label><textarea id="modelPrompt" class="prompt" style="min-height:112px" placeholder="A realistic monster truck with a giant snake body, sculpted scales, huge tires and glowing headlights..."></textarea>
 <div class="controls" style="margin-top:10px"><div class="control"><label for="modelType">Model category</label><select id="modelType" style="width:100%;background:#0b1423;color:#eafaff;border:1px solid #293951;border-radius:9px;padding:9px"><option value="auto">Automatic detection</option><option value="vehicle">Vehicle</option><option value="creature">Character / creature</option><option value="building">Building / structure</option><option value="environment">Environment</option><option value="object">Object / prop</option><option value="coaster">Roller coaster</option></select></div><div class="control"><label>Model detail <b id="detailVal">3 / 5</b></label><input id="modelDetail" type="range" min="1" max="5" value="3"></div></div>
