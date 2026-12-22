@@ -354,3 +354,12 @@ exploration.
    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Tencent/Hunyuan3D-2&type=Date" />
  </picture>
 </a>
+
+
+### Automatic sound-design director
+
+- AutoSound Director analyzes the movie concept, screenplay, cast notes, 3D model prompt and game prompt to infer likely sound events automatically.
+- It identifies monster-truck engines, acceleration, car crushing, tire contact, jumps and landings, roller-coaster mechanics, human dialogue, crowd reactions, footsteps, doors, weather, water, location ambience and music.
+- Screenplay lines formatted as CHARACTER NAME: spoken words are recognized as speaking roles and included in the cue sheet for future voice generation and consistent character identity.
+- Cue sheets can be exported and are retained in local project saves.
+- Important boundary: this feature currently produces an automatic cue plan, not finished audio. It does not pretend oscillator tones are real recordings or neural voices. Final production-quality audio still needs licensed recorded sound assets and/or a real neural speech and sound-generation backend. The local procedural Audio Studio remains a separate experimental tool and is not represented as authentic production audio.
