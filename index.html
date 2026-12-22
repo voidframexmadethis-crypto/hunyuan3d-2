@@ -124,6 +124,19 @@ body.studio-ready .prompt-entry{display:none}
 .intro-maker .intro-status{font-size:11px;color:#a8c4d2;line-height:1.5;margin-top:10px}
 @media(max-width:560px){.intro-maker .intro-grid{grid-template-columns:1fr}.intro-maker{padding:14px}}
 
+
+.studio-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid #ffffff12;background:#090d18;scrollbar-width:thin;position:sticky;top:66px;z-index:4}
+.studio-nav a{white-space:nowrap;text-decoration:none;color:#d5e7f3;background:#142238;border:1px solid #2b405a;border-radius:999px;padding:10px 13px;font-size:12px;font-weight:700}
+.studio-nav a:focus,.studio-nav a:hover{border-color:#69e5ef;color:#8ff5fb}
+.game-maker{margin-top:14px;padding:15px;border:1px solid #30435c;border-radius:16px;background:linear-gradient(145deg,#111d2d,#0a111c)}
+.game-maker-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game-maker input,.game-maker select{width:100%;background:#091321;color:#f4f6ff;border:1px solid #30445c;border-radius:11px;padding:12px;font-size:14px}
+.game-maker iframe{width:100%;height:420px;border:1px solid #2c4059;border-radius:13px;background:#08111d;margin-top:12px}
+.game-maker-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.game-maker-actions button{flex:1;min-width:145px}
+.game-maker-status{font-size:11px;color:#a9c0d1;line-height:1.5;margin-top:10px}
+@media(max-width:600px){.studio-nav{top:66px}.game-maker-grid{grid-template-columns:1fr}.game-maker iframe{height:390px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
@@ -136,6 +149,7 @@ body.studio-ready .prompt-entry{display:none}
  <div class="holo holo-a"></div><div class="holo holo-b"></div><div class="holo holo-c"></div>
 </section>
 <header><div class="brand"><div class="logo">3D</div><div><strong>3D STUDIO</strong><small>Creative Production Suite</small></div></div><div class="status">● CREATIVE MODE</div></header>
+<nav class="studio-nav" aria-label="Creative studio sections"><a href="#generator">🧊 3D Models</a><a href="#gameStudio">🎮 Games</a><a href="#movieStudio">🎬 Movies</a><a href="#autoAudioDirector">🎧 Sound</a><a href="#freeIntroStudio">✨ Intros</a><a href="#localLibrary">💾 Projects</a></nav>
 <main>
 <section class="hero"><div><div class="eyebrow">Your all-purpose 3D creation studio</div><h1>Create anything.<br><span style="background:linear-gradient(90deg,#6ce5ef,#a78bfa,#ff86bd);background-clip:text;color:transparent">Build it in 3D.</span></h1><p>Generate vehicles, creatures, buildings, objects, environments and roller coasters in one shared modeling workspace. Games and movies can reuse the same creations.</p></div><div class="hero-tag">✦ iPhone-first interface</div></section>
 <div class="workspace">
@@ -196,6 +210,22 @@ body.studio-ready .prompt-entry{display:none}
  <p class="sub" style="margin:7px 0 0">Describe a complete playable game independently from your 3D and movie prompts. Your game prompt is saved locally with your project.</p>
  <textarea id="gamePrompt" aria-label="Describe the game you want to create" placeholder="Create a realistic monster truck game with a snake-themed truck, destructible car obstacles, stadium crowds, ramps, mud physics, career progression and free roam..."></textarea>
  <p class="movie-note">This is a dedicated game-design workspace. A complete playable game-generation engine is a separate development stage; this prompt box does not claim to generate a finished game yet.</p>
+
+ <div class="game-maker" id="playableGameMaker">
+  <div class="movie-head"><h2>🕹️ Playable Game Starter Maker</h2><span>LOCAL HTML5 GAME EXPORT</span></div>
+  <p class="sub" style="margin:7px 0 12px">Create a small playable HTML5 starter on this device. Choose a template, customize its title, play it here, and export one HTML file. No account, cloud server, or generation credits.</p>
+  <div class="game-maker-grid">
+   <div><label class="field-label" for="starterGameTitle">GAME TITLE</label><input id="starterGameTitle" maxlength="48" value="My Adventure"></div>
+   <div><label class="field-label" for="starterGameType">GAME TEMPLATE</label><select id="starterGameType"><option value="runner">Endless runner</option><option value="platformer">Platform jumper</option><option value="explorer">Top-down explorer</option><option value="racer">Top-down racer</option></select></div>
+   <div><label class="field-label" for="starterGameTheme">WORLD THEME</label><select id="starterGameTheme"><option value="island">Tropical island</option><option value="neon">Neon city</option><option value="space">Outer space</option><option value="desert">Desert canyon</option></select></div>
+   <div><label class="field-label" for="starterGameDifficulty">DIFFICULTY</label><select id="starterGameDifficulty"><option value="easy">Relaxed</option><option value="normal" selected>Normal</option><option value="hard">Challenging</option></select></div>
+  </div>
+  <div class="game-maker-actions"><button class="accent" id="buildPlayableGame">✦ Build / update playable game</button><button id="downloadPlayableGame">⇩ Export standalone HTML</button></div>
+  <iframe id="playableGamePreview" title="Playable game preview" sandbox="allow-scripts" loading="lazy"></iframe>
+  <p class="game-maker-status" id="playableGameStatus" role="status" aria-live="polite">Choose a template and build your first playable starter. Touch controls are included for phones; keyboard controls are included for computers.</p>
+  <p class="hint">This creates a real, small 2D starter game. It is not yet a full natural-language game generator with advanced 3D physics, online multiplayer, or automatic app-store packaging.</p>
+ </div>
+
 </section>
 <section class="local-library" id="localLibrary">
  <div class="movie-head"><h2>💾 My Saved Projects</h2><span>ON THIS DEVICE ONLY</span></div>
@@ -1113,6 +1143,54 @@ openProjectDb().then(async()=>{
  await refreshSavedProjects();
 }).catch(e=>localStatus('Local project storage is unavailable: '+e.message+'. You can still export project backups.'));
 
+
+
+/* Self-contained local HTML5 game starter maker. */
+(()=>{
+ const $=id=>document.getElementById(id),title=$('starterGameTitle'),type=$('starterGameType'),theme=$('starterGameTheme'),difficulty=$('starterGameDifficulty'),frame=$('playableGamePreview'),status=$('playableGameStatus');
+ if(!title||!frame)return;
+ let latest='';
+ const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function build(){
+  const cfg={title:title.value.trim()||'My Adventure',kind:type.value,world:theme.value,level:difficulty.value};
+  const script=String.raw\`
+const C=__CONFIG__;
+const c=document.getElementById("game"),x=c.getContext("2d"),scoreEl=document.getElementById("score");
+const pal={island:["#0b3540","#28c6a0","#f4d06f"],neon:["#170d37","#ff4fb8","#51e5ff"],space:["#080d28","#9a83ff","#68eaff"],desert:["#59351f","#e6a64c","#ffe19a"]}[C.world];
+const p={x:190,y:420,v:0,r:20,on:true},keys={},items=[];let score=0,tick=0,dead=false;
+function reset(){p.x=190;p.y=420;p.v=0;p.on=true;score=0;tick=0;dead=false;items.length=0;loop()}
+function draw(){
+ const g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,pal[0]);g.addColorStop(1,"#07111c");x.fillStyle=g;x.fillRect(0,0,960,540);
+ for(let i=0;i<55;i++){x.fillStyle="#ffffff33";x.fillRect((i*179+tick*.25)%960,(i*83)%420,2,2)}
+ x.fillStyle=pal[1];x.fillRect(0,445,960,95);
+ items.forEach(o=>{x.fillStyle=o.coin?pal[2]:"#f06b64";x.beginPath();x.arc(o.x,o.y,o.r,0,Math.PI*2);x.fill()});
+ x.fillStyle="#f3f7ff";x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();
+ x.fillStyle=pal[2];x.beginPath();x.arc(p.x+7,p.y-5,5,0,Math.PI*2);x.fill();
+ if(dead){x.fillStyle="#020711bb";x.fillRect(0,0,960,540);x.fillStyle="white";x.textAlign="center";x.font="bold 48px system-ui";x.fillText("ROUND OVER",480,260);x.font="24px system-ui";x.fillText("Tap Restart to play again",480,305)}
+}
+function loop(){
+ if(dead){draw();return}tick++;
+ const speed=C.level==="hard"?7:C.level==="easy"?3.7:5.2;
+ if(C.kind==="explorer"||C.kind==="racer"){p.x+=((keys.right)?1:0)*4-((keys.left)?1:0)*4;p.y+=((keys.down)?1:0)*3-((keys.up)?1:0)*3;p.x=Math.max(20,Math.min(940,p.x));p.y=Math.max(20,Math.min(425,p.y))}
+ else {p.v+=.62;p.y+=p.v;if(p.y>425){p.y=425;p.v=0;p.on=true}if(keys.up&&p.on){p.v=-13;p.on=false}}
+ if(tick%Math.max(35,90-speed*5)===0){const coin=Math.random()<.72;items.push({x:990,y:coin?360:420,r:coin?13:21,coin})}
+ for(let i=items.length-1;i>=0;i--){const o=items[i];o.x-=speed;if(Math.hypot(o.x-p.x,o.y-p.y)<o.r+p.r){if(o.coin){score+=10;items.splice(i,1)}else dead=true}else if(o.x<-30)items.splice(i,1)}
+ score++;scoreEl.textContent="Score: "+score;draw();if(!dead)requestAnimationFrame(loop)
+}
+document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;if(e.key==="ArrowRight"||e.key==="d")keys.right=true;if(e.key==="ArrowUp"||e.key==="w"||e.key===" ")keys.up=true;if(e.key==="ArrowDown"||e.key==="s")keys.down=true});
+document.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;if(e.key==="ArrowRight"||e.key==="d")keys.right=false;if(e.key==="ArrowUp"||e.key==="w"||e.key===" ")keys.up=false;if(e.key==="ArrowDown"||e.key==="s")keys.down=false});
+function hold(id,k){const b=document.getElementById(id);b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
+hold("left","left");hold("right","right");hold("action","up");hold("down","down");
+document.getElementById("restart").onclick=reset;reset();
+\`.replace("__CONFIG__",JSON.stringify(cfg).replace(/</g,"\\u003c"));
+  const safe=escapeText(cfg.title);
+  latest='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+safe+'</title><style>*{box-sizing:border-box}body{margin:0;background:#07101b;color:#f4fbff;font:16px system-ui;display:grid;place-items:center;min-height:100vh}main{width:min(100%,900px);padding:14px}h1{font-size:clamp(20px,4vw,30px)}canvas{width:100%;aspect-ratio:16/9;border:1px solid #426078;border-radius:14px;touch-action:none}.controls{display:flex;gap:10px;justify-content:center;margin:12px 0}.controls button,button{font:700 16px system-ui;border:1px solid #52708c;border-radius:12px;padding:13px 22px;background:#17324c;color:white;touch-action:manipulation}.note{text-align:center;color:#b8cad8;font-size:13px}</style></head><body><main><h1>'+safe+'</h1><canvas id="game" width="960" height="540"></canvas><div class="controls"><button id="left">◀</button><button id="action">▲ / ACTION</button><button id="down">▼</button><button id="right">▶</button></div><p class="note">Touch the controls or use arrow keys / WASD. Collect glowing objects and avoid obstacles.</p><button id="restart">↻ Restart</button><p id="score">Score: 0</p></main><scr'+'ipt>'+script+'</scr'+'ipt></body></html>';
+  frame.srcdoc=latest;status.textContent='Built '+cfg.title+'. Play the game in the preview, then export the standalone HTML5 file.';
+ }
+ $('buildPlayableGame').addEventListener('click',build);
+ $('downloadPlayableGame').addEventListener('click',()=>{if(!latest)build();const blob=new Blob([latest],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(title.value.trim()||'my-adventure').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Standalone HTML5 game downloaded.'});
+ build();
+})();
 
 /* Free Intro & Outro Maker: all rendering and recording stay in this browser. */
 (()=>{
