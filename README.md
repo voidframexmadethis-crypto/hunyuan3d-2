@@ -1,13 +1,30 @@
-# Hunyuan Studio — Mobile-first project
+# 3D Studio — Mobile-first creative production suite
 
-This fork is being adapted around the touch-first web experience in `index.html`, with the repository root as the Vercel deployment root.
+This project is branded **3D Studio** and is organized around the touch-first web experience in `index.html`. The repository root is the static deployment root. The project retains upstream Hunyuan3D attribution and source materials where applicable; the current browser interface is a separate procedural studio.
 
 ## Current mobile studio
 
 - Responsive, touch-friendly 3D scene viewport.
 - Procedural roller-coaster scene builder with adjustable track parameters.
 - Camera ride preview, GLB scene export, and snapshot export.
-- Browser video recording where the browser supports canvas capture and MediaRecorder.
+- Browser video recording for short individual takes where the browser supports canvas capture and MediaRecorder.
+- Movie pre-production toolkit: custom genre and runtime planning, story prompt, scene/storyboard outline, cast and character notes, locations and sets, screenplay/dialogue notes, production checklist, and a downloadable production packet.
+- Current 3D asset inclusion marker for production planning, plus local project save/restore of movie notes.
+
+
+## Movie production scope at launch
+
+The Movie & Cinematic Studio and Production Toolkit are included in the main application and are not hidden behind a feature flag. They provide a practical pre-production workspace and exportable production packet. The browser can also capture short individual viewport takes on compatible browsers.
+
+This is **not yet a finished-film renderer**: AI-generated footage, automatic 3D asset compositing, character animation/rigging, voice acting, music generation, multi-shot editing, and automatic long-form film assembly are not implemented. Three-hour runtimes are planning targets only; they do not mean a three-hour movie can be rendered in this browser. These capabilities require separate media-generation and editing systems and device/service testing.
+
+## Credits and owner access — not active yet
+
+The intended product policy is permanent free access for the project owner and a transparent credit balance for other users. The current static prototype has no sign-in, verified owner identity, payment processor, credit ledger, or server-side generation meter. **No credits are charged today.** Do not advertise paid credit charging as active until a secure service is implemented and tested. The owner-free entitlement must be verified server-side; a client-side flag or browser-stored owner setting is not secure. Any credit price must be shown before a paid generation is submitted.
+
+## Launch readiness
+
+A static preview deployment is appropriate for device testing. Before announcing a public production launch, test the deployed page on real iPhone Safari and desktop browsers, verify every generator category, GLB export/import in an independent viewer, IndexedDB save/load/backup/restore, movie production packet download, and short video recording on supported browsers. Confirm hosting headers, CDN imports, licensing/attribution, and accessibility. The source has not been certified by a live end-to-end iPhone test.
 
 ## Important implementation status
 
