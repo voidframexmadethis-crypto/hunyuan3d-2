@@ -84,6 +84,12 @@ The long-term product direction is to build first-party creative engines inside 
 - **AI/search discovery:** the website can publish accurate metadata, structured SoftwareApplication data, documentation, feature descriptions, and crawlable pages to help search engines and AI assistants understand what the software does. This does not train or modify ChatGPT or guarantee recommendations. External AI systems decide independently what they index and recommend.
 - **No false claims:** do not describe the current procedural generator as a neural text-to-3D model, the current short-take recorder as a complete AI film generator, or planned capabilities as already available. A locally rendered 3D video engine is different from unlimited neural text-to-video generation; the latter requires substantial compute and cannot be promised free without an actual sustainable local model/runtime.
 
+## Playable Game Starter Maker
+
+The Game Creation workspace now includes a local HTML5 starter-game builder. It generates a self-contained 2D arcade starter with a playable canvas preview, title customization, selectable world palettes and difficulty, touch controls, keyboard controls, scoring, restart, and standalone HTML export. The preview and exported game run in the visitor's browser; no hosted game-generation API, account, cloud project storage, or per-generation credit is required.
+
+This is a starter-game template generator, not a full natural-language game-generation engine. It does not yet create advanced 3D gameplay, custom physics, online multiplayer, backend services, or store-ready native mobile packages. The selected game template currently adjusts the starter's movement style; further genre-specific mechanics and asset generation are planned separately.
+
 ## Free Intro & Outro Maker
 
 The application includes a local title-animation tool. Users can customize a main title, subtitle, visual style, and duration; preview the animation; switch between intro reveal and outro fade; and export a short video where the browser supports canvas capture and MediaRecorder. The tool renders on the visitor's device and does not call a hosted video service. It currently produces 2D motion graphics, not neural text-to-video or 3D logo animation. Export format and compatibility vary by browser.
