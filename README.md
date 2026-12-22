@@ -5,9 +5,10 @@ This project is branded **3D Studio** and is organized around the touch-first we
 ## Current mobile studio
 
 - Responsive, touch-friendly 3D scene viewport.
-- Procedural roller-coaster scene builder with adjustable track parameters.
-- Camera ride preview, GLB scene export, and snapshot export.
-- Browser video recording for short individual takes where the browser supports canvas capture and MediaRecorder.
+- Procedural roller-coaster scene builder with adjustable track parameters and original manufacturer-inspired visual presets.
+- Camera ride preview with front-seat POV, train chase, aerial follow, side tracking, and orbit modes.
+- One-select coaster film looks: front-row steel, wooden-coaster chase, aerial fantasy reveal, and neon side-speed run.
+- Browser video recording for 15-, 30-, or 60-second individual ride takes where the browser supports canvas capture and MediaRecorder. Exports are named from the coaster and camera mode; queued Audio Studio clips can be mixed into the take where supported.
 - Movie pre-production toolkit: custom genre and runtime planning, story prompt, scene/storyboard outline, cast and character notes, locations and sets, screenplay/dialogue notes, production checklist, and a downloadable production packet.
 - Current 3D asset inclusion marker for production planning, plus local project save/restore of movie notes.
 
