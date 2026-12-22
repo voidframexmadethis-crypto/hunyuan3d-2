@@ -1153,7 +1153,7 @@ openProjectDb().then(async()=>{
  const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function build(){
   const cfg={title:title.value.trim()||'My Adventure',kind:type.value,world:theme.value,level:difficulty.value};
-  const script=String.raw\`
+  const script=String.raw`
 const C=__CONFIG__;
 const c=document.getElementById("game"),x=c.getContext("2d"),scoreEl=document.getElementById("score");
 const pal={island:["#0b3540","#28c6a0","#f4d06f"],neon:["#170d37","#ff4fb8","#51e5ff"],space:["#080d28","#9a83ff","#68eaff"],desert:["#59351f","#e6a64c","#ffe19a"]}[C.world];
@@ -1182,7 +1182,7 @@ document.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key==="a")keys.l
 function hold(id,k){const b=document.getElementById(id);b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))}
 hold("left","left");hold("right","right");hold("action","up");hold("down","down");
 document.getElementById("restart").onclick=reset;reset();
-\`.replace("__CONFIG__",JSON.stringify(cfg).replace(/</g,"\\u003c"));
+`.replace("__CONFIG__",JSON.stringify(cfg).replace(/</g,"\\u003c"));
   const safe=escapeText(cfg.title);
   latest='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+safe+'</title><style>*{box-sizing:border-box}body{margin:0;background:#07101b;color:#f4fbff;font:16px system-ui;display:grid;place-items:center;min-height:100vh}main{width:min(100%,900px);padding:14px}h1{font-size:clamp(20px,4vw,30px)}canvas{width:100%;aspect-ratio:16/9;border:1px solid #426078;border-radius:14px;touch-action:none}.controls{display:flex;gap:10px;justify-content:center;margin:12px 0}.controls button,button{font:700 16px system-ui;border:1px solid #52708c;border-radius:12px;padding:13px 22px;background:#17324c;color:white;touch-action:manipulation}.note{text-align:center;color:#b8cad8;font-size:13px}</style></head><body><main><h1>'+safe+'</h1><canvas id="game" width="960" height="540"></canvas><div class="controls"><button id="left">◀</button><button id="action">▲ / ACTION</button><button id="down">▼</button><button id="right">▶</button></div><p class="note">Touch the controls or use arrow keys / WASD. Collect glowing objects and avoid obstacles.</p><button id="restart">↻ Restart</button><p id="score">Score: 0</p></main><scr'+'ipt>'+script+'</scr'+'ipt></body></html>';
   frame.srcdoc=latest;status.textContent='Built '+cfg.title+'. Play the game in the preview, then export the standalone HTML5 file.';
