@@ -204,6 +204,11 @@ The repository-root `index.html` is the mobile-first web entry point and the int
 **Prototype limitation:** The storyboard is a structured outline, not a finished movie renderer. AI-generated movie scenes, Minecraft assets, characters, dialogue, voice acting, music, automatic clip assembly, and multi-hour rendering are not implemented yet. Recording and downloads depend on iPhone/browser support.
 
 
+### Master feature roadmap
+
+The [500-feature master roadmap](FEATURE_ROADMAP_500.md) is a proposed development inventory, not a list of completed capabilities. It covers custom prompting, world and asset creation, characters, vehicles, animation, cinematography, long-form filmmaking, audio, editing, interactive scenes, exports, mobile accessibility, and production workflows.
+
+
 ### AI generation status
 
 The current mobile page creates procedural Three.js coaster geometry. It does not yet execute Hunyuan3D neural inference on iPhone. The original model-generation source and supporting assets remain in the repository for future work on an iPhone-compatible inference path. Do not interpret a successful static-site deployment as proof that the Hunyuan model runs on-device.
