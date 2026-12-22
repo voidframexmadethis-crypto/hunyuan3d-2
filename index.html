@@ -190,7 +190,8 @@ body.studio-ready .prompt-entry{display:none}
  <p class="movie-note" id="productionStatus" aria-live="polite">Production packet includes your storyboard, scene schedule, cast, locations, script notes, and checklist. It does not claim to render or assemble a finished film.</p>
  <p class="movie-note"><b>Long-film workflow:</b> Three-hour productions are planned as many separate shots and scenes, not one giant recording. This browser prototype records individual takes up to 60 seconds; automatic multi-hour rendering, AI scene generation, voice acting, music, and one-click film assembly are future build stages. iPhone browser memory, storage, and background limits make one uninterrupted three-hour capture unreliable.</p>
 </section>
-\n<div class="bottom-grid"><div class="mini"><b>01 · Model</b><span>Generate vehicles, creatures, buildings, props, environments or rides from one prompt.</span></div><div class="mini"><b>02 · Refine</b><span>Orbit, zoom, change detail and regenerate quickly from an updated description.</span></div><div class="mini"><b>03 · Reuse</b><span>Export GLB models for your games, movies and other 3D projects.</span></div></div>
+
+<div class="bottom-grid"><div class="mini"><b>01 · Model</b><span>Generate vehicles, creatures, buildings, props, environments or rides from one prompt.</span></div><div class="mini"><b>02 · Refine</b><span>Orbit, zoom, change detail and regenerate quickly from an updated description.</span></div><div class="mini"><b>03 · Reuse</b><span>Export GLB models for your games, movies and other 3D projects.</span></div></div>
 </main>
 <footer>3D STUDIO · MOBILE CREATIVE PROTOTYPE · Built for touch</footer>
 <div class="toast" id="toast"></div>
@@ -483,7 +484,7 @@ async function deleteSelectedProject(){
 }
 function exportProjectBackup(){
  const p=currentProjectData(),blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});
- download(blob,(p.name||'hunyuan-project').replace(/[^a-z0-9-_]+/gi,'-').toLowerCase()+'.json');
+ download(blob,(p.name||'3d-studio-project').replace(/[^a-z0-9-_]+/gi,'-').toLowerCase()+'.json');
  toast('Project backup exported to your device.');
 }
 async function importProjectBackupFile(file){
