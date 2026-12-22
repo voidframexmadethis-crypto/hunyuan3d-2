@@ -12,6 +12,20 @@ This project is branded **3D Studio** and is organized around the touch-first we
 - Current 3D asset inclusion marker for production planning, plus local project save/restore of movie notes.
 
 
+
+## Audio Studio
+
+The main application includes a local procedural Audio Studio:
+
+- Synthesizes original effects for monster-truck engines, turbo/acceleration, tire squeal, mechanical shifts, coaster lift chains, track rumble, wind, brakes, impacts, suspense, rain, ocean, thunder, underwater ambience, footsteps, crowd atmosphere, and ambient music pads.
+- Lets visitors adjust clip duration, intensity, and pitch, preview effects, and export generated audio as WAV.
+- Provides a temporary in-browser audio session for sequencing clips and exporting a combined WAV mix.
+- The movie take recorder can include the queued audio session as an audio track when the browser supports audio mixing with MediaRecorder.
+- Provides dialogue/narration preview using voices supplied by the current device/browser through the Web Speech API. Voice availability varies by device. This voice preview is not a downloadable voice file in the current build.
+- Audio settings and voice text are included in local project save/restore. Generated audio session buffers are temporary for the current page session; export the WAV files to keep them.
+
+**No audio uploads or remote generation service are required for these built-in synthesized effects.** Local procedural generation has no per-clip credit meter, but practical clip length, memory, CPU, and storage are limited by the visitor's device. These are synthesized sound designs, not sampled real-world recordings or a library of licensed commercial sound effects. The built-in music pad is a simple synthesized ambience, not a complete song composer.
+
 ## Movie production scope at launch
 
 The Movie & Cinematic Studio and Production Toolkit are included in the main application and are not hidden behind a feature flag. They provide a practical pre-production workspace and exportable production packet. The browser can also capture short individual viewport takes on compatible browsers.
@@ -24,7 +38,7 @@ The intended product policy is permanent free access for the project owner and a
 
 ## Launch readiness
 
-A static preview deployment is appropriate for device testing. Before announcing a public production launch, test the deployed page on real iPhone Safari and desktop browsers, verify every generator category, GLB export/import in an independent viewer, IndexedDB save/load/backup/restore, movie production packet download, and short video recording on supported browsers. Confirm hosting headers, CDN imports, licensing/attribution, and accessibility. The source has not been certified by a live end-to-end iPhone test.
+A static preview deployment is appropriate for device testing. Before announcing a public production launch, test the deployed page on real iPhone Safari and desktop browsers, verify every generator category, GLB export/import in an independent viewer, IndexedDB save/load/backup/restore, movie production packet download, generated WAV playback/export and mixdown, device voice preview, and video recording with an audio-session track on supported browsers. Confirm hosting headers, CDN imports, licensing/attribution, and accessibility. The source has not been certified by a live end-to-end iPhone test.
 
 ## Important implementation status
 
