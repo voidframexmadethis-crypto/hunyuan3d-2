@@ -194,6 +194,16 @@ The repository-root `index.html` is the mobile-first web entry point and the int
 - GLB scene export and snapshot export.
 - Browser video recording when supported by the device browser.
 
+### Movie & Cinematic Studio
+
+- Movie genre planning includes Minecraft-style block-world, live-action, 3D animation, fantasy, science fiction, action, documentary, and theme-park cinematic concepts.
+- Storyboard runtime choices range from 5 minutes to 3 hours; scene outlines can be saved as text.
+- An explicit opt-in marks whether the current 3D creation is intended for the movie production plan. Actual model compositing into rendered scenes is a future feature.
+- Browser video capture is organized into separate takes of up to 60 seconds each, rather than promising one uninterrupted multi-hour recording.
+
+**Prototype limitation:** The storyboard is a structured outline, not a finished movie renderer. AI-generated movie scenes, Minecraft assets, characters, dialogue, voice acting, music, automatic clip assembly, and multi-hour rendering are not implemented yet. Recording and downloads depend on iPhone/browser support.
+
+
 ### AI generation status
 
 The current mobile page creates procedural Three.js coaster geometry. It does not yet execute Hunyuan3D neural inference on iPhone. The original model-generation source and supporting assets remain in the repository for future work on an iPhone-compatible inference path. Do not interpret a successful static-site deployment as proof that the Hunyuan model runs on-device.
