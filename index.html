@@ -23,10 +23,43 @@ main{max-width:1200px;margin:auto;padding:18px 14px 30px}.hero{display:flex;just
 footer{text-align:center;color:#65748d;font-size:10px;padding:24px 10px}
 @media(max-width:820px){.workspace{grid-template-columns:1fr}.hero{align-items:start}.hero-tag{display:none}#viewport{height:min(58vh,440px);min-height:300px}.bottom-grid{grid-template-columns:1fr}.panel{padding:15px}}
 @media(min-width:821px){main{padding-top:28px}.panel{padding:20px}}
+ 
+body{background:#030407}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,#07131b 0,transparent 54%);z-index:-1}
+.prompt-entry{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(24px + env(safe-area-inset-top)) 7vw calc(24px + env(safe-area-inset-bottom));overflow:hidden;background:#030407}
+.entry-brand{position:absolute;top:calc(24px + env(safe-area-inset-top));left:7vw;display:flex;align-items:center;gap:10px;color:#eafaff;font:700 13px "Space Grotesk";letter-spacing:2px}
+.entry-brand i{font-style:normal;color:#58e6ef}
+.entry-mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid #55e5ed88;border-radius:9px;color:#79f6ff;box-shadow:0 0 22px #28d8ec22}
+.entry-copy{width:min(100%,1050px);position:relative;z-index:1;margin-bottom:22px}
+.entry-kicker{font-size:10px;letter-spacing:3px;color:#68e7f0;font-weight:700}
+.entry-copy h1{font:600 clamp(30px,6vw,58px)/1.08 "Space Grotesk";letter-spacing:-1.7px;margin:12px 0;color:#f4fbff}
+.entry-copy p{color:#81939f;font-size:clamp(12px,2vw,15px);margin:0;line-height:1.6}
+.entry-prompt{position:relative;z-index:1;width:min(100%,1050px);height:min(48vh,430px);min-height:220px;resize:none;border:1px solid #24515b;border-radius:22px;padding:clamp(20px,4vw,38px);background:linear-gradient(145deg,#071016ee,#05090df2);color:#effcff;font:400 clamp(17px,2.4vw,24px)/1.6 "DM Sans";outline:none;box-shadow:0 0 0 1px #4be6f011,0 18px 70px #000a,inset 0 0 50px #0b25301c;transition:border-color .25s,box-shadow .25s}
+.entry-prompt:focus{border-color:#4adce8;box-shadow:0 0 0 1px #4be6f044,0 0 55px #28d9ed18,inset 0 0 50px #0b25301c}
+.entry-prompt::placeholder{color:#52636d}
+.entry-status{z-index:1;display:flex;align-items:center;gap:10px;width:min(100%,1050px);padding:17px 4px;color:#78909a;font-size:11px;letter-spacing:.3px}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:#57e9ed;box-shadow:0 0 13px #57e9ed;animation:pulse 1.7s infinite}
+@keyframes pulse{50%{opacity:.35;box-shadow:0 0 3px #57e9ed}}
+.holo{position:absolute;width:58px;height:58px;border:1px solid #47dbe522;transform:rotate(45deg);pointer-events:none}
+.holo-a{top:18%;right:13%}.holo-b{bottom:17%;left:9%;width:34px;height:34px;border-color:#9b83ff24}.holo-c{top:58%;right:5%;width:20px;height:20px;border-color:#47dbe51c}
+.design-brief{background:#0a1119;border:1px solid #1d3a44;border-radius:12px;padding:12px;margin-top:12px}
+.design-brief b{font-size:10px;letter-spacing:1.5px;color:#64e8ee}
+.design-brief p{font-size:12px;color:#b7c8d0;line-height:1.5;margin:7px 0 0}
+body.studio-ready .prompt-entry{display:none}
+@media(max-width:600px){.entry-prompt{height:48vh;min-height:210px;border-radius:17px}.entry-copy{margin-bottom:18px}.entry-brand{left:7vw}.entry-status{font-size:10px}}
+
+.camera-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.camera-row label{font-size:10px;letter-spacing:1px;color:var(--muted)}.camera-row select{flex:1;min-width:0;background:#0b1423;border:1px solid #293951;color:#eafaff;border-radius:10px;padding:10px;font-size:11px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
 <body>
+<section id="promptEntry" class="prompt-entry">
+ <div class="entry-brand"><span class="entry-mark">✦</span><span>HUNYUAN <i>STUDIO</i></span></div>
+ <div class="entry-copy"><span class="entry-kicker">YOUR IMAGINATION, IN 3D</span><h1>What are we creating?</h1><p>Describe your world. Your studio will open automatically when your idea is ready.</p></div>
+ <textarea id="prompt" class="entry-prompt" aria-label="Describe what you want to create" placeholder="A towering hybrid roller coaster twisting through a moonlit mountain..."></textarea>
+ <div class="entry-status"><span class="pulse-dot"></span><span id="entryStatus">Start typing. Your studio is standing by.</span></div>
+ <div class="holo holo-a"></div><div class="holo holo-b"></div><div class="holo holo-c"></div>
+</section>
 <header><div class="brand"><div class="logo">H</div><div><strong>HUNYUAN STUDIO</strong><small>Mobile 3D Lab</small></div></div><div class="status">● CREATIVE MODE</div></header>
 <main>
 <section class="hero"><div><div class="eyebrow">Your pocket-sized 3D playground</div><h1>Build worlds.<br><span style="background:linear-gradient(90deg,#6ce5ef,#a78bfa,#ff86bd);background-clip:text;color:transparent">Ride the impossible.</span></h1><p>Shape a roller coaster, explore it in 3D, and capture a cinematic fly-through. Designed for touch screens first.</p></div><div class="hero-tag">✦ iPhone-first interface</div></section>
@@ -34,12 +67,12 @@ footer{text-align:center;color:#65748d;font-size:10px;padding:24px 10px}
 <section class="viewport-card">
 <div class="viewport-head"><strong>◈ 3D SCENE VIEWPORT</strong><span id="sceneState">SCENE READY · 01</span></div>
 <div id="viewport"><div class="view-label">PERSPECTIVE · ORBIT TO EXPLORE</div><div class="view-actions"><button id="resetView">Reset view</button></div></div>
-<div class="timeline"><div class="timeline-top"><span>CAMERA TIMELINE</span><span id="timeReadout">00:00 / 00:18</span></div><div class="track"><i id="progress"></i></div><div class="timeline-buttons"><button id="previewRide">▶ Preview ride</button><button id="recordVideo" class="primary">● Record video</button></div></div>
+<div class="timeline"><div class="timeline-top"><span>CAMERA TIMELINE</span><span id="timeReadout">00:00 / 00:18</span></div><div class="track"><i id="progress"></i></div><div class="camera-row"><label for="cameraMode">CAMERA MODE</label><select id="cameraMode"><option value="orbit">Studio orbit</option><option value="front">Front seat POV</option><option value="chase">Train chase</option><option value="aerial">Aerial follow</option><option value="side">Side tracking</option></select></div>
+<div class="timeline-buttons"><button id="previewRide">▶ Preview ride</button><button id="recordVideo" class="primary">● Record video</button></div></div>
 </section>
 <aside class="panel">
 <h2>Scene designer</h2><div class="sub">Describe the ride you imagine. This mobile prototype builds an editable procedural coaster scene from your settings.</div>
-<label class="field-label" for="prompt">YOUR CREATIVE BRIEF</label>
-<textarea id="prompt" class="prompt">A breathtaking steel roller coaster with three inversions, a vertical lift hill, glowing cyan rails, dramatic drops, and a futuristic amusement park at sunset.</textarea>
+<div class="design-brief"><b>YOUR CREATIVE BRIEF</b><p id="briefSummary">Your idea will appear here after the automatic build.</p></div>
 <label class="field-label" for="manufacturer">ROLLER COASTER MANUFACTURER</label>
 <select id="manufacturer" class="prompt" style="min-height:48px;padding:10px 12px">
 <option value="generic">Custom / independent design</option>
@@ -87,7 +120,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 const host=document.getElementById('viewport'), toastEl=document.getElementById('toast');
-let scene,camera,renderer,controls,coasterGroup,rideCurve,rideDuration=18000,rideStart=0,rideActive=false,lightMode=true,recording=false;
+let scene,camera,renderer,controls,coasterGroup,rideCurve,rideDuration=18000,rideStart=0,rideActive=false,lightMode=true,recording=false,cameraMode='orbit',promptTimer=null;
 function toast(s){toastEl.textContent=s;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2600)}
 function mat(color,metalness=.25,roughness=.48){return new THREE.MeshStandardMaterial({color,metalness,roughness})}
 function init(){
@@ -145,7 +178,7 @@ function buildCoaster(){
  camera.position.set(65,Math.max(38,height+15),88);controls.target.set(10,height*.35,0);controls.update();
  document.getElementById('sceneState').textContent=manufacturer.name.toUpperCase()+' · '+loops+' LOOPS';toast(manufacturer.name+' scene rebuilt.');
 }
-function animate(){requestAnimationFrame(animate);if(rideActive&&rideCurve){const elapsed=(performance.now()-rideStart)%rideDuration,t=elapsed/rideDuration,p=rideCurve.getPointAt(t),look=rideCurve.getPointAt(Math.min(.999,t+.018));camera.position.copy(p).add(new THREE.Vector3(0,2.8,0));camera.lookAt(look);document.getElementById('progress').style.width=(t*100)+'%';document.getElementById('timeReadout').textContent='00:'+String(Math.floor(elapsed/1000)).padStart(2,'0')+' / 00:18'}controls.update();renderer.render(scene,camera)}
+function animate(){requestAnimationFrame(animate);if(rideActive&&rideCurve){const elapsed=(performance.now()-rideStart)%rideDuration,t=elapsed/rideDuration,p=rideCurve.getPointAt(t),look=rideCurve.getPointAt(Math.min(.999,t+.018)),tan=rideCurve.getTangentAt(t);if(cameraMode==='front'){camera.position.copy(p).add(new THREE.Vector3(0,2.1,0));camera.lookAt(look)}else if(cameraMode==='chase'){camera.position.copy(p).add(new THREE.Vector3(-tan.x*10,5,-tan.z*10));camera.lookAt(p)}else if(cameraMode==='aerial'){camera.position.copy(p).add(new THREE.Vector3(0,24,0));camera.lookAt(p)}else if(cameraMode==='side'){camera.position.copy(p).add(new THREE.Vector3(-tan.z*16,4,tan.x*16));camera.lookAt(p)}else{camera.position.copy(p).add(new THREE.Vector3(0,2.8,0));camera.lookAt(look)}document.getElementById('progress').style.width=(t*100)+'%';document.getElementById('timeReadout').textContent='00:'+String(Math.floor(elapsed/1000)).padStart(2,'0')+' / 00:18'}controls.update();renderer.render(scene,camera)}
 function stopRide(){rideActive=false;controls.enabled=true;document.getElementById('previewRide').textContent='▶ Preview ride'}
 function startRide(){rideActive=true;rideStart=performance.now();controls.enabled=false;document.getElementById('previewRide').textContent='Ⅱ Stop preview'}
 async function exportGlb(){toast('Preparing GLB export…');try{const exporter=new GLTFExporter();const result=await exporter.parseAsync(coasterGroup,{binary:true,onlyVisible:true});const blob=new Blob([result],{type:'model/gltf-binary'});download(blob,'my-roller-coaster.glb');toast('GLB saved. Check your Files app.')}catch(e){console.error(e);toast('GLB export failed in this browser.')}} 
@@ -153,6 +186,29 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 function snapshot(){renderer.render(scene,camera);renderer.domElement.toBlob(b=>{if(b)download(b,'coaster-snapshot.png')})}
 function record(){if(recording)return;if(!renderer.domElement.captureStream||!window.MediaRecorder){toast('This browser does not support canvas video recording.');return}const stream=renderer.domElement.captureStream(30);let mime='video/webm';if(MediaRecorder.isTypeSupported('video/mp4'))mime='video/mp4';else if(!MediaRecorder.isTypeSupported(mime)){toast('Video recording format is not supported here.');return}let chunks=[];let rec;try{rec=new MediaRecorder(stream,{mimeType:mime})}catch(e){toast('Video recording is unavailable on this iPhone browser.');return}recording=true;document.getElementById('recordVideo').textContent='■ Stop recording';rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{recording=false;stream.getTracks().forEach(t=>t.stop());download(new Blob(chunks,{type:mime}),mime==='video/mp4'?'coaster-flythrough.mp4':'coaster-flythrough.webm');document.getElementById('recordVideo').textContent='● Record video';document.getElementById('recordVideo').onclick=record;toast('Recording finished. Check Files or Downloads.')};rec.start();startRide();setTimeout(()=>{if(rec.state==='recording'){stopRide();rec.stop()}},18000);document.getElementById('recordVideo').onclick=()=>{if(rec.state==='recording'){stopRide();rec.stop()}}}
 document.getElementById('build').onclick=buildCoaster;
+document.getElementById('cameraMode').onchange=e=>{cameraMode=e.target.value;if(rideActive){rideActive=false;startRide()}};
+const entry=document.getElementById('promptEntry'),entryPrompt=document.getElementById('prompt'),entryStatus=document.getElementById('entryStatus');
+function autoCreateFromPrompt(){
+ const brief=entryPrompt.value.trim();if(brief.length<8){entryStatus.textContent='Add a little more detail and your studio will open automatically.';return}
+ entryStatus.textContent='Preparing your 3D studio…';
+ const lower=brief.toLowerCase();
+ const makers=[['b&m','b-and-m'],['bolliger','b-and-m'],['intamin','intamin'],['rmc','rmc'],['rocky mountain','rmc'],['vekoma','vekoma'],['mack','mack'],['gerstlauer','gerstlauer'],['premier','premier'],['s&s','s-and-s'],['gci','gci'],['gravity group','gravity-group'],['maurer','maurer'],['zierer','zierer'],['zamperla','zamperla'],['chance','chance'],['arrow','arrow'],['schwarzkopf','schwarzkopf']];
+ const found=makers.find(([word])=>lower.includes(word));document.getElementById('manufacturer').value=found?found[1]:'generic';
+ document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+ const style=lower.includes('wood')||lower.includes('timber')?'wood':lower.includes('neon')||lower.includes('cyber')?'neon':lower.includes('fantasy')||lower.includes('dragon')?'fantasy':'steel';
+ document.querySelector('.chip[data-style="'+style+'"]').classList.add('active');
+ document.getElementById('height').value=lower.includes('mega')||lower.includes('hyper')||lower.includes('giant')?50:lower.includes('family')?18:32;
+ document.getElementById('loops').value=(lower.match(/inversion|loop|cobra|roll/g)||[]).length?Math.min(5,Math.max(1,(lower.match(/inversion|loop|cobra|roll/g)||[]).length)):3;
+ document.getElementById('length').value=lower.includes('mile')?1400:lower.includes('compact')?420:680;
+ document.getElementById('briefSummary').textContent=brief;
+ document.getElementById('heightVal').textContent=document.getElementById('height').value+' m';
+ document.getElementById('lengthVal').textContent=document.getElementById('length').value+' m';
+ document.getElementById('loopVal').textContent=document.getElementById('loops').value;
+ document.body.classList.add('studio-ready');buildCoaster();
+ toast('Your prompt has opened the 3D studio. This prototype uses editable procedural generation; neural AI generation is not connected yet.');
+}
+entryPrompt.addEventListener('input',()=>{clearTimeout(promptTimer);entryStatus.textContent='Idea received. Creating automatically after you pause…';promptTimer=setTimeout(autoCreateFromPrompt,1700)});
+
 document.getElementById('previewRide').onclick=()=>rideActive?stopRide():startRide();
 document.getElementById('recordVideo').onclick=record;
 document.getElementById('exportGlb').onclick=exportGlb;
