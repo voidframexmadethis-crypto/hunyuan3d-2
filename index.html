@@ -65,6 +65,22 @@ body.studio-ready .prompt-entry{display:none}
 .game-studio .game-output{margin-top:12px;padding:12px;background:#080f18;border:1px solid #263c50;border-radius:12px;color:#b9c8d9;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.local-library-grid{grid-template-columns:1fr}.local-library,.game-studio{padding:14px}}
 
+
+.audio-studio{margin-top:14px;background:linear-gradient(145deg,#101b2a,#0a111c);border:1px solid #29404d;border-radius:20px;padding:17px;box-shadow:0 16px 50px #0003}
+.audio-studio h2{font:600 19px "Space Grotesk";margin:0}
+.audio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
+.audio-field label{display:block;color:#aebdd0;font-size:10px;font-weight:700;letter-spacing:.6px;margin-bottom:7px}
+.audio-field select,.audio-field input,.audio-field textarea{width:100%;background:#080f19;color:#eef8ff;border:1px solid #2b4057;border-radius:11px;padding:11px;font:inherit;font-size:12px}
+.audio-field textarea{min-height:82px;resize:vertical;line-height:1.5}
+.audio-field input[type=range]{padding:0;accent-color:#61dce8}
+.audio-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.audio-buttons button{flex:1;min-width:130px}
+.audio-status{margin-top:11px;color:#91a5b9;font-size:10px;line-height:1.55}
+.audio-session{margin-top:12px;border:1px solid #263c50;background:#080f18;border-radius:13px;padding:12px}
+.audio-session ol{margin:8px 0 0;padding-left:22px;color:#b9c8d9;font-size:11px;line-height:1.7}
+.audio-session p{font-size:10px;color:#91a5b9;line-height:1.5;margin:6px 0 0}
+@media(max-width:600px){.audio-grid{grid-template-columns:1fr}.audio-studio{padding:14px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
@@ -189,6 +205,35 @@ body.studio-ready .prompt-entry{display:none}
  <div class="movie-actions"><button class="accent" id="downloadProductionPack">⇩ Export complete production pack</button></div>
  <p class="movie-note" id="productionStatus" aria-live="polite">Production packet includes your storyboard, scene schedule, cast, locations, script notes, and checklist. It does not claim to render or assemble a finished film.</p>
  <p class="movie-note"><b>Long-film workflow:</b> Three-hour productions are planned as many separate shots and scenes, not one giant recording. This browser prototype records individual takes up to 60 seconds; automatic multi-hour rendering, AI scene generation, voice acting, music, and one-click film assembly are future build stages. iPhone browser memory, storage, and background limits make one uninterrupted three-hour capture unreliable.</p>
+</section>
+
+
+<section class="audio-studio" id="audioStudio">
+ <div class="movie-head"><h2>🎧 Audio Studio</h2><span>LOCAL SOUND DESIGN · WAV EXPORT</span></div>
+ <p class="sub" style="margin:7px 0 0">Create original sound effects directly in your browser. No sound-file uploads, API keys, subscriptions or generation credits. Build effects, preview them, and export WAV files.</p>
+ <div class="audio-grid">
+  <div class="audio-field"><label for="audioPreset">SOUND CATEGORY</label><select id="audioPreset">
+   <optgroup label="Monster trucks & vehicles"><option value="engine">Monster truck engine idle / rev</option><option value="turbo">Turbo boost / acceleration</option><option value="tire">Tire squeal / burnout</option><option value="gear">Gear shift / mechanical clunk</option></optgroup>
+   <optgroup label="Roller coasters"><option value="lift">Roller coaster chain lift</option><option value="track">Track rumble / wheel clatter</option><option value="wind">High-speed coaster wind</option><option value="brake">Coaster brake / station stop</option></optgroup>
+   <optgroup label="Movies & environments"><option value="impact">Cinematic impact</option><option value="suspense">Suspense drone</option><option value="rain">Rain ambience</option><option value="ocean">Ocean waves</option><option value="thunder">Thunder rumble</option><option value="underwater">Underwater ambience</option><option value="footsteps">Footsteps</option><option value="crowd">Crowd atmosphere</option><option value="music">Ambient music pad</option></optgroup>
+  </select></div>
+  <div class="audio-field"><label for="audioDuration">CLIP LENGTH <span id="audioDurationValue">6 seconds</span></label><input id="audioDuration" type="range" min="2" max="20" step="1" value="6"></div>
+  <div class="audio-field"><label for="audioIntensity">INTENSITY <span id="audioIntensityValue">70%</span></label><input id="audioIntensity" type="range" min="10" max="100" step="5" value="70"></div>
+  <div class="audio-field"><label for="audioPitch">PITCH <span id="audioPitchValue">100%</span></label><input id="audioPitch" type="range" min="50" max="160" step="5" value="100"></div>
+ </div>
+ <div class="audio-buttons"><button class="accent" id="generateSound">✦ Generate & preview sound</button><button id="downloadSound" disabled>⇩ Download WAV</button><button id="addSoundToSession" disabled>＋ Add to audio session</button></div>
+ <div class="audio-session"><b>YOUR AUDIO SESSION</b><p id="audioSessionEmpty">Generate sounds and add them here to build a sequence. You can export the whole sequence as one WAV file.</p><ol id="audioSessionList"></ol><div class="audio-buttons"><button id="playAudioSession" disabled>▶ Play session</button><button id="exportAudioSession" disabled>⇩ Export session WAV</button><button id="clearAudioSession" disabled>Clear session</button></div></div>
+ <div class="section-line"></div>
+ <div class="movie-head"><h2>🗣️ Voice & Dialogue Preview</h2><span>DEVICE VOICES</span></div>
+ <p class="movie-note">Type narration or character dialogue and preview it with voices available on this device. Voice selection and quality depend on iOS/browser settings. This preview is not a downloadable voice recording.</p>
+ <div class="audio-grid">
+  <div class="audio-field" style="grid-column:1/-1"><label for="voiceText">DIALOGUE / NARRATION</label><textarea id="voiceText" placeholder="Welcome to the lost world. Our journey begins now..."></textarea></div>
+  <div class="audio-field"><label for="voiceSelect">AVAILABLE DEVICE VOICE</label><select id="voiceSelect"><option value="">Loading device voices…</option></select></div>
+  <div class="audio-field"><label for="voiceRate">SPEAKING SPEED <span id="voiceRateValue">1.0×</span></label><input id="voiceRate" type="range" min="0.7" max="1.4" step="0.1" value="1"></div>
+ </div>
+ <div class="audio-buttons"><button class="accent" id="previewVoice">▶ Preview dialogue</button><button id="stopVoice">■ Stop voice</button></div>
+ <p class="audio-status" id="audioStatus" role="status" aria-live="polite">Ready. Audio effects are synthesized locally with browser audio processing. Generated clips can be downloaded as WAV.</p>
+ <p class="audio-status">Unlimited local sound-effect generation means no per-clip credit meter or service quota. Your device's memory, processing power and available storage still set practical limits. These are original synthesized effects, not recordings of real engines or licensed sound libraries.</p>
 </section>
 
 <div class="bottom-grid"><div class="mini"><b>01 · Model</b><span>Generate vehicles, creatures, buildings, props, environments or rides from one prompt.</span></div><div class="mini"><b>02 · Refine</b><span>Orbit, zoom, change detail and regenerate quickly from an updated description.</span></div><div class="mini"><b>03 · Reuse</b><span>Export GLB models for your games, movies and other 3D projects.</span></div></div>
@@ -334,6 +379,181 @@ document.getElementById('downloadProductionPack').onclick=()=>{
  const blob=new Blob([pack],{type:'text/plain;charset=utf-8'});download(blob,'3d-studio-movie-production-pack.txt');
  document.getElementById('productionStatus').textContent='Production pack exported. Your notes and checklist were included.';toast('Movie production pack exported.');
 };
+
+/* Local procedural audio studio — no remote audio service or uploaded source files. */
+let latestSoundBuffer=null,latestSoundName='studio-sound',audioSession=[],audioPreviewContext=null,deviceVoices=[];
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+const OfflineAudioContextClass=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+function audioStatus(message){document.getElementById('audioStatus').textContent=message}
+function makeNoiseBuffer(ctx,duration){
+ const length=Math.max(1,Math.floor(ctx.sampleRate*duration)),buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<length;i++)data[i]=(Math.random()*2-1);
+ return buffer;
+}
+function audioEnvelope(gain,ctx,start,duration,peak){
+ gain.gain.setValueAtTime(0.0001,start);
+ gain.gain.linearRampToValueAtTime(Math.max(.0002,peak),start+Math.min(.04,duration*.15));
+ gain.gain.setValueAtTime(Math.max(.0002,peak),Math.max(start+.05,start+duration*.72));
+ gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+}
+function addTone(ctx,dest,frequency,endFrequency,start,duration,wave,volume,filterFrequency){
+ const osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.type=wave||'sawtooth';osc.frequency.setValueAtTime(Math.max(20,frequency),start);
+ osc.frequency.exponentialRampToValueAtTime(Math.max(20,endFrequency),start+duration);
+ if(filterFrequency){const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=filterFrequency;osc.connect(filter);filter.connect(gain)}else osc.connect(gain);
+ audioEnvelope(gain,ctx,start,duration,volume);gain.connect(dest);osc.start(start);osc.stop(start+duration+.03);
+}
+function addNoise(ctx,dest,start,duration,volume,filterType,frequency,q=0.7){
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+ src.buffer=makeNoiseBuffer(ctx,duration+.1);filter.type=filterType||'lowpass';filter.frequency.value=frequency||1200;filter.Q.value=q;
+ src.connect(filter);filter.connect(gain);audioEnvelope(gain,ctx,start,duration,volume);gain.connect(dest);src.start(start);src.stop(start+duration+.03);
+}
+function buildSoundGraph(ctx,type,duration,intensity,pitch){
+ const out=ctx.createGain();out.gain.value=.82;out.connect(ctx.destination);
+ const now=.04,amp=intensity/100,rate=pitch/100;
+ if(type==='engine'){
+  addTone(ctx,out,38*rate,54*rate,now,duration,'sawtooth',.12*amp,240);
+  addTone(ctx,out,76*rate,108*rate,now,duration,'square',.035*amp,420);
+  addTone(ctx,out,19*rate,27*rate,now,duration,'triangle',.13*amp,100);
+  addNoise(ctx,out,now,duration,.055*amp,'lowpass',360);
+  for(let t=.25;t<duration;t+=1.4)addTone(ctx,out,52*rate,90*rate,t,.35,'sawtooth',.045*amp,650);
+ }else if(type==='turbo'){
+  addTone(ctx,out,90*rate,420*rate,now,duration*.82,'sawtooth',.13*amp,1800);
+  addTone(ctx,out,180*rate,780*rate,now+.1,duration*.7,'square',.05*amp,2600);
+  addNoise(ctx,out,now,duration*.75,.09*amp,'bandpass',1800,1.2);
+ }else if(type==='tire'){
+  addTone(ctx,out,520*rate,1050*rate,now,duration*.75,'sawtooth',.13*amp,3200);
+  addNoise(ctx,out,now,duration*.9,.07*amp,'highpass',1500,1);
+ }else if(type==='gear'){
+  addNoise(ctx,out,now,.12,.13*amp,'bandpass',1100,2);
+  addTone(ctx,out,150*rate,48*rate,now+.02,.32,'square',.09*amp,700);
+  addNoise(ctx,out,now+.28,.16,.09*amp,'highpass',900,1.5);
+ }else if(type==='lift'){
+  addNoise(ctx,out,now,duration,.055*amp,'bandpass',950,1.1);
+  for(let t=.08;t<duration;t+=.22){addTone(ctx,out,1150*rate,780*rate,t,.065,'square',.055*amp,2400);addTone(ctx,out,210*rate,130*rate,t,.08,'triangle',.035*amp,650)}
+ }else if(type==='track'){
+  addNoise(ctx,out,now,duration,.12*amp,'lowpass',900);
+  addTone(ctx,out,62*rate,88*rate,now,duration,'sawtooth',.07*amp,300);
+  for(let t=.12;t<duration;t+=.34)addNoise(ctx,out,t,.045,.035*amp,'highpass',1800,1.2);
+ }else if(type==='wind'){
+  addNoise(ctx,out,now,duration,.2*amp,'lowpass',1300);
+  addTone(ctx,out,190*rate,115*rate,now,duration,'sine',.025*amp,600);
+ }else if(type==='brake'){
+  addNoise(ctx,out,now,duration*.85,.16*amp,'highpass',2300,1.4);
+  addTone(ctx,out,420*rate,65*rate,now,duration*.8,'sawtooth',.09*amp,1200);
+ }else if(type==='impact'){
+  addNoise(ctx,out,now,.85,.32*amp,'lowpass',900);
+  addNoise(ctx,out,now,.28,.16*amp,'highpass',1800,1);
+  addTone(ctx,out,115*rate,32*rate,now,.9,'sine',.22*amp,240);
+ }else if(type==='suspense'){
+  addTone(ctx,out,55*rate,52*rate,now,duration,'sine',.12*amp,180);
+  addTone(ctx,out,82*rate,78*rate,now,duration,'triangle',.075*amp,240);
+  addTone(ctx,out,110*rate,104*rate,now,duration,'sine',.045*amp,350);
+  addNoise(ctx,out,now,duration,.018*amp,'lowpass',260);
+ }else if(type==='rain'){
+  addNoise(ctx,out,now,duration,.2*amp,'highpass',1100);
+  addNoise(ctx,out,now,duration,.12*amp,'lowpass',720);
+  for(let t=.15;t<duration;t+=.16)addTone(ctx,out,1800*rate,900*rate,t,.035,'sine',.018*amp,3500);
+ }else if(type==='ocean'){
+  addNoise(ctx,out,now,duration,.23*amp,'lowpass',520);
+  addTone(ctx,out,42*rate,34*rate,now,duration,'sine',.09*amp,130);
+  for(let t=0;t<duration;t+=2.8)addNoise(ctx,out,t,1.8,.055*amp,'bandpass',420,1);
+ }else if(type==='thunder'){
+  addNoise(ctx,out,now,duration,.25*amp,'lowpass',230);
+  addNoise(ctx,out,now+.08,duration*.65,.09*amp,'bandpass',420,.8);
+  addTone(ctx,out,48*rate,28*rate,now,duration,'sine',.16*amp,100);
+ }else if(type==='underwater'){
+  addNoise(ctx,out,now,duration,.16*amp,'lowpass',360);
+  addTone(ctx,out,90*rate,72*rate,now,duration,'sine',.08*amp,180);
+  for(let t=.5;t<duration;t+=1.1)addTone(ctx,out,500*rate,850*rate,t,.22,'sine',.018*amp,1000);
+ }else if(type==='footsteps'){
+  for(let t=.12;t<duration;t+=.52){addNoise(ctx,out,t,.13,.12*amp,'lowpass',420);addTone(ctx,out,95*rate,45*rate,t,.16,'sine',.11*amp,180)}
+ }else if(type==='crowd'){
+  addNoise(ctx,out,now,duration,.12*amp,'bandpass',720,1);
+  for(let t=.2;t<duration;t+=.8){addTone(ctx,out,330*rate,520*rate,t,.28,'sine',.025*amp,1100);addTone(ctx,out,470*rate,390*rate,t+.18,.24,'triangle',.02*amp,900)}
+ }else if(type==='music'){
+  addTone(ctx,out,110*rate,110*rate,now,duration,'sine',.09*amp,250);
+  addTone(ctx,out,164.8*rate,164.8*rate,now,duration,'triangle',.055*amp,360);
+  addTone(ctx,out,220*rate,220*rate,now,duration,'sine',.04*amp,520);
+  addTone(ctx,out,329.6*rate,329.6*rate,now,duration,'triangle',.025*amp,700);
+ }else{
+  addTone(ctx,out,220*rate,110*rate,now,duration,'sine',.08*amp,500);
+ }
+}
+async function renderSound(type,duration,intensity,pitch){
+ if(!OfflineAudioContextClass)throw new Error('Offline audio rendering is not supported in this browser.');
+ const sampleRate=22050,frames=Math.ceil((duration+.2)*sampleRate),ctx=new OfflineAudioContextClass(2,frames,sampleRate);
+ buildSoundGraph(ctx,type,duration,intensity,pitch);
+ return await ctx.startRendering();
+}
+function audioBufferToWav(buffer){
+ const channels=Math.min(2,buffer.numberOfChannels),frames=buffer.length,bytesPerSample=2,blockAlign=channels*bytesPerSample;
+ const out=new ArrayBuffer(44+frames*blockAlign),view=new DataView(out);
+ const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i))};
+ write(0,'RIFF');view.setUint32(4,36+frames*blockAlign,true);write(8,'WAVE');write(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,buffer.sampleRate,true);view.setUint32(28,buffer.sampleRate*blockAlign,true);view.setUint16(32,blockAlign,true);view.setUint16(34,16,true);write(36,'data');view.setUint32(40,frames*blockAlign,true);
+ const data=Array.from({length:channels},(_,c)=>buffer.getChannelData(c));
+ let offset=44;for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){const sample=Math.max(-1,Math.min(1,data[c][i]));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2}
+ return new Blob([out],{type:'audio/wav'});
+}
+function downloadAudioBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+async function playBuffer(buffer){
+ if(!AudioContextClass)throw new Error('Audio playback is not supported in this browser.');
+ if(!audioPreviewContext)audioPreviewContext=new AudioContextClass();
+ if(audioPreviewContext.state==='suspended')await audioPreviewContext.resume();
+ const source=audioPreviewContext.createBufferSource();source.buffer=buffer;source.connect(audioPreviewContext.destination);source.start();
+}
+function updateAudioSession(){
+ const list=document.getElementById('audioSessionList');list.replaceChildren();
+ audioSession.forEach((clip,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+clip.name+' ('+clip.buffer.duration.toFixed(1)+' sec)';list.append(li)});
+ const has=audioSession.length>0;
+ document.getElementById('audioSessionEmpty').textContent=has?audioSession.length+' sound clip(s) queued in this temporary browser session. Export the mix to keep it.':'Generate sounds and add them here to build a sequence. You can export the whole sequence as one WAV file.';
+ ['playAudioSession','exportAudioSession','clearAudioSession'].forEach(id=>document.getElementById(id).disabled=!has);
+}
+document.getElementById('audioDuration').oninput=e=>document.getElementById('audioDurationValue').textContent=e.target.value+' seconds';
+document.getElementById('audioIntensity').oninput=e=>document.getElementById('audioIntensityValue').textContent=e.target.value+'%';
+document.getElementById('audioPitch').oninput=e=>document.getElementById('audioPitchValue').textContent=e.target.value+'%';
+document.getElementById('voiceRate').oninput=e=>document.getElementById('voiceRateValue').textContent=Number(e.target.value).toFixed(1)+'×';
+document.getElementById('generateSound').onclick=async()=>{
+ const button=document.getElementById('generateSound');button.disabled=true;audioStatus('Synthesizing your sound locally…');
+ try{
+  const type=document.getElementById('audioPreset').value,duration=Number(document.getElementById('audioDuration').value),intensity=Number(document.getElementById('audioIntensity').value),pitch=Number(document.getElementById('audioPitch').value);
+  latestSoundBuffer=await renderSound(type,duration,intensity,pitch);latestSoundName='3d-studio-'+type+'-'+Date.now();
+  document.getElementById('downloadSound').disabled=false;document.getElementById('addSoundToSession').disabled=false;
+  await playBuffer(latestSoundBuffer);audioStatus('Generated and previewed '+type+' sound. Download the WAV or add it to your session.');
+ }catch(e){audioStatus('Audio generation failed: '+e.message)}
+ finally{button.disabled=false}
+};
+document.getElementById('downloadSound').onclick=()=>{if(!latestSoundBuffer)return;downloadAudioBlob(audioBufferToWav(latestSoundBuffer),latestSoundName+'.wav');audioStatus('WAV downloaded. The sound was generated on this device.')};
+document.getElementById('addSoundToSession').onclick=()=>{if(!latestSoundBuffer)return;audioSession.push({name:latestSoundName,buffer:latestSoundBuffer});updateAudioSession();audioStatus('Added sound to your local audio session.')};
+document.getElementById('playAudioSession').onclick=async()=>{
+ try{if(!audioPreviewContext)audioPreviewContext=new AudioContextClass();if(audioPreviewContext.state==='suspended')await audioPreviewContext.resume();let at=audioPreviewContext.currentTime+.08;audioSession.forEach(c=>{const src=audioPreviewContext.createBufferSource();src.buffer=c.buffer;src.connect(audioPreviewContext.destination);src.start(at);at+=c.buffer.duration+.12})}catch(e){audioStatus('Could not play session: '+e.message)}
+};
+document.getElementById('exportAudioSession').onclick=()=>{
+ if(!audioSession.length)return;const sampleRate=22050,channels=2,gap=Math.round(sampleRate*.12),totalFrames=audioSession.reduce((n,c)=>n+Math.ceil(c.buffer.duration*sampleRate)+gap,0);
+ const offline=new OfflineAudioContextClass(channels,totalFrames,sampleRate);let at=0;
+ audioSession.forEach(c=>{const src=offline.createBufferSource();src.buffer=c.buffer;src.connect(offline.destination);src.start(at/sampleRate);at+=Math.ceil(c.buffer.duration*sampleRate)+gap});
+ offline.startRendering().then(buffer=>{downloadAudioBlob(audioBufferToWav(buffer),'3d-studio-audio-session.wav');audioStatus('Your complete audio session was mixed and exported as WAV.')}).catch(e=>audioStatus('Session export failed: '+e.message));
+};
+document.getElementById('clearAudioSession').onclick=()=>{audioSession=[];updateAudioSession();audioStatus('Audio session cleared. Downloaded WAV files remain on your device.')};
+function populateDeviceVoices(){
+ const select=document.getElementById('voiceSelect');if(!('speechSynthesis' in window)){select.replaceChildren(new Option('Device speech voices unavailable',''));return}
+ deviceVoices=window.speechSynthesis.getVoices();const previous=select.value;select.replaceChildren();
+ if(!deviceVoices.length){select.add(new Option('No device voices reported yet',''));return}
+ deviceVoices.forEach((voice,i)=>{const option=new Option(voice.name+' ('+voice.lang+')'+(voice.default?' — default':''),String(i));select.add(option)});
+ if(previous&&Number(previous)<deviceVoices.length)select.value=previous;
+}
+populateDeviceVoices();if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=populateDeviceVoices;
+document.getElementById('previewVoice').onclick=()=>{
+ if(!('speechSynthesis' in window)){audioStatus('Speech synthesis is not available in this browser.');return}
+ const text=document.getElementById('voiceText').value.trim();if(!text){audioStatus('Type a line of dialogue or narration first.');return}
+ window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text),voice=deviceVoices[Number(document.getElementById('voiceSelect').value)];
+ if(voice)utterance.voice=voice;utterance.rate=Number(document.getElementById('voiceRate').value);
+ utterance.onstart=()=>audioStatus('Speaking with the selected device voice…');utterance.onend=()=>audioStatus('Voice preview finished. Device speech is preview-only in this build.');utterance.onerror=()=>audioStatus('The device voice preview could not be played.');
+ window.speechSynthesis.speak(utterance);
+};
+document.getElementById('stopVoice').onclick=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();audioStatus('Voice preview stopped.')};
+updateAudioSession();
+
 document.getElementById('build').onclick=buildCoaster;
 document.getElementById('generateModel').onclick=generateFromStudioPrompt;
 document.getElementById('modelDetail').oninput=e=>document.getElementById('detailVal').textContent=e.target.value+' / 5';
