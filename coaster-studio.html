@@ -103,15 +103,35 @@ function makeCurve(kind,height){
 }
 function clearRide(){if(rideRoot){scene.remove(rideRoot);rideRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}rideRoot=new THREE.Group();rideRoot.name='Foundry Generated Roller Coaster';scene.add(rideRoot);trainCars=[]}
 function addTrack(curve){
- const railMat=mat($('trackColor').value,.72,.22),tieMat=mat('#4b5665',.72,.45),supportMat=mat($('supportColor').value,.7,.3);
- const frames=curve.computeFrenetFrames(500,false),N=500,offset=.43,kind=$('layoutType').value;
- function rolledBinormal(i){const t=i/N,b=frames.binormals[i].clone();if(kind==='corkscrew'&&t>.34&&t<.67){const roll=THREE.MathUtils.smoothstep(t,.34,.42)*Math.PI*2*(1-THREE.MathUtils.smoothstep(t,.60,.67));b.applyAxisAngle(frames.tangents[i],roll)}return b;}
- for(const side of [-1,1]){
-  const pts=[];for(let i=0;i<=N;i++){const c=curve.getPointAt(i/N),b=rolledBinormal(i);pts.push(c.clone().addScaledVector(b,side*offset))}
-  const railCurve=new THREE.CatmullRomCurve3(pts);const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,Math.max(500,N),.105,10,false),railMat);rail.castShadow=true;rideRoot.add(rail);
+ const railMat=mat($('trackColor').value,.78,.2),spineMat=mat($('trackColor').value,.68,.27),tieMat=mat('#566171',.76,.38),supportMat=mat($('supportColor').value,.78,.28),footMat=mat('#66717f',.55,.55);
+ const N=900,frames=curve.computeFrenetFrames(N,false),kind=$('layoutType').value,offset=.48;
+ function basis(i){
+  const t=i/N, tangent=frames.tangents[i].clone(),normal=frames.normals[i].clone(),binormal=frames.binormals[i].clone();
+  if(kind==='corkscrew'&&t>.34&&t<.67){const roll=THREE.MathUtils.smoothstep(t,.34,.42)*Math.PI*2*(1-THREE.MathUtils.smoothstep(t,.60,.67));normal.applyAxisAngle(tangent,roll);binormal.applyAxisAngle(tangent,roll)}
+  return{tangent,normal,binormal};
  }
- for(let i=0;i<=N;i+=5){const c=curve.getPointAt(i/N),b=rolledBinormal(i),a=c.clone().addScaledVector(b,-offset),d=c.clone().addScaledVector(b,offset);rod(rideRoot,a.toArray(),d.toArray(),.065,tieMat)}
- for(let i=0;i<=N;i+=24){const c=curve.getPointAt(i/N);if(c.y>2.8){const foot=c.clone();foot.y=.1;rod(rideRoot,foot.toArray(),c.toArray(),.16,supportMat);const brace=c.clone();brace.x+=2.2;brace.y=.2;rod(rideRoot,brace.toArray(),c.toArray(),.075,supportMat);box(rideRoot,3,.18,1,foot.x,.12,foot.z,supportMat)}}
+ const railPaths=[[],[]],spinePath=[];
+ for(let i=0;i<=N;i++){const p=curve.getPointAt(i/N),b=basis(i).binormal;railPaths[0].push(p.clone().addScaledVector(b,-offset));railPaths[1].push(p.clone().addScaledVector(b,offset));spinePath.push(p.clone().addScaledVector(b,0))}
+ for(let side=0;side<2;side++){const rail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPaths[side]),N,.115,12,false),railMat);rail.name=side?'Right running rail':'Left running rail';rail.castShadow=true;rideRoot.add(rail)}
+ const spine=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spinePath),N,.16,12,false),spineMat);spine.name='Continuous track spine';rideRoot.add(spine);
+ for(let i=0;i<=N;i+=4){const p=curve.getPointAt(i/N),b=basis(i).binormal,a=p.clone().addScaledVector(b,-.7),d=p.clone().addScaledVector(b,.7);rod(rideRoot,a.toArray(),d.toArray(),.075,tieMat)}
+ // Realistic portal bents: paired columns, crosshead and diagonal bracing.
+ for(let i=12;i<N-12;i+=28){
+  const p=curve.getPointAt(i/N),b=basis(i).binormal,n=basis(i).normal,t=basis(i).tangent;
+  if(p.y<3.2||n.y<.42)continue;
+  const half=3.2,top=p.clone().addScaledVector(n,-.78),left=p.clone().addScaledVector(b,-half),right=p.clone().addScaledVector(b,half);
+  left.y=.28;right.y=.28;
+  const leftTop=top.clone().addScaledVector(b,-half),rightTop=top.clone().addScaledVector(b,half);
+  rod(rideRoot,left.toArray(),leftTop.toArray(),.19,supportMat);rod(rideRoot,right.toArray(),rightTop.toArray(),.19,supportMat);
+  rod(rideRoot,leftTop.toArray(),rightTop.toArray(),.18,supportMat);
+  rod(rideRoot,left.toArray(),rightTop.toArray(),.085,supportMat);rod(rideRoot,right.toArray(),leftTop.toArray(),.085,supportMat);
+  const footL=box(rideRoot,.85,.28,.85,left.x,.12,left.z,footMat),footR=box(rideRoot,.85,.28,.85,right.x,.12,right.z,footMat);
+  footL.rotation.y=Math.atan2(b.z,b.x);footR.rotation.y=footL.rotation.y;
+  // Track-side kicker braces stabilize the bent near the head.
+  const kickerL=leftTop.clone().lerp(p,.36),kickerR=rightTop.clone().lerp(p,.36);
+  rod(rideRoot,leftTop.toArray(),kickerL.toArray(),.095,supportMat);rod(rideRoot,rightTop.toArray(),kickerR.toArray(),.095,supportMat);
+ }
+ // A separate station approach catwalk is kept clear of the running rails.
 }
 function buildTrain(){
  trainCars.forEach(c=>rideRoot.remove(c));trainCars=[];
