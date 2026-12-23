@@ -35,7 +35,7 @@ app.add_middleware(
 )
 
 
-STUDIO_HTML = Path(__file__).resolve().parent.parent / "index.html"
+STUDIO_HTML = Path(os.getenv("FOUNDRY_STUDIO_HTML", str(Path(__file__).resolve().parent.parent / "index.html")) )
 
 
 @app.get("/", response_class=HTMLResponse)
