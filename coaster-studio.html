@@ -150,33 +150,41 @@ function addTrack(curve){
 }
 function buildTrain(){
  trainCars.forEach(c=>rideRoot.remove(c));trainCars=[];
- const count=THREE.MathUtils.clamp(+$('cars').value||7,3,12),seats=+$('seatRows').value||4,style=$('trainStyle').value,wing=style.includes('Wing'),floorless=style.includes('Floorless'),wooden=style.includes('Wooden'),family=style.includes('Family');
- const paint=mat($('trainColor').value,.68,.22),dark=mat('#202a38',.35,.35),rubber=mat('#101319',.05,.8),metal=mat('#dbe5ef',.9,.2),seat=mat(wooden?'#704b32':'#202d42',.12,.72),accent=mat(wooden?'#c28a4d':'#7a91aa',.55,.32);
+ const count=THREE.MathUtils.clamp(+$('cars').value||7,3,12),seats=+$('seatRows').value||4,style=$('trainStyle').value,wing=style.includes('Wing'),wooden=style.includes('Wooden'),family=style.includes('Family');
+ const paint=mat($('trainColor').value,.72,.2),dark=mat('#202a38',.35,.35),rubber=mat('#11151b',.08,.72),metal=mat('#c8d3df',.86,.24),seat=mat(wooden?'#704b32':'#202d42',.12,.7),accent=mat(wooden?'#c28a4d':'#7a91aa',.55,.32),glass=new THREE.MeshStandardMaterial({color:'#102b3c',metalness:.55,roughness:.16});
  for(let n=0;n<count;n++){
-  const car=new THREE.Group();car.name='Custom '+style+' train car '+(n+1);
-  const width=wing?3.45:2.05;
-  box(car,2.65,.34,width,0,.55,0,paint);box(car,2.3,.12,width-.22,0,.78,0,dark);
-  if(wooden){for(let k=0;k<5;k++)box(car,2.3,.045,.07,0,.88,(k-2)*.28,accent)}
-  if(family){box(car,2.35,.55,1.8,0,1.02,0,paint);box(car,.08,.36,1.45,1.19,1.06,0,metal)}
-  if(wing){
-   for(let row=0;row<2;row++)for(const side of [-1,1]){
-    const z=side*1.36,x=(row-.5)*.9;box(car,.68,.48,.58,x,1.12,z,seat);
-    rod(car,[x-.28,1.45,z],[x-.28,1.0,z],.045,metal);rod(car,[x+.28,1.45,z],[x+.28,1.0,z],.045,metal);
-    box(car,.75,.08,.1,x,1.39,z-side*.24,metal);
-   }
-  }else{
-   for(let row=0;row<2;row++)for(let s=0;s<seats/2;s++){
-    const z=(s-(seats/2-1)/2)*.62,x=(row-.5)*.9;box(car,.64,.48,.48,x,1.12,z,seat);
-    const bar=rod(car,[x,1.43,z],[x,.98,z],.045,metal);bar.name=$('restraints').value+' restraint';
-    if(floorless)box(car,.12,.08,.46,x+.26,.68,z,accent);
+  const car=new THREE.Group();car.name='Custom '+style+' train car '+(n+1);const width=wing?3.2:2.0;
+  const profile=new THREE.Shape();profile.moveTo(-1.36,.36);profile.lineTo(-1.28,.75);profile.quadraticCurveTo(-1.12,1.13,-.72,1.18);profile.lineTo(.68,1.18);profile.quadraticCurveTo(1.18,1.14,1.34,.78);profile.lineTo(1.36,.36);profile.closePath();
+  const shellGeo=new THREE.ExtrudeGeometry(profile,{depth:width,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.055,bevelThickness:.055,curveSegments:8});shellGeo.translate(0,0,-width/2);
+  const shell=new THREE.Mesh(shellGeo,paint);shell.castShadow=true;shell.receiveShadow=true;car.add(shell);
+  box(car,2.45,.18,width-.12,0,.42,0,dark);
+  for(const x of [-.88,.88]){
+   box(car,.72,.18,1.32,x,.27,0,metal);
+   for(const z of [-.49,.49]){
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.16,24),rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.22,z);car.add(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.18,18),metal);hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);car.add(hub);
+    const guide=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.13,18),rubber);guide.rotation.z=Math.PI/2;guide.position.set(x+(x<0?-.22:.22),.42,z*.8);car.add(guide);
    }
   }
-  if(!family){const nose=new THREE.Mesh(new THREE.ConeGeometry(.86,.85,4),paint);nose.rotation.z=-Math.PI/2;nose.scale.set(1,.52,1);nose.position.set(1.55,.72,0);car.add(nose)}
-  for(const x of [-.86,.86])for(const z of [-(wing?1.48:.93),wing?1.48:.93]){
-   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.17,20),rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.32,z);car.add(wheel);
-   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.19,16),metal);hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);car.add(hub)
+  if(wooden){for(let k=0;k<5;k++)box(car,2.25,.045,.07,0,.9,(k-2)*.28,accent)}
+  if(family){box(car,1.05,.5,width-.2,0,1.05,0,paint);box(car,.08,.34,width-.3,1.2,.95,0,metal)}
+  else{
+   const seatCount=wing?4:seats;
+   for(let s=0;s<seatCount;s++){
+    const z=wing?(s<2?-1.15:1.15):(s-(seatCount-1)/2)*.48,x=wing?(s%2?-.38:.38):0;
+    box(car,.62,.12,.42,x,.93,z,seat);box(car,.62,.42,.16,x-.18,1.15,z,seat);
+    if($('restraints').value==='Over-the-shoulder'){
+     rod(car,[x-.22,1.48,z],[x-.22,1.05,z],.055,metal);rod(car,[x+.22,1.48,z],[x+.22,1.05,z],.055,metal);box(car,.5,.09,.1,x,1.45,z,metal);
+    }else if($('restraints').value==='Wing restraint'){
+     rod(car,[x-.28,1.4,z],[x-.12,1.02,z],.055,metal);rod(car,[x+.28,1.4,z],[x+.12,1.02,z],.055,metal);
+    }else if($('restraints').value!=='None / family'){
+     rod(car,[x-.25,1.12,z],[x-.25,.91,z],.045,metal);rod(car,[x+.25,1.12,z],[x+.25,.91,z],.045,metal);box(car,.56,.08,.12,x,1.08,z,metal);
+    }
+   }
+   if(!family){const nose=new THREE.Mesh(new THREE.ConeGeometry(.66,.95,8),paint);nose.rotation.z=-Math.PI/2;nose.scale.set(1,.58,1);nose.position.set(1.35,.78,0);car.add(nose)}
+   box(car,.62,.2,width-.22,-.62,.99,0,glass);
   }
-  box(car,.16,.28,width-.35,1.31,.65,0,metal);trainCars.push(car);rideRoot.add(car)
+  trainCars.push(car);rideRoot.add(car);
  }
 }function buildStation(){const m=mat('#27384b',.55,.38),roof=mat('#1d2c42',.65,.28);box(rideRoot,13,.5,8,-39,1,-3,m);box(rideRoot,14,.35,9,-39,5,-3,roof);for(const x of [-45,-33])for(const z of [-7,1])rod(rideRoot,[x,1,z],[x,5,z],.18,roof);for(let x=-44;x<-33;x+=2)box(rideRoot,.12,.18,7,x,3.3,-3,mat('#8798ad',.6,.3))}
 function addTree(x,z,style){const trunk=mat('#594330',.05,.9),leaf=mat(style==='desert'?'#89904b':style==='coastal'?'#277b70':'#2f8057',.05,.86);const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2,8),trunk);t.position.set(x,1,z);rideRoot.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(style==='desert'?1.2:1.55,10,8),leaf);crown.position.set(x,2.7,z);crown.scale.set(1,1.35,1);rideRoot.add(crown)}
