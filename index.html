@@ -139,6 +139,62 @@ body.studio-ready .prompt-entry{display:none}
 .game-maker-status{font-size:11px;color:#a9c0d1;line-height:1.5;margin-top:10px}
 @media(max-width:600px){.studio-nav{top:66px}.game-maker-grid{grid-template-columns:1fr}.game-maker iframe{height:390px}}
 
+
+/* Blender-inspired production workspace skin: compact panels, neutral charcoal UI, orange active accents. */
+:root{--bg:#202124;--panel:#292a2d;--panel2:#34363a;--line:#45474b;--muted:#a4a6aa;--text:#e6e7e9;--cyan:#e58b36;--violet:#d17a2c;--pink:#f0a04b;--lime:#a7c080}
+html,body{background:#202124;color:#e6e7e9;font-family:Inter,system-ui,-apple-system,sans-serif}
+body{background:#202124}
+body:before{display:none}
+header{height:54px;padding:0 14px;background:#18191b;border-bottom:1px solid #090a0b;backdrop-filter:none}
+.brand{gap:9px}.logo{width:30px;height:30px;border-radius:5px;background:#e58b36;color:#171717;font-size:15px}
+.brand strong{font-size:14px}.brand small{font-size:9px;letter-spacing:1px;color:#a8a8a8}
+.status{border-radius:4px;padding:5px 8px;background:#252629;color:#a7c28a;border-color:#45474b}
+.studio-nav{top:54px;padding:7px 10px;gap:5px;background:#242528;border-bottom:1px solid #101113}
+.studio-nav a{border-radius:4px;padding:8px 11px;background:#303236;border:1px solid #484a4f;color:#d1d2d4;font-size:11px}
+.studio-nav a:hover,.studio-nav a:focus{background:#44464a;border-color:#e58b36;color:#fff}
+.studio-workspaces{display:flex;gap:2px;align-items:center;overflow-x:auto;padding:6px 10px;background:#303135;border-bottom:1px solid #111214;scrollbar-width:thin}
+.studio-workspaces a{white-space:nowrap;text-decoration:none;color:#c9cacc;font-size:11px;font-weight:650;padding:8px 12px;border-radius:3px;border:1px solid transparent}
+.studio-workspaces a:first-child{background:#45474b;color:#fff;border-color:#55575b}
+.studio-workspaces a:hover,.studio-workspaces a:focus{background:#484a4e;color:#fff;border-color:#e58b36}
+main{max-width:1500px;padding:12px 12px 26px}
+.hero{margin:5px 2px 12px;align-items:center}
+.eyebrow{color:#e99a4b;letter-spacing:1.5px}
+.hero h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.5px}
+.hero p{color:#b1b2b5}
+.hero-tag{border-radius:4px;background:#36383b;border-color:#505257;color:#dedede}
+.workspace{grid-template-columns:minmax(0,1.7fr) minmax(290px,.8fr);gap:6px}
+.viewport-card,.panel,.movie-panel,.local-library,.game-studio,.audio-studio,.intro-maker,.game-maker{background:#292a2d;border:1px solid #111214;border-radius:4px;box-shadow:none}
+.viewport-head{padding:9px 11px;background:#343539;border-bottom:1px solid #17181a}
+.viewport-head strong{font-size:11px;letter-spacing:.4px}
+#viewport{background:radial-gradient(ellipse at 50% 46%,#394047,#202226 76%)}
+.view-label{border-radius:3px;background:#191a1ccc;border-color:#55575b;color:#d8d8d8}
+.view-actions button{border-radius:3px;background:#303236}
+.timeline{background:#303135;border-top:1px solid #17181a}
+.track{height:5px;border-radius:2px;background:#1b1c1e}.track>i{background:#e58b36}
+.panel{padding:12px}
+.panel h2,.movie-head h2,.audio-studio h2,.local-library h2,.game-studio h2{font-size:14px}
+.sub,.hint,.movie-note{color:#b2b3b5}
+.field-label,.movie-field label,.audio-field label{color:#d1d2d4;font-size:10px}
+.prompt,.movie-field select,.movie-field input,.movie-field textarea,.audio-field select,.audio-field input,.audio-field textarea,.local-library input,.local-library select,.game-studio input,.game-studio textarea,.intro-maker input,.intro-maker select,.game-maker input,.game-maker select{background:#1d1e20;border:1px solid #55575b;border-radius:3px;color:#f0f0f0}
+.prompt:focus,input:focus,textarea:focus,select:focus{border-color:#e58b36;outline:1px solid #e58b36}
+button{background:#3b3d41;border:1px solid #55575b;border-radius:3px;padding:9px 12px;color:#eee}
+button.primary,button.accent{background:#e58b36;color:#171717;border:1px solid #b86d28;box-shadow:none}
+button:active{transform:none;filter:brightness(1.12)}
+.chip{border-radius:3px;background:#34363a;border-color:#55575b;color:#ddd}
+.chip.active{background:#57402d;border-color:#e58b36;color:#ffe0bd}
+.control,.design-brief,.storyboard,.audio-session,.game-maker .game-output{background:#202124;border:1px solid #4a4c50;border-radius:3px}
+.movie-panel,.local-library,.game-studio,.audio-studio,.intro-maker,.game-maker{padding:13px}
+.movie-panel,.local-library,.game-studio,.audio-studio,.intro-maker{margin-top:7px}
+.movie-head span{color:#e99a4b}
+.movie-grid,.audio-grid{gap:8px}
+.bottom-grid{gap:6px;margin-top:7px}
+.mini{background:#292a2d;border:1px solid #111214;border-radius:4px;padding:11px}
+.mini b{font-size:11px}.mini span{color:#b5b6b8}
+.section-line{background:#484a4e;margin:12px 0}
+footer{color:#96989b}
+@media(max-width:820px){.workspace{grid-template-columns:1fr}.studio-workspaces{position:sticky;top:99px;z-index:3}.hero{margin-top:8px}}
+@media(max-width:600px){header{height:50px}.studio-nav{top:50px}.studio-workspaces{top:95px;padding:5px 6px}.studio-workspaces a{padding:8px 10px;font-size:10px}main{padding:9px 7px 22px}.panel{padding:12px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 </head>
@@ -152,6 +208,7 @@ body.studio-ready .prompt-entry{display:none}
 </section>
 <header><div class="brand"><div class="logo">3D</div><div><strong>3D STUDIO</strong><small>Creative Production Suite</small></div></div><div class="status">● CREATIVE MODE</div></header>
 <nav class="studio-nav" aria-label="Creative studio sections"><a href="#modelGeneratorPanel">🧊 3D Models</a><a href="#gameStudio">🎮 Games</a><a href="#movieStudio">🎬 Movies</a><a href="#autoAudioDirector">🎧 Sound</a><a href="#freeIntroStudio">✨ Intros</a><a href="#localLibrary">💾 Projects</a></nav>
+<nav class="studio-workspaces" aria-label="Production workspaces"><a href="#viewport">Layout</a><a href="#modelGeneratorPanel">Modeling</a><a href="#viewport">Scene</a><a href="#movieStudio">Animation &amp; Movie</a><a href="#autoAudioDirector">Audio</a><a href="#freeIntroStudio">Compositing &amp; Titles</a><a href="#localLibrary">Assets &amp; Projects</a></nav>
 <main>
 <section class="hero"><div><div class="eyebrow">Your all-purpose 3D creation studio</div><h1>Create anything.<br><span style="background:linear-gradient(90deg,#6ce5ef,#a78bfa,#ff86bd);background-clip:text;color:transparent">Build it in 3D.</span></h1><p>Generate vehicles, creatures, buildings, objects, environments and roller coasters in one shared modeling workspace. Games and movies can reuse the same creations.</p></div><div class="hero-tag">✦ iPhone-first interface</div></section>
 <div class="workspace">
