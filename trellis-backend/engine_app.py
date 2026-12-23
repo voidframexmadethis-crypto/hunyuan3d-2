@@ -36,6 +36,7 @@ app.add_middleware(
 
 
 STUDIO_HTML = Path(os.getenv("FOUNDRY_STUDIO_HTML", str(Path(__file__).resolve().parent.parent / "index.html")) )
+FILM_STUDIO_HTML = Path(os.getenv("FOUNDRY_FILM_STUDIO_HTML", str(Path(__file__).resolve().parent.parent / "film-studio.html")))
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -43,6 +44,15 @@ def studio_home():
     if not STUDIO_HTML.is_file():
         raise HTTPException(status_code=503, detail="Foundry studio page is missing from this deployment.")
     return HTMLResponse(STUDIO_HTML.read_text(encoding="utf-8"))
+
+
+
+
+@app.get("/film-studio", response_class=HTMLResponse)
+def film_studio_home():
+    if not FILM_STUDIO_HTML.is_file():
+        raise HTTPException(status_code=503, detail="Film Studio page is missing from this deployment.")
+    return HTMLResponse(FILM_STUDIO_HTML.read_text(encoding="utf-8"))
 
 
 @app.get("/health")
