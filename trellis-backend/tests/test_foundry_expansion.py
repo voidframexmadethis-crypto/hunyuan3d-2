@@ -29,9 +29,10 @@ class FoundryExpansionTests(unittest.TestCase):
         source = (ROOT / "index.html").read_text()
         self.assertIn("async function generateTextModel(spec)", source)
         self.assertIn("healthData.cuda!==true", source)
-        self.assertIn("apiBase+'/generate/text'", source)
+        self.assertIn("apiBase+'/pipeline/generate/text'", source)
+        self.assertIn("pipelinePlan.can_generate_game_asset_now", source)
         self.assertIn("generateTextModel(spec).then(usedAI=>{if(!usedAI)animateFormation(spec)}", source)
-        self.assertIn("Microsoft TRELLIS Text-to-3D", source)
+        self.assertIn("Foundry Pipeline: TRELLIS + Blender", source)
 
     def test_coaster_engine_has_block_brakes_chain_lift_and_train_followers(self):
         source = (ROOT / "index.html").read_text()
