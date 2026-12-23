@@ -553,7 +553,7 @@ async function generateTextModel(spec){
   if(!planned.ok)return false;
   pipelinePlan=await planned.json();
  }catch{return false}
- if(!pipelinePlan.can_generate_ai_geometry_now||healthData.cuda!==true)return false;
+ if(!pipelinePlan.can_generate_game_asset_now||healthData.cuda!==true)return false;
  const button=$('generate');button.disabled=true;
  setStatus('FOUNDRY PIPELINE · TRELLIS + BLENDER');
  $('modelInfo').textContent='AI GEOMETRY · BLENDER GAME-ASSET FINISHING';
