@@ -48,21 +48,13 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
    <button id="modelMode" aria-pressed="true">3D Models</button>
    <button id="skinMode" aria-pressed="false">Skins Only</button>
   </div>
-  <button id="trellisButton" title="Open Microsoft TRELLIS AI generation">✦ TRELLIS AI</button>
+  <button id="engineInfo" title="Local CPU-based procedural 3D construction">✦ LOCAL CPU 3D ENGINE</button>
   <button id="generate" class="primary">Generate</button>
   <button id="importModel" title="Import a downloaded GLB model">Import GLB</button>
   <input id="glbFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
   <button id="exportButton" title="Export model document">Export</button>
  </div>
 </header>
-<div id="trellisModal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:30;background:#070b12;flex-direction:column">
- <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#111824;border-bottom:1px solid #273449">
-  <div style="font-weight:800;color:#f2f6ff">✦ TRELLIS TEXT-TO-3D <span style="font-size:11px;color:#9aa9bd;font-weight:500">· community-hosted demo</span></div>
-  <div style="display:flex;gap:8px;align-items:center"><a href="https://huggingface.co/spaces/suvadityamuk/trellis-text-to-3d" target="_blank" rel="noopener" style="color:#67e8f9;font-size:12px;font-weight:700;text-decoration:none;padding:9px">Open in Safari ↗</a><button id="closeTrellis" style="padding:10px 14px">Back to Foundry ✕</button></div>
- </div>
- <div style="padding:8px 12px;color:#b9c7d8;font-size:12px;background:#0d1521">This is a community-hosted TRELLIS text-to-3D demo using Microsoft's text model. Generate your model, download its GLB, then return and tap Import GLB. The Foundry will load the downloaded model into the viewport.</div>
- <iframe id="trellisFrame" title="Microsoft TRELLIS text to 3D generator" src="https://suvadityamuk-trellis-text-to-3d.hf.space/?__theme=dark" style="border:0;flex:1;width:100%;background:#080b12" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
-</div>
 <main id="stage">
  <div id="viewport" aria-label="Large interactive 3D model preview"></div>
  <div class="overlay top-left"><div class="pill"><span class="status-dot"></span><span id="status">READY · NAME YOUR PROJECT</span></div></div>
@@ -148,6 +140,40 @@ function buildVehicle(spec,root){
  for(const side of [-1,1]){sphere(root,-length*.48,base+.77,side*(width*.39),.16,.13,.08,lamp,20).name='Headlamp lens';sphere(root,length*.48,base+.77,side*(width*.39),.16,.13,.08,tail,18).name='Tail lamp';}
  for(let i=0;i<9;i++)box(root,.045,.3,.04,length*.505,base+.62,(i-4)*.13,chrome,.012).name='Grille slat';
  for(const side of [-1,1])cylinder(root,.09,.09,.38,length*.36,base+.18,side*(width*.48),chrome,16,'x').name='Exhaust tip';
+ if(/skinwalker|wendigo|werewolf|cryptid/.test(p)){
+  const hide=material('#332b2a',.08,.86),bone=material('#e5dfc9',.12,.42),flesh=material('#512e2d',.02,.76),eyeGlow=new THREE.MeshStandardMaterial({color:'#ff321f',emissive:'#b20d05',emissiveIntensity:2.2,roughness:.18}),black=material('#09090c',.02,.96);
+  // A creature-like front fascia: recessed mouth, heavy lower jaw and individually modeled teeth.
+  const maw=sphere(root,-length*.535,base+.72,0,.16,.48,width*.34,black,28);maw.name='Skinwalker open mouth';
+  const jaw=sphere(root,-length*.54,base+.39,0,.22,.22,width*.37,flesh,28);jaw.name='Skinwalker lower jaw';
+  for(let row=0;row<2;row++)for(let i=0;i<9;i++){
+   const z=(i-4)*width*.073, y=base+(row===0?.93:.55),tooth=mesh(new THREE.ConeGeometry(.075,.27,8),bone,root,-length*.56,y,z);
+   tooth.rotation.z=row===0?Math.PI:0;tooth.name=row===0?'Upper monster tooth':'Lower monster tooth';
+  }
+  for(const side of [-1,1]){
+   sphere(root,-length*.43,base+1.05,side*width*.39,.19,.14,.14,eyeGlow,20).name='Glowing creature eye';
+   const horn=mesh(new THREE.ConeGeometry(.19,.88,10),bone,root,-length*.18,base+1.72,side*width*.32);horn.rotation.z=side*.48;horn.name='Curved skinwalker horn';
+   for(let i=0;i<3;i++){
+    const spike=mesh(new THREE.ConeGeometry(.13,.48,8),hide,root,length*(.05+i*.12),base+1.12,side*(width*.49));spike.rotation.z=-.22;spike.name='Back ridge spike';
+   }
+   for(let i=0;i<4;i++){
+    const claw=mesh(new THREE.ConeGeometry(.07,.3,8),bone,root,-length*.12+i*.18,base+.5,side*(width*.56));claw.rotation.x=side*.3;claw.rotation.z=Math.PI;claw.name='Side body claw';
+   }
+  }
+  // Segmented raised tail, deliberately built as connected geometry rather than a flat decal.
+  let prev=[length*.43,base+.85,0];
+  for(let i=1;i<=12;i++){
+   const t=i/12,next=[length*(.43+i*.105),base+.85+Math.sin(t*Math.PI)*(.45+t*.65),Math.sin(t*Math.PI*1.4)*.32];
+   rod(root,prev,next,.19*(1-t*.62),hide,12).name='Whipping tail segment';
+   sphere(root,...next,.19*(1-t*.62),.19*(1-t*.62),.19*(1-t*.62),hide,12).name='Tail joint';
+   prev=next;
+  }
+  const tip=mesh(new THREE.ConeGeometry(.22,.72,10),bone,root,prev[0]+.25,prev[1]+.08,prev[2]);tip.rotation.z=-Math.PI/2;tip.name='Tail bone tip';
+  for(let i=0;i<18;i++){
+   const x=-length*.38+i*.12,z=(i%2?1:-1)*width*.47;
+   const scale=.055+(i%3)*.018;
+   sphere(root,x,base+1.08,z,scale,scale*1.35,scale,hide,10).name='Raised hide texture';
+  }
+ }
  box(root,.09,.35,width*.5,length*.505,base+.62,0,dark,.02);
  for(let i=0;i<7;i++)box(root,.025,.25,.055,length*.51,base+.62,(i-3)*.17,chrome,.008);
  if(low){const hyd=new THREE.Group();hyd.name='Preview-only lowrider hydraulics';root.add(hyd);previewAction={type:'hydraulics',target:root};}
@@ -335,7 +361,7 @@ const BUILDER_REGISTRY=[
 function classify(prompt){const p=prompt.toLowerCase();return BUILDER_REGISTRY.find(entry=>entry.match(p))?.id||null}
 function colorFromPrompt(p){const s=p.toLowerCase();const colors=[['candy apple red','#c82032'],['pearl white','#f2eee4'],['midnight blue','#142c59'],['royal blue','#2454b8'],['lime green','#83b735'],['forest green','#245c42'],['metallic purple','#673c9c'],['hot pink','#e54d9b'],['rose gold','#b87968'],['gunmetal','#555d68'],['silver','#b8c3ce'],['chrome','#dce6ef'],['gold','#c49a37'],['copper','#b86a3c'],['teal','#28a99f'],['orange','#df742d'],['purple','#7042a0'],['pink','#d96b9d'],['green','#347d58'],['blue','#2466bd'],['red','#b8323c'],['white','#e5e7eb'],['black','#242a34']];for(const [k,v] of colors)if(s.includes(k))return v;return'#c46b42'}
 function createEgg(){const egg=new THREE.Group();egg.name='Formation seed';const shell=mesh(new THREE.SphereGeometry(1,48,32),material('#050609',.68,.19),egg,0,0,0);shell.scale.set(.55,.82,.55);shell.rotation.z=-.13;const rim=mesh(new THREE.TorusGeometry(.5,.018,8,48),material('#3a526d',.85,.24),egg,0,-.35,0);rim.rotation.x=Math.PI/2;scene.add(egg);return egg}
-function makeSpec(){const prompt=$('prompt').value.trim();if(!prompt){toast('Describe what you want to build first.');return null}const kind=classify(prompt);if(!kind){const supported=BUILDER_REGISTRY.map(entry=>entry.label).join(', ');setStatus('PROMPT NOT SUPPORTED YET');toast('I can’t build that prompt yet. Try one of these supported types: '+supported+'. Your current model is preserved.');return null}const project=$('projectName').value.trim()||'Untitled';$('projectName').value=project;$('projectLabel').textContent=project.toUpperCase();return{schema:'3d-model-document/v1',projectName:project,prompt,mode:activeMode,kind,color:colorFromPrompt(prompt),createdAt:new Date().toISOString(),construction:{engine:'Three.js procedural geometry',detail:'high',surfaceDetail:'fine',materialPalette:'prompt-aware full-color materials',separateComponents:true,previewAnimationOnly:true,agentInstructions:'Preserve the requested silhouette and proportions. Use a distinct material palette for every major component. Add fine geometry for seams, trim, fasteners, surface patterns, labels, realistic glass, rubber, metal, fabric, skin and small functional details. Avoid monochrome or untextured placeholder geometry. Do not replace detailed components with low-poly primitives.'}}}
+function makeSpec(){const prompt=$('prompt').value.trim();if(!prompt){toast('Describe what you want to build first.');return null}const kind=classify(prompt);if(!kind){const supported=BUILDER_REGISTRY.map(entry=>entry.label).join(', ');setStatus('PROMPT NOT SUPPORTED YET');toast('I can’t build that prompt yet. Try one of these supported types: '+supported+'. Your current model is preserved.');return null}const project=$('projectName').value.trim()||'Untitled';$('projectName').value=project;$('projectLabel').textContent=project.toUpperCase();return{schema:'3d-model-document/v1',projectName:project,prompt,mode:activeMode,kind,color:colorFromPrompt(prompt),createdAt:new Date().toISOString(),construction:{engine:'Prompt-driven local CPU procedural geometry',detail:'high',surfaceDetail:'fine',materialPalette:'prompt-aware full-color materials',separateComponents:true,previewAnimationOnly:true,agentInstructions:'Use prompt-specific local geometry rules; preserve the requested silhouette and proportions. Use a distinct material palette for every major component. Add fine geometry for seams, trim, fasteners, surface patterns, labels, realistic glass, rubber, metal, fabric, skin and small functional details. Avoid monochrome or untextured placeholder geometry. Do not replace detailed components with low-poly primitives.'}}}
 function clearModel(){if(modelRoot){scene.remove(modelRoot);modelRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m.map)m.map.dispose();m.dispose()}}})}modelRoot=null;previewAction=null}
 function frameObject(obj){const bounds=new THREE.Box3().setFromObject(obj),sphere=bounds.getBoundingSphere(new THREE.Sphere()),center=sphere.center,radius=Math.max(sphere.radius,.5),vFov=THREE.MathUtils.degToRad(camera.fov),hFov=2*Math.atan(Math.tan(vFov/2)*Math.max(camera.aspect,.01)),fitFov=Math.max(.05,Math.min(vFov,hFov)),distance=radius/Math.sin(fitFov/2)*1.18,direction=new THREE.Vector3(1,.68,1.22).normalize();controls.target.copy(center);camera.position.copy(center).addScaledVector(direction,distance);camera.near=Math.max(.01,radius/1000);camera.far=Math.max(100,radius*40+distance);camera.updateProjectionMatrix();controls.maxDistance=distance*8;controls.minDistance=Math.max(.05,radius*.08);controls.update()}
 function animateFormation(spec){
@@ -416,10 +442,7 @@ function exportHTML(){
 }
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#080d16');scene.fog=new THREE.Fog('#080d16',90,260);camera=new THREE.PerspectiveCamera(45,host.clientWidth/host.clientHeight,.1,3000);camera.position.set(12,10,16);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor('#080d16',1);host.appendChild(renderer.domElement);const pmrem=new THREE.PMREMGenerator(renderer);const studioEnvironment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;scene.environment=studioEnvironment;controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.49;scene.add(new THREE.HemisphereLight(0xc4e3ff,0x263044,2));const key=new THREE.DirectionalLight(0xfff1dc,4.2);key.position.set(12,24,16);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-35;key.shadow.camera.right=35;key.shadow.camera.top=35;key.shadow.camera.bottom=-35;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);const fill=new THREE.DirectionalLight(0x9bc9ff,1.65);fill.position.set(-15,10,-12);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,2.1);rim.position.set(3,9,-18);scene.add(rim);const fillPoint=new THREE.PointLight(0x4c8dff,24,100);fillPoint.position.set(-15,8,-12);scene.add(fillPoint);const ground=mesh(new THREE.PlaneGeometry(500,500),material('#111b2a',.15,.88),scene,0,-.12,0);ground.rotation.x=-Math.PI/2;const grid=new THREE.GridHelper(200,100,0x31455d,0x1d2b3d);grid.position.y=-.1;scene.add(grid);window.addEventListener('resize',resize);function loop(){requestAnimationFrame(loop);const dt=clock.getDelta();if(previewAction&&modelRoot){const t=clock.elapsedTime;if(previewAction.type==='bounce')modelRoot.position.y=Math.abs(Math.sin(t*2.6))*.42;if(previewAction.type==='hydraulics')modelRoot.position.y=Math.sin(t*2.2)*.24;if(previewAction.type==='suspension')modelRoot.position.y=Math.sin(t*1.5)*.08;if(previewAction.type==='wings')modelRoot.rotation.z=Math.sin(t*2.1)*.025}controls.update();renderer.render(scene,camera)}loop();setStatus('READY · NAME YOUR PROJECT')}
 function resize(){if(!renderer)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);if(modelRoot&&!forming)frameObject(modelRoot)}
-function openTrellis(){const m=$('trellisModal');m.style.display='flex';m.setAttribute('aria-hidden','false');setStatus('TRELLIS AI WORKSPACE OPEN');}
-function closeTrellis(){const m=$('trellisModal');m.style.display='none';m.setAttribute('aria-hidden','true');setStatus('READY · FOUNDRY VIEWPORT');}
-$('trellisButton').addEventListener('click',openTrellis);
-$('closeTrellis').addEventListener('click',closeTrellis);
+$('engineInfo').addEventListener('click',()=>toast('Local CPU procedural geometry engine · no remote GPU service connected.'));
 $('importModel').addEventListener('click',()=>$('glbFile').click());
 $('glbFile').addEventListener('change',e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -428,8 +451,8 @@ $('glbFile').addEventListener('change',e=>{
   if(modelRoot)scene.remove(modelRoot);
   modelRoot=gltf.scene;activeSpec=null;previewAction=null;
   modelRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  scene.add(modelRoot);frameObject(modelRoot);setStatus('AI MODEL IMPORTED');$('modelInfo').textContent='IMPORTED GLB · ORBIT TO EXPLORE';
-  toast('TRELLIS model imported into the Foundry viewport.');
+  scene.add(modelRoot);frameObject(modelRoot);setStatus('3D MODEL IMPORTED');$('modelInfo').textContent='IMPORTED GLB · ORBIT TO EXPLORE';
+  toast('GLB model imported into the Foundry viewport.');
   URL.revokeObjectURL(url);e.target.value='';
  },undefined,error=>{
   console.error(error);toast('Could not import this GLB. Try downloading the model file again.');
