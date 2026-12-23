@@ -4,6 +4,8 @@ Run this process on a Linux host with a supported NVIDIA CUDA GPU.
 The iPhone browser calls this API; it does not run the model locally.
 """
 import os
+import io
+import uuid
 import subprocess
 import tempfile
 import threading
@@ -11,12 +13,13 @@ from typing import Annotated, Literal
 from pathlib import Path
 
 import torch
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 from pydantic import BaseModel, Field
-from trellis.pipelines import TrellisTextTo3DPipeline
+from PIL import Image
+from trellis.pipelines import TrellisTextTo3DPipeline, TrellisImageTo3DPipeline
 from trellis.utils import postprocessing_utils
 from engine_runtime import discover_engines, recommend_engine
 from blender_adapter import generate_primitive_assembly
@@ -26,6 +29,7 @@ from freecad_adapter import generate_freecad_assembly
 os.environ.setdefault("SPCONV_ALGO", "native")
 
 MODEL_ID = os.getenv("TRELLIS_MODEL_ID", "microsoft/TRELLIS-text-xlarge")
+IMAGE_MODEL_ID = os.getenv("TRELLIS_IMAGE_MODEL_ID", "microsoft/TRELLIS-image-large")
 OUTPUT_DIR = Path(os.getenv("TRELLIS_OUTPUT_DIR", "/tmp/trellis-outputs"))
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -41,6 +45,8 @@ app.add_middleware(
 
 _pipeline = None
 _pipeline_error = None
+_image_pipeline = None
+_image_pipeline_error = None
 _generation_lock = threading.Lock()
 
 
@@ -70,46 +76,92 @@ def load_model():
 
 @app.get("/health")
 def health():
-    return {
-        "status": "ready" if _pipeline is not None else "unavailable",
-        "detail": _pipeline_error,
-        "engine": "Microsoft TRELLIS",
-        "model": MODEL_ID,
-        "cuda": torch.cuda.is_available(),
-    }
+    active = "image" if _image_pipeline is not None else "text" if _pipeline is not None else "none"
+    return {"status": "ready" if active != "none" else "unavailable", "detail": _image_pipeline_error or _pipeline_error, "engine": "Microsoft TRELLIS", "model": IMAGE_MODEL_ID if active == "image" else MODEL_ID, "active_pipeline": active, "image_to_3d_model": IMAGE_MODEL_ID, "cuda": torch.cuda.is_available()}
+
+
+def _activate_text_pipeline():
+    global _pipeline, _pipeline_error, _image_pipeline
+    if _pipeline is not None: return
+    if _image_pipeline is not None:
+        _image_pipeline = None
+        torch.cuda.empty_cache()
+    try:
+        _pipeline = TrellisTextTo3DPipeline.from_pretrained(MODEL_ID)
+        _pipeline.cuda()
+        _pipeline_error = None
+    except Exception as exc:
+        _pipeline = None
+        _pipeline_error = f"TRELLIS text pipeline failed: {type(exc).__name__}: {exc}"
+        raise HTTPException(status_code=503, detail=_pipeline_error)
+
+
+def _activate_image_pipeline():
+    global _pipeline, _image_pipeline, _image_pipeline_error
+    if _image_pipeline is not None: return
+    if _pipeline is not None:
+        _pipeline = None
+        torch.cuda.empty_cache()
+    try:
+        _image_pipeline = TrellisImageTo3DPipeline.from_pretrained(IMAGE_MODEL_ID)
+        _image_pipeline.cuda()
+        _image_pipeline_error = None
+    except Exception as exc:
+        _image_pipeline = None
+        _image_pipeline_error = f"TRELLIS image pipeline failed: {type(exc).__name__}: {exc}"
+        raise HTTPException(status_code=503, detail=_image_pipeline_error)
 
 
 @app.post("/generate/text")
 def generate_text(request: TextGenerationRequest):
-    if _pipeline is None:
-        raise HTTPException(status_code=503, detail="TRELLIS model is still loading.")
     if not torch.cuda.is_available():
         raise HTTPException(status_code=503, detail="A CUDA GPU is required.")
-
-    # TRELLIS generation is GPU-intensive; serialize jobs to avoid overlapping VRAM use.
     if not _generation_lock.acquire(blocking=False):
         raise HTTPException(status_code=429, detail="The GPU is busy. Please try again shortly.")
-
     try:
+        _activate_text_pipeline()
         outputs = _pipeline.run(request.prompt, seed=request.seed)
-        glb = postprocessing_utils.to_glb(
-            outputs["gaussian"][0],
-            outputs["mesh"][0],
-            simplify=request.simplify,
-            texture_size=request.texture_size,
-        )
+        glb = postprocessing_utils.to_glb(outputs["gaussian"][0], outputs["mesh"][0], simplify=request.simplify, texture_size=request.texture_size)
         output_path = OUTPUT_DIR / f"foundry-{os.getpid()}-{request.seed}.glb"
         glb.export(str(output_path))
-        return FileResponse(
-            path=str(output_path),
-            media_type="model/gltf-binary",
-            filename="foundry-model.glb",
-            headers={"X-Foundry-Engine": "Microsoft-TRELLIS"},
-        )
+        return FileResponse(path=str(output_path), media_type="model/gltf-binary", filename="foundry-model.glb", headers={"X-Foundry-Engine": "Microsoft-TRELLIS"})
     except HTTPException:
         raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"TRELLIS generation failed: {type(exc).__name__}: {exc}")
+    finally:
+        _generation_lock.release()
+
+
+@app.post("/generate/image")
+async def generate_image(image: UploadFile = File(...), seed: int = Form(default=1, ge=0, le=2147483647), texture_size: int = Form(default=1024, ge=512, le=2048), simplify: float = Form(default=0.95, ge=0.5, le=1.0)):
+    """Generate a textured GLB from an uploaded reference image."""
+    if not torch.cuda.is_available(): raise HTTPException(status_code=503, detail="Image-to-3D generation requires a CUDA-capable NVIDIA GPU.")
+    if image.content_type not in {"image/png", "image/jpeg", "image/webp"}: raise HTTPException(status_code=415, detail="Upload a PNG, JPEG, or WebP image.")
+    raw = await image.read()
+    if not raw or len(raw) > 12 * 1024 * 1024: raise HTTPException(status_code=413, detail="Reference image must be 12 MB or smaller.")
+    try:
+        reference = Image.open(io.BytesIO(raw))
+        reference.verify()
+        reference = Image.open(io.BytesIO(raw)).convert("RGBA")
+        if reference.width * reference.height > 24000000: raise HTTPException(status_code=413, detail="Reference image dimensions are too large.")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="The uploaded file is not a supported image.")
+    if not _generation_lock.acquire(blocking=False): raise HTTPException(status_code=429, detail="The GPU is busy. Please try again shortly.")
+    output_path = OUTPUT_DIR / f"foundry-image-{uuid.uuid4().hex}.glb"
+    try:
+        _activate_image_pipeline()
+        outputs = _image_pipeline.run(reference, seed=seed)
+        glb = postprocessing_utils.to_glb(outputs["gaussian"][0], outputs["mesh"][0], simplify=simplify, texture_size=texture_size)
+        glb.export(str(output_path))
+        return FileResponse(path=str(output_path), media_type="model/gltf-binary", filename="foundry-image-model.glb", headers={"X-Foundry-Engine": "Microsoft-TRELLIS-Image"}, background=BackgroundTask(output_path.unlink, missing_ok=True))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        output_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=500, detail=f"TRELLIS image generation failed: {type(exc).__name__}: {exc}")
     finally:
         _generation_lock.release()
 
@@ -119,8 +171,11 @@ def engines():
     """Return engines detected on this API host; never imply they are bundled."""
     result = discover_engines()
     result["trellis_inference"] = {
-        "status": "ready" if _pipeline is not None else "not_ready",
-        "model": MODEL_ID,
+        "status": "ready" if (_pipeline is not None or _image_pipeline is not None) else "not_ready",
+        "active_pipeline": "image" if _image_pipeline is not None else "text" if _pipeline is not None else "none",
+        "model": IMAGE_MODEL_ID if _image_pipeline is not None else MODEL_ID,
+        "image_to_3d_model": IMAGE_MODEL_ID,
+        "image_to_3d_supported": True,
         "cuda": torch.cuda.is_available(),
     }
     return result
