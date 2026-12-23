@@ -20,6 +20,7 @@ from trellis.pipelines import TrellisTextTo3DPipeline
 from trellis.utils import postprocessing_utils
 from engine_runtime import discover_engines, recommend_engine
 from blender_adapter import generate_primitive_assembly
+from openscad_adapter import generate_scad_assembly
 
 os.environ.setdefault("SPCONV_ALGO", "native")
 
@@ -169,5 +170,43 @@ def blender_generate(request: BlenderAssemblyRequest):
         media_type="model/gltf-binary",
         filename="foundry-blender-assembly.glb",
         headers={"X-Foundry-Engine": "Blender"},
+        background=BackgroundTask(output_path.unlink, missing_ok=True),
+    )
+
+
+class OpenScadPrimitive(BaseModel):
+    type: Literal["cube", "sphere", "cylinder"]
+    location: tuple[Annotated[float, Field(ge=-10000, le=10000)],
+                    Annotated[float, Field(ge=-10000, le=10000)],
+                    Annotated[float, Field(ge=-10000, le=10000)]] = (0, 0, 0)
+    dimensions: tuple[Annotated[float, Field(gt=0, le=1000)],
+                      Annotated[float, Field(gt=0, le=1000)],
+                      Annotated[float, Field(gt=0, le=1000)]] = (1, 1, 1)
+    color: str = Field(default="#8ba7c7", pattern=r"^#[0-9a-fA-F]{6}$")
+
+
+class OpenScadAssemblyRequest(BaseModel):
+    objects: list[OpenScadPrimitive] = Field(min_length=1, max_length=80)
+
+
+@app.post("/engines/openscad/generate")
+def openscad_generate(request: OpenScadAssemblyRequest):
+    """Build a bounded solid assembly using an installed OpenSCAD executable."""
+    engine = next((item for item in discover_engines()["engines"]
+                   if item["id"] == "openscad" and item["status"] == "available"), None)
+    if not engine or not engine["detected_executable"]:
+        raise HTTPException(status_code=503, detail="OpenSCAD is not installed on the API host.")
+    spec = {"objects": [item.model_dump() for item in request.objects]}
+    try:
+        output_path = generate_scad_assembly(spec, engine["detected_executable"], OUTPUT_DIR)
+    except subprocess.TimeoutExpired:
+        raise HTTPException(status_code=504, detail="OpenSCAD generation timed out.")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+    return FileResponse(
+        path=str(output_path),
+        media_type="model/stl",
+        filename="foundry-openscad-assembly.stl",
+        headers={"X-Foundry-Engine": "OpenSCAD"},
         background=BackgroundTask(output_path.unlink, missing_ok=True),
     )
