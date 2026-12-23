@@ -11,6 +11,20 @@ A lightweight, browser-based Three.js procedural modeling studio focused on a la
 - Portable structured 3D model document and standalone HTML viewer exports.
 - Runs as a static browser application; no Meshy integration, hosted model-generation service, Python inference server, or Hunyuan3D runtime is used.
 
+## Foundry Coaster Lab
+
+Open `coaster-studio.html` from the main Foundry interface using **Coaster Builder**. The mobile-first Three.js module currently includes:
+
+- Prompt-led coaster layout selection with hyper, looping, launch, corkscrew/zero-G-roll and family layout families.
+- Procedural twin rails, cross ties, supports, station, park ground, trees, fences and lights.
+- A custom train generated for every coaster, with configurable car count, seats, train style, paint and restraint appearance.
+- Orbit inspection, ride playback and a front-seat ride camera.
+- Original browser-synthesized chain-lift/anti-rollback, wheel, launch, brake and station-audio previews, with optional browser recording where supported.
+- Ride project JSON, sampled track-centerline CSV and complete generated-scene GLB exports.
+- A UC2/UC3 interchange handoff manifest. This is not a native game save or a verified direct import adapter.
+
+The ride physics check is an early geometry diagnostic only. It is not a certified G-force, clearance, structural or passenger-safety analysis. Coaster geometry, custom inversion profiles, train articulation, scenery variety, audio authoring and export adapters remain active development areas. Native UC2/UC3 compatibility must be validated against each game's real importer before it is advertised as supported.
+
 ## Important capability boundary
 
 This is a deterministic procedural modeling engine, not a neural text-to-3D model. It creates geometry from the studio's own Three.js construction rules. Prompt interpretation is limited to the categories, details and options implemented in the browser code. A portable model document can be supplied to a compatible coding agent to extend or refine, but this repository does not automatically connect to an external AI coding service.
