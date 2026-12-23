@@ -75,8 +75,8 @@ def build_pipeline_plan(
             "id": "game_export",
             "name": "Game-ready asset export",
             "engine": "glb_export",
-            "status": "available" if fmt in {"glb", "gltf"} else "planned",
-            "integration": "trellis_glb" if fmt in {"glb", "gltf"} else "format_adapter_required",
+            "status": "available" if fmt == "glb" else "planned",
+            "integration": "blender_glb_export" if fmt == "glb" else "format_adapter_required",
             "purpose": f"Deliver the requested {fmt.upper()} asset format.",
         },
     ]
