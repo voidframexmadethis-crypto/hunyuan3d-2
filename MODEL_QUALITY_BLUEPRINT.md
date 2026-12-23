@@ -122,3 +122,14 @@ A release is not ready because the page loads or JavaScript parses. Test all of 
 ## Delivery principle
 
 Build quality category by category. First make a few supported categories genuinely excellent, then expand the library. Prefer a smaller set of dependable, detailed model families over claiming that every possible prompt can already produce a finished cinematic asset.
+
+
+## Extensible creation coverage and code handoff
+
+The studio should be designed as an extensible procedural asset system rather than a closed list of prompt keywords. Use a prompt-to-specification pipeline and a registry of category builders, reusable geometry operations, component libraries, material recipes, texture generators, and composition rules. Unknown prompts should be decomposed into recognizable parts and assembled from reusable primitives and custom geometry; unsupported requirements must be listed honestly rather than silently omitted. Expand coverage through validated category packs (vehicles, characters, creatures, architecture, interiors, nature, furniture, tools, props, machines, weapons where lawful, terrain, and abstract forms). “Anything” is a long-term extensibility goal, not a promise that every arbitrary prompt is already solved.
+
+Provide three distinct handoff options: (1) the structured model document, (2) a portable HTML viewer project, and (3) **Copy Three.js Code**, which copies runnable JavaScript source containing the serialized static scene and loader instructions. Copy must include the current generated model, preserve component materials and transforms, and exclude preview-only animation. Clearly state the Three.js runtime dependency; copied code is not a universal interchange format for every game engine.
+
+## Visual fidelity architecture
+
+Use physically based materials, environment lighting/reflections, high-quality shadow maps, tone mapping, antialiasing, and adaptive render quality. Build a model-specific geometry pipeline: silhouette, primary masses, secondary forms, component separation, fine details, UV/texture strategy, and level-of-detail variants. Distinguish studio showcase quality from optimized game-ready output. Validate appearance in the target runtime; a better studio preview alone does not prove identical appearance in another game engine.
