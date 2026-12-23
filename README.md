@@ -37,3 +37,15 @@ Preview-only animations are intentionally separate from exported static model ge
 A real Microsoft TRELLIS text-to-3D API implementation now lives in [trellis-backend](trellis-backend/README.md). It loads the official `microsoft/TRELLIS-text-xlarge` checkpoint on a CUDA GPU and exposes a GLB-producing text generation endpoint. The iPhone browser is intended to be the client; inference runs remotely.
 
 **Deployment boundary:** the backend source is present, but it is not yet deployed or connected to the browser studio. A compatible remote NVIDIA GPU host must install the official TRELLIS runtime, download model weights, and run the API before real AI generation can work. The current browser-side procedural builders remain available until that connection is completed. Do not describe the studio as having live TRELLIS generation yet.
+
+
+## Feature-film production pipeline
+
+The Foundry Film Studio planning API is documented in [FILM_STUDIO_PIPELINE.md](FILM_STUDIO_PIPELINE.md). It creates shot-based production manifests for projects up to three hours, with sequential frame ranges and resumable render chunks.
+
+The standalone engine bridge exposes:
+- `GET /film/capabilities` — reports detected DCC tools and whether render workers are configured.
+- `POST /film/projects` — creates a feature-film production manifest.
+- `GET /film/projects/{project_id}` — retrieves the manifest and frame queue.
+
+The planner does not render frames. Actual film production requires a deployed worker with Blender and any selected licensed DCC software, OpenUSD tools, storage, and sufficient compute. See [FILM_STUDIO_PIPELINE.md](FILM_STUDIO_PIPELINE.md) for the current deployment boundary.
