@@ -15,7 +15,7 @@ from pathlib import Path
 import torch
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from starlette.background import BackgroundTask
 from pydantic import BaseModel, Field
 from PIL import Image
@@ -32,6 +32,7 @@ MODEL_ID = os.getenv("TRELLIS_MODEL_ID", "microsoft/TRELLIS-text-xlarge")
 IMAGE_MODEL_ID = os.getenv("TRELLIS_IMAGE_MODEL_ID", "microsoft/TRELLIS-image-large")
 OUTPUT_DIR = Path(os.getenv("TRELLIS_OUTPUT_DIR", "/tmp/trellis-outputs"))
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+STUDIO_HTML = Path(__file__).resolve().parent.parent / "index.html"
 
 app = FastAPI(title="3D Model Foundry — TRELLIS API", version="0.1.0")
 allowed_origins = [item.strip() for item in os.getenv("ALLOWED_ORIGINS", "*").split(",") if item.strip()]
@@ -72,6 +73,13 @@ def load_model():
     except Exception as exc:
         _pipeline = None
         _pipeline_error = f"TRELLIS failed to initialize: {type(exc).__name__}: {exc}"
+
+
+@app.get("/", response_class=HTMLResponse)
+def studio_home():
+    if not STUDIO_HTML.is_file():
+        raise HTTPException(status_code=503, detail="Foundry studio page is missing from this deployment.")
+    return HTMLResponse(STUDIO_HTML.read_text(encoding="utf-8"))
 
 
 @app.get("/health")
