@@ -545,9 +545,15 @@ async function generateTextModel(spec){
   if(!health.ok)return false;
   healthData=await health.json();
  }catch{return false}
- // The CPU engine bridge intentionally has no CUDA field. Keep local creation
- // available there; only dispatch to TRELLIS when a real CUDA GPU is reported.
- if(healthData.cuda!==true)return false;
+ // Ask the AI Director to route this prompt before choosing a generation path.
+ // A missing planner or blocked GPU stage keeps the existing local builder available.
+ let pipelinePlan=null;
+ try{
+  const planned=await fetch(apiBase+'/pipeline/plan',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({prompt:spec.prompt,output_format:'glb'})});
+  if(!planned.ok)return false;
+  pipelinePlan=await planned.json();
+ }catch{return false}
+ if(!pipelinePlan.can_generate_ai_geometry_now||healthData.cuda!==true)return false;
  const button=$('generate');button.disabled=true;
  setStatus('AI TEXT-TO-3D · CONNECTING TO TRELLIS');
  $('modelInfo').textContent='MICROSOFT TRELLIS · GPU TEXT-TO-3D';
@@ -564,7 +570,7 @@ async function generateTextModel(spec){
    modelRoot=gltf.scene;previewAction=null;
    modelRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    scene.add(modelRoot);frameObject(modelRoot);
-   activeSpec={...spec,sourceEngine:'Microsoft TRELLIS Text-to-3D',createdAt:new Date().toISOString(),construction:{...spec.construction,detail:'AI-generated',textured:true}};
+   activeSpec={...spec,sourceEngine:'Microsoft TRELLIS Text-to-3D',pipelinePlan,createdAt:new Date().toISOString(),construction:{...spec.construction,detail:'AI-generated',textured:true}};
    setStatus('AI TEXT-TO-3D MODEL COMPLETE');
    $('modelInfo').textContent='TRELLIS GPU MODEL · GLB';
    toast('TRELLIS created your 3D model.');
