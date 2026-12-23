@@ -283,6 +283,28 @@ function buildTool(spec,root){
  else if(/hammer|mallet/.test(p)){cylinder(root,.12,.12,2.5,0,1.25,0,grip,20);box(root,1.65,.48,.52,0,2.65,0,metal,.12).name='Hammer head';}
  else{box(root,2.4,.22,.25,0,1.2,0,metal,.06).name='Tool shaft';box(root,.55,.8,.4,-.85,.75,0,grip,.12).name='Handle';}
 }
+function buildCoffin(spec,root){
+ const p=spec.prompt.toLowerCase(),wood=material(/black|ebony/.test(p)?'#17191e':/white/.test(p)?'#e9e5dc':'#68432d',.22,.34),brass=material('#b58a50',.72,.28),lining=material('#b9a7a0',.08,.82),phoneBody=material('#171a20',.62,.22),screen=new THREE.MeshPhysicalMaterial({color:'#243e55',metalness:.22,roughness:.08,clearcoat:1,emissive:'#142b42',emissiveIntensity:.18});
+ const shape=new THREE.Shape();shape.moveTo(-.48,-1.85);shape.lineTo(.48,-1.85);shape.lineTo(.78,-1.12);shape.lineTo(.78,1.05);shape.lineTo(.48,1.82);shape.lineTo(-.48,1.82);shape.lineTo(-.78,1.05);shape.lineTo(-.78,-1.12);shape.closePath();
+ const shell=mesh(new THREE.ExtrudeGeometry(shape,{depth:.2,bevelEnabled:true,bevelSegments:3,bevelSize:.045,bevelThickness:.045}),wood,root,0,.42,0);shell.rotation.x=-Math.PI/2;shell.name='Coffin outer shell';
+ box(root,1.22,.12,3.35,0,.55,0,lining,.12).name='Padded coffin interior';
+ box(root,1.08,.035,3.18,0,.63,0,material('#d4c4bb',.02,.92),.08).name='Interior lining panel';
+ const lid=new THREE.Group();lid.name='Open coffin lid';lid.position.set(0,.5,-1.9);lid.rotation.x=-.62;root.add(lid);
+ const lidMesh=mesh(new THREE.ExtrudeGeometry(shape,{depth:.16,bevelEnabled:true,bevelSegments:3,bevelSize:.04,bevelThickness:.04}),wood,lid,0,0,0);lidMesh.rotation.x=-Math.PI/2;lidMesh.name='Coffin lid';
+ for(const side of [-1,1]){
+  for(const z of [-1.05,0,1.05]){const handle=new THREE.Group();handle.position.set(side*.83,.48,z);root.add(handle);box(handle,.1,.12,.62,side*.035,0,0,brass,.035).name='Handle mounting plate';for(const dz of [-.2,.2])cylinder(handle,.035,.035,.16,side*.06,0,dz,brass,12,'x');rod(handle,[side*.12,-.05,-.2],[side*.12,-.05,.2],.035,brass,12).name='Coffin handle';}
+  for(const z of [-1.55,-1.2,1.2,1.55])sphere(root,side*.57,.64,z,.035,.025,.035,brass,10).name='Decorative brass nail';
+ }
+ if(/phone|mobile|cell|smartphone|iphone|android/.test(p)){
+  const phone=new THREE.Group();phone.name='Phone inside coffin';phone.position.set(.12,.72,.28);phone.rotation.y=-.12;root.add(phone);
+  box(phone,.48,.055,.88,0,0,0,phoneBody,.075).name='Smartphone body';
+  box(phone,.425,.012,.78,0,.034,-.015,screen,.045).name='Illuminated phone screen';
+  box(phone,.12,.008,.012,0,.043,-.37,material('#090d13',.1,.3),.005).name='Phone earpiece';
+  sphere(phone,.018,.044,.37,.018,.009,.018,material('#090d13',.1,.3),12).name='Front camera';
+  box(phone,.025,.06,.13,.25,0,.05,phoneBody,.01).name='Volume buttons';
+  box(phone,.025,.045,.08,-.25,0,.1,phoneBody,.01).name='Power button';
+ }
+}
 const BUILDER_REGISTRY=[
   {id:'vehicle',label:'Vehicles',match:p=>/car|lowrider|monster truck|monster-truck|pickup|vehicle|truck|sedan|mustang|chevrolet|cadillac|el camino|beetle/.test(p),build:buildVehicle},
   {id:'dinosaur',label:'Dinosaurs',match:p=>/dinosaur|dino|t-rex|trex|tyrannosaurus|stegosaurus|triceratops|brontosaurus|brachiosaurus|sauropod/.test(p),build:buildDinosaur},
@@ -296,6 +318,7 @@ const BUILDER_REGISTRY=[
  {id:'machine',label:'Machines',match:p=>/machine|generator|compressor|pump|engine|factory equipment|industrial/.test(p),build:buildMachine},
  {id:'tool',label:'Tools',match:p=>/wrench|spanner|hammer|mallet|screwdriver|toolbox/.test(p),build:buildTool},
  {id:'sword',label:'Bladed props',match:p=>/sword|blade|katana/.test(p),build:buildSword}
+ {id:'coffin',label:'Coffins and caskets',match:p=>/coffin|casket/.test(p),build:buildCoffin}
 ];
 function classify(prompt){const p=prompt.toLowerCase();return BUILDER_REGISTRY.find(entry=>entry.match(p))?.id||null}
 function colorFromPrompt(p){const s=p.toLowerCase();const colors=[['candy apple red','#c82032'],['pearl white','#f2eee4'],['midnight blue','#142c59'],['royal blue','#2454b8'],['lime green','#83b735'],['forest green','#245c42'],['metallic purple','#673c9c'],['hot pink','#e54d9b'],['rose gold','#b87968'],['gunmetal','#555d68'],['silver','#b8c3ce'],['chrome','#dce6ef'],['gold','#c49a37'],['copper','#b86a3c'],['teal','#28a99f'],['orange','#df742d'],['purple','#7042a0'],['pink','#d96b9d'],['green','#347d58'],['blue','#2466bd'],['red','#b8323c'],['white','#e5e7eb'],['black','#242a34']];for(const [k,v] of colors)if(s.includes(k))return v;return'#c46b42'}
