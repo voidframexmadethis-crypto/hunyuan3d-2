@@ -17,6 +17,7 @@ from starlette.background import BackgroundTask
 from engine_runtime import discover_engines, recommend_engine
 from blender_adapter import generate_primitive_assembly
 from openscad_adapter import generate_scad_assembly
+from freecad_adapter import generate_freecad_assembly
 
 
 OUTPUT_DIR = Path(os.getenv("FOUNDRY_OUTPUT_DIR", "/tmp/foundry-engine-jobs"))
@@ -128,5 +129,43 @@ def openscad_generate(request: OpenScadAssemblyRequest):
         path=str(output_path), media_type="model/stl",
         filename="foundry-openscad-assembly.stl",
         headers={"X-Foundry-Engine": "OpenSCAD"},
+        background=BackgroundTask(output_path.unlink, missing_ok=True),
+    )
+
+
+class FreeCADPrimitive(BaseModel):
+    type: Literal["box", "cylinder", "sphere"]
+    location: tuple[Annotated[float, Field(ge=-10000, le=10000)],
+                    Annotated[float, Field(ge=-10000, le=10000)],
+                    Annotated[float, Field(ge=-10000, le=10000)]] = (0, 0, 0)
+    dimensions: tuple[Annotated[float, Field(gt=0, le=1000)],
+                      Annotated[float, Field(gt=0, le=1000)],
+                      Annotated[float, Field(gt=0, le=1000)]] = (1, 1, 1)
+
+
+class FreeCADAssemblyRequest(BaseModel):
+    project_name: str = Field(default="Foundry CAD Assembly", min_length=1, max_length=100)
+    objects: list[FreeCADPrimitive] = Field(min_length=1, max_length=80)
+
+
+@app.post("/engines/freecad/generate")
+def freecad_generate(request: FreeCADAssemblyRequest):
+    """Build bounded parametric solids and export a STEP file with FreeCAD."""
+    engine = next((item for item in discover_engines()["engines"]
+                   if item["id"] == "freecad" and item["status"] == "available"), None)
+    if not engine or not engine["detected_executable"]:
+        raise HTTPException(status_code=503, detail="FreeCAD is not installed on the API host.")
+    spec = {"project_name": request.project_name,
+            "objects": [item.model_dump() for item in request.objects]}
+    try:
+        output_path = generate_freecad_assembly(spec, engine["detected_executable"], OUTPUT_DIR)
+    except subprocess.TimeoutExpired:
+        raise HTTPException(status_code=504, detail="FreeCAD generation timed out.")
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+    return FileResponse(
+        path=str(output_path), media_type="application/step",
+        filename="foundry-freecad-assembly.step",
+        headers={"X-Foundry-Engine": "FreeCAD"},
         background=BackgroundTask(output_path.unlink, missing_ok=True),
     )
