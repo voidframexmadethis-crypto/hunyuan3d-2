@@ -263,7 +263,32 @@ function animateFormation(spec){if(forming)return;forming=true;clearModel();setS
  }
  requestAnimationFrame(tick);
 }
-function applySkin(spec){if(!modelRoot){toast('Generate a 3D model before applying a skin.');return}const p=spec.prompt.toLowerCase(),color=material(spec.color,.58,.25);modelRoot.traverse(o=>{if(o.isMesh&&o.material&&!/tire|rubber|window|glass|chrome|hydraulic/i.test(o.name)){o.material=color}});activeSpec={...spec,kind:activeSpec?.kind||'object',skinApplied:true};setStatus('SKIN APPLIED');toast('Skin appearance applied to the current model.')}
+function applySkin(spec){
+ if(!modelRoot||!activeSpec){toast('Generate a 3D model before applying a skin.');return}
+ const protectedPart=/tire|rubber|window|glass|chrome|hydraulic|lamp|lens|light|exhaust|grille|metal|steel|blade|eye|pupil/i;
+ const tint=new THREE.Color(spec.color||'#c46b42');
+ let changed=0;
+ modelRoot.traverse(o=>{
+  if(!o.isMesh||!o.material||protectedPart.test(o.name))return;
+  const list=Array.isArray(o.material)?o.material:[o.material];
+  const updated=list.map((current,index)=>{
+   if(!o.userData.skinOriginals)o.userData.skinOriginals=[];
+   if(!o.userData.skinOriginals[index])o.userData.skinOriginals[index]=current.clone();
+   const base=o.userData.skinOriginals[index];
+   const next=base.clone();
+   if(next.color)next.color.copy(base.color).lerp(tint,.58);
+   if('roughness'in next)next.roughness=Math.min(.95,Math.max(.12,base.roughness*.72+.18));
+   if('metalness'in next)next.metalness=base.metalness;
+   return next;
+  });
+  o.material=Array.isArray(o.material)?updated:updated[0];
+  changed++;
+ });
+ if(!changed){toast('This model has no eligible surfaces to recolor.');return}
+ activeSpec={...activeSpec,skinApplied:true,skinPrompt:spec.prompt,skinColor:spec.color};
+ setStatus('SKIN APPLIED · GEOMETRY UNCHANGED');
+ toast('Skin applied. Original part materials and model geometry are preserved.');
+}
 function generate(){const spec=makeSpec();if(!spec)return;if(activeMode==='skins'){applySkin(spec);return}activeSpec=spec;animateFormation(spec)}
 function sceneDocument(){if(!modelRoot||!activeSpec)throw new Error('Generate a model first.');const savedPosition=modelRoot.position.clone(),savedRotation=modelRoot.rotation.clone();modelRoot.position.set(0,0,0);modelRoot.rotation.set(0,0,0);const data=scene.toJSON();modelRoot.position.copy(savedPosition);modelRoot.rotation.copy(savedRotation);return{...activeSpec,documentType:'Portable Three.js Model Document',animationPolicy:'Preview animations are intentionally excluded. The exported model is static.',scene:data,constructionCode:"import * as THREE from 'three';\\nconst loader = new THREE.ObjectLoader();\\nconst modelScene = loader.parse(modelDocument.scene);\\nscene.add(modelScene);"}}
 function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
