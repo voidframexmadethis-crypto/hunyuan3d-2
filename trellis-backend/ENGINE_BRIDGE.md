@@ -39,6 +39,7 @@ This starts the engine bridge independently of the TRELLIS GPU service. It detec
 - `POST /engines/recommend` — recommend only detected engines for requested capability IDs.
 - `POST /engines/blender/generate` — build a bounded, validated primitive assembly in an installed Blender background process and return a GLB.
 - `POST /engines/openscad/generate` — compile a bounded cube/sphere/cylinder assembly with installed OpenSCAD and return an STL.
+- `POST /engines/freecad/generate` — create bounded box/cylinder/sphere solids in FreeCAD and return a STEP CAD file.
 - `GET /health` — existing TRELLIS inference readiness.
 
 Example recommendation request:
@@ -71,10 +72,13 @@ Blender now has a first declarative batch adapter. The API accepts up to 80 allo
 
 OpenSCAD now has a second structured adapter. It accepts only cube, sphere and cylinder primitives with bounded dimensions, positions and hex colors, compiles a generated SCAD file through the detected executable, applies a 120-second timeout and returns an STL. User input is never treated as raw SCAD source.
 
+## Implemented FreeCAD adapter
+
+FreeCAD now has a macro-based parametric solid adapter. It accepts bounded box, cylinder and sphere primitives, creates a FreeCAD Part compound, and exports a STEP file through the detected headless executable. It is a first CAD handoff path; sketches, constraints, feature trees and assemblies remain future work.
+
 ## Next adapter stages
 
-1. FreeCAD: create validated parametric document jobs and export STEP/STL.
-2. MeshLab: run validated mesh cleanup filters.
+1. MeshLab: run validated mesh cleanup filters.
 4. Houdini/Maya/3ds Max/Cinema 4D/ZBrush: enable only after a compatible runtime and license are confirmed.
 
 The next stage must use structured job specifications, isolated working directories, timeouts, output validation and resource limits. Never expose an arbitrary shell or Python execution endpoint to the public browser.
