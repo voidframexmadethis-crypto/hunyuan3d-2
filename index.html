@@ -78,6 +78,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const host=document.getElementById('viewport');
 const $=id=>document.getElementById(id);
 let scene,camera,renderer,controls,modelRoot=null,activeSpec=null,activeMode='model',previewAction=null,forming=false;
+const skinMaterialCache=new WeakMap();
 const clock=new THREE.Clock();
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 function setStatus(message){$('status').textContent=message.toUpperCase()}
@@ -289,14 +290,15 @@ function applySkin(spec){
  modelRoot.traverse(o=>{
   if(!o.isMesh||!o.material||protectedPart.test(o.name))return;
   const list=Array.isArray(o.material)?o.material:[o.material];
-  const updated=list.map((current,index)=>{
-   if(!o.userData.skinOriginals)o.userData.skinOriginals=[];
-   if(!o.userData.skinOriginals[index])o.userData.skinOriginals[index]=current.clone();
-   const base=o.userData.skinOriginals[index];
+  let cache=skinMaterialCache.get(o);
+  if(!cache){cache={originals:list.map(m=>m.clone()),applied:[]};skinMaterialCache.set(o,cache)}
+  cache.applied.forEach(m=>m.dispose());cache.applied=[];
+  const updated=cache.originals.map(base=>{
    const next=base.clone();
    if(next.color)next.color.copy(base.color).lerp(tint,.58);
    if('roughness'in next)next.roughness=Math.min(.95,Math.max(.12,base.roughness*.72+.18));
    if('metalness'in next)next.metalness=base.metalness;
+   cache.applied.push(next);
    return next;
   });
   o.material=Array.isArray(o.material)?updated:updated[0];
