@@ -3,6 +3,7 @@
 This app intentionally has no TRELLIS, PyTorch, CUDA, or model-weight imports.
 It can run on a CPU host and dispatch jobs to desktop engines installed there.
 """
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -69,6 +70,14 @@ def engines():
 def engines_production_stack():
     from engine_runtime import production_stack
     return production_stack()
+
+@app.get("/engines/licenses")
+def engines_license_manifest():
+    """Return the free-software-only policy and per-engine license obligations."""
+    manifest_path = Path(__file__).resolve().parent / "license_manifest.json"
+    if not manifest_path.is_file():
+        raise HTTPException(status_code=503, detail="Foundry license manifest is missing.")
+    return json.loads(manifest_path.read_text(encoding="utf-8"))
 
 
 class EngineRecommendationRequest(BaseModel):
@@ -218,10 +227,9 @@ def film_capabilities():
         "render_workers": "not_configured",
         "engines": discovered.get("engines", []),
         "pipeline": ["OpenUSD interchange", "Blender scene assembly",
-                     "Houdini procedural VFX (optional licensed worker)",
-                     "Maya character animation (optional licensed worker)",
                      "OpenEXR frame sequences", "FFmpeg master encoding"],
-        "note": "Detected executables are host-local. This API does not install Blender, Houdini, Maya, plugins, or GPU drivers."
+        "software_policy": "Free-software-only; paid and proprietary engines are excluded.",
+        "note": "Detected executables are host-local. This API does not install GPU drivers or neural model weights."
     }
 
 
