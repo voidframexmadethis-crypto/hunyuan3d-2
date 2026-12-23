@@ -74,10 +74,10 @@ meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
 if not meshes:
     raise RuntimeError("Generated GLB contains no mesh objects")
 
-bpy.ops.object.select_all(action="DESELECT")
 for obj in meshes:
+    bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
-bpy.context.view_layer.objects.active = obj
+    bpy.context.view_layer.objects.active = obj
     # Apply rotation and scale while preserving imported materials and UVs.
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     bpy.ops.object.mode_set(mode="EDIT")
@@ -89,9 +89,11 @@ total_faces = sum(len(obj.data.polygons) for obj in meshes)
 if total_faces > target_faces:
     ratio = max(0.02, min(1.0, target_faces / float(total_faces)))
     for obj in meshes:
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
         modifier = obj.modifiers.new(name="Foundry_Game_Optimization", type="DECIMATE")
         modifier.ratio = ratio
-        bpy.context.view_layer.objects.active = obj
         bpy.ops.object.modifier_apply(modifier=modifier.name)
 
 # Ground the asset and center its footprint around the world origin.
