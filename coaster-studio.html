@@ -93,13 +93,22 @@ function status(s){$('status').textContent=s}
 function box(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function rod(parent,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o}
 function makeCurve(kind,height){
- const h=THREE.MathUtils.clamp(height,12,180),p=[];
- if(kind==='hyper')p.push([-34,3,0],[-24,5,0],[-16,h,0],[-8,h*.72,0],[2,9,4],[12,6,10],[22,h*.53,9],[30,7,2],[20,5,-12],[7,h*.36,-17],[-8,6,-13],[-24,4,-7],[-34,3,0]);
- else if(kind==='loop')p.push([-34,3,0],[-24,5,0],[-14,h,0],[-8,h*.7,0],[0,12,0],[5,19,0],[6,28,0],[0,34,0],[-6,28,0],[-5,19,0],[0,12,0],[12,8,8],[20,14,13],[26,7,6],[20,4,-8],[4,3,-13],[-18,3,-10],[-34,3,0]);
- else if(kind==='launch')p.push([-34,3,0],[-22,3,0],[-10,3,0],[3,5,0],[16,h,0],[25,h*.68,7],[30,8,12],[18,5,16],[5,10,13],[-8,5,8],[-20,4,2],[-30,3,-5],[-34,3,0]);
- else if(kind==='corkscrew')p.push([-34,3,0],[-22,4,0],[-12,h,0],[-4,h*.7,0],[2,12,0],[7,14,2],[9,18,5],[8,22,8],[4,24,10],[0,20,10],[-2,14,7],[0,10,3],[8,8,-4],[18,10,-9],[27,5,-4],[20,4,8],[5,4,14],[-12,4,10],[-34,3,0]);
- else p.push([-34,3,0],[-24,8,0],[-15,18,0],[-7,8,4],[2,6,8],[11,16,10],[20,7,6],[26,5,-2],[16,4,-11],[0,5,-12],[-16,4,-8],[-34,3,0]);
- return new THREE.CatmullRomCurve3(p.map(v=>new THREE.Vector3(v[0],v[1],v[2])),false,'catmullrom',0.42);
+ const h=THREE.MathUtils.clamp(height,18,180),p=[];
+ const add=(x,y,z)=>p.push(new THREE.Vector3(x,y,z));
+ if(kind==='hyper'){
+  [[-54,4,0],[-45,4,0],[-38,8,0],[-32,h*.48,0],[-25,h,0],[-20,h*.94,0],[-15,h*.62,0],[-10,8,0],[-5,5,1],[1,h*.48,5],[7,7,11],[13,5,15],[19,h*.34,13],[25,6,7],[29,5,-1],[26,5,-10],[18,h*.27,-18],[8,6,-22],[-2,5,-18],[-12,h*.22,-11],[-23,5,-7],[-34,4,-8],[-44,4,-4],[-54,4,0]].forEach(v=>add(...v));
+ }else if(kind==='loop'){
+  [[-54,4,0],[-43,4,0],[-34,9,0],[-28,h*.55,0],[-22,h,0],[-17,h*.9,0],[-12,h*.52,0],[-8,6,0],[-3,4,0],[0,4,0]].forEach(v=>add(...v));
+  const radius=14,centerY=18;for(let i=1;i<=40;i++){const angle=-Math.PI/2+i/40*Math.PI*2;add(radius*Math.cos(angle),centerY+radius*Math.sin(angle),0)}
+  [[7,5,5],[15,7,10],[23,15,13],[30,7,7],[27,5,-4],[17,5,-13],[3,5,-17],[-12,5,-14],[-28,4,-8],[-42,4,-4],[-54,4,0]].forEach(v=>add(...v));
+ }else if(kind==='launch'){
+  [[-54,4,0],[-42,4,0],[-30,4,0],[-18,4,0],[-8,4,0],[2,5,0],[12,8,0],[19,h*.55,0],[24,h,0],[29,h*.9,0],[34,h*.52,3],[37,7,8],[32,5,14],[22,5,18],[10,8,16],[0,5,10],[-10,5,4],[-20,5,-4],[-32,4,-8],[-44,4,-6],[-54,4,0]].forEach(v=>add(...v));
+ }else if(kind==='corkscrew'){
+  [[-54,4,0],[-42,4,0],[-32,10,0],[-25,h*.55,0],[-20,h,0],[-16,h*.9,0],[-12,h*.52,0],[-7,7,0],[-2,6,0],[5,7,2],[12,8,5],[19,8,9],[25,7,12],[29,7,7],[27,6,0],[20,5,-7],[9,5,-13],[-5,5,-14],[-20,4,-10],[-38,4,-7],[-54,4,0]].forEach(v=>add(...v));
+ }else{
+  [[-42,3,0],[-32,5,0],[-24,13,0],[-17,5,2],[-10,4,5],[-3,11,8],[4,5,10],[12,4,8],[20,9,4],[27,4,-2],[20,4,-10],[8,4,-13],[-8,4,-10],[-25,3,-6],[-42,3,0]].forEach(v=>add(...v));
+ }
+ return new THREE.CatmullRomCurve3(p,false,'centripetal',.18);
 }
 function clearRide(){if(rideRoot){scene.remove(rideRoot);rideRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}rideRoot=new THREE.Group();rideRoot.name='Foundry Generated Roller Coaster';scene.add(rideRoot);trainCars=[]}
 function addTrack(curve){
