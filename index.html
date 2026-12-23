@@ -48,7 +48,7 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
    <button id="modelMode" aria-pressed="true">3D Models</button>
    <button id="skinMode" aria-pressed="false">Skins Only</button>
   </div>
-  <button id="engineInfo" title="Local CPU-based procedural 3D construction">✦ LOCAL CPU 3D ENGINE</button>
+  <button id="engineInfo" title="Check which production engines are connected to this studio">✦ ENGINE STATUS</button>
   <button id="generate" class="primary">Generate</button>
   <button id="importModel" title="Import a downloaded GLB model">Import GLB</button>
   <input id="glbFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
@@ -536,7 +536,28 @@ function exportHTML(){
 }
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#080d16');scene.fog=new THREE.Fog('#080d16',90,260);camera=new THREE.PerspectiveCamera(45,host.clientWidth/host.clientHeight,.1,3000);camera.position.set(12,10,16);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor('#080d16',1);host.appendChild(renderer.domElement);const pmrem=new THREE.PMREMGenerator(renderer);const studioEnvironment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;scene.environment=studioEnvironment;controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.49;scene.add(new THREE.HemisphereLight(0xc4e3ff,0x263044,2));const key=new THREE.DirectionalLight(0xfff1dc,4.2);key.position.set(12,24,16);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-35;key.shadow.camera.right=35;key.shadow.camera.top=35;key.shadow.camera.bottom=-35;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);const fill=new THREE.DirectionalLight(0x9bc9ff,1.65);fill.position.set(-15,10,-12);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,2.1);rim.position.set(3,9,-18);scene.add(rim);const fillPoint=new THREE.PointLight(0x4c8dff,24,100);fillPoint.position.set(-15,8,-12);scene.add(fillPoint);const ground=mesh(new THREE.PlaneGeometry(500,500),material('#111b2a',.15,.88),scene,0,-.12,0);ground.rotation.x=-Math.PI/2;const grid=new THREE.GridHelper(200,100,0x31455d,0x1d2b3d);grid.position.y=-.1;scene.add(grid);window.addEventListener('resize',resize);function loop(){requestAnimationFrame(loop);const dt=clock.getDelta();if(previewAction&&modelRoot){const t=clock.elapsedTime;if(previewAction.type==='bounce')modelRoot.position.y=Math.abs(Math.sin(t*2.6))*.42;if(previewAction.type==='hydraulics')modelRoot.position.y=Math.sin(t*2.2)*.24;if(previewAction.type==='suspension')modelRoot.position.y=Math.sin(t*1.5)*.08;if(previewAction.type==='wings')modelRoot.rotation.z=Math.sin(t*2.1)*.025}controls.update();renderer.render(scene,camera)}loop();setStatus('READY · NAME YOUR PROJECT')}
 function resize(){if(!renderer)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);if(modelRoot&&!forming)frameObject(modelRoot)}
-$('engineInfo').addEventListener('click',()=>toast('Local CPU procedural geometry engine · no remote GPU service connected.'));
+async function inspectEngineBridge(){
+ const button=$('engineInfo');button.disabled=true;button.textContent='CHECKING ENGINES…';
+ try{
+  const response=await fetch('/engines',{headers:{Accept:'application/json'},cache:'no-store'});
+  if(!response.ok)throw new Error('Engine bridge API returned HTTP '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.engines))throw new Error('The connected endpoint did not return an engine inventory.');
+  const available=data.engines.filter(item=>item.status==='available');
+  const missing=data.engines.filter(item=>item.status!=='available');
+  const labels=available.map(item=>item.label);
+  button.textContent='✦ '+available.length+' ENGINES DETECTED';
+  const trellis=data.trellis_inference;
+  const aiStatus=trellis&&trellis.status==='ready'?'TRELLIS GPU READY':'TRELLIS GPU NOT READY';
+  toast(available.length?('Detected: '+labels.join(', ')+'. '+aiStatus+'.'):('No desktop engines detected on the API host. '+aiStatus+'.'));
+  setStatus(available.length+' EXTERNAL ENGINES DETECTED · '+missing.length+' NOT INSTALLED');
+ }catch(error){
+  button.textContent='✦ ENGINE STATUS';
+  toast('Engine bridge is not reachable from this page yet. The repository now contains the bridge API; the API host still needs to run it.');
+  setStatus('BROWSER PROCEDURAL ENGINE · EXTERNAL BRIDGE NOT CONNECTED');
+ }finally{button.disabled=false}
+}
+$('engineInfo').addEventListener('click',inspectEngineBridge);
 $('importModel').addEventListener('click',()=>$('glbFile').click());
 $('glbFile').addEventListener('change',e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
