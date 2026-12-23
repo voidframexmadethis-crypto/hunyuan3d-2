@@ -39,5 +39,5 @@ for command_name in blender ffmpeg openscad FreeCADCmd freecadcmd meshlabserver 
   fi
 done
 echo
-echo "Commercial tools (Unreal, Houdini, Maya, 3ds Max, ZBrush, Substance, etc.)"
-echo "are detected and connected separately when valid installations/licenses exist."
+echo "Free-software-only policy: paid and proprietary engines are excluded from Foundry."
+echo "See trellis-backend/license_manifest.json for license and redistribution obligations."
