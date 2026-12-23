@@ -50,7 +50,7 @@ This starts the Foundry studio and engine bridge on the same origin, so the stud
 - `POST /engines/blender/generate` — build a bounded, validated primitive assembly in an installed Blender background process and return a GLB.
 - `POST /engines/openscad/generate` — compile a bounded cube/sphere/cylinder assembly with installed OpenSCAD and return an STL.
 - `POST /engines/freecad/generate` — create bounded box/cylinder/sphere solids in FreeCAD and return a STEP CAD file.
-- `POST /generate/image` — accept a PNG/JPEG/WebP reference image and generate a textured GLB using `microsoft/TRELLIS-image-large`.
+- `POST /generate/image` — accept one to four PNG/JPEG/WebP reference views and generate a textured GLB using `microsoft/TRELLIS-image-large`.
 - `GET /health` — existing TRELLIS inference readiness.
 
 Example recommendation request:
@@ -81,7 +81,7 @@ Blender now has a first declarative batch adapter. The API accepts up to 80 allo
 
 ## Image-to-3D pipeline
 
-The TRELLIS API now includes an image-conditioned generation endpoint based on the official `TrellisImageTo3DPipeline`. It validates uploaded image type, byte size and pixel dimensions, generates a textured GLB, and serializes GPU jobs. Text and image pipelines are switched one at a time to avoid trying to keep both large model families resident in VRAM. This endpoint requires a deployed CUDA-capable GPU service; the browser upload control alone does not make image generation available on a static-only host.
+The TRELLIS API now includes an image-conditioned generation endpoint based on the official `TrellisImageTo3DPipeline`. It validates one to four uploaded reference views, their file types, byte sizes and pixel dimensions, uses TRELLIS multi-view inference when multiple angles are supplied, and generates a textured GLB, and serializes GPU jobs. Text and image pipelines are switched one at a time to avoid trying to keep both large model families resident in VRAM. This endpoint requires a deployed CUDA-capable GPU service; the browser upload control alone does not make image generation available on a static-only host.
 
 ## Expanded binary discovery inventory
 
