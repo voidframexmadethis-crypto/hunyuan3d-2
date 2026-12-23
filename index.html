@@ -81,6 +81,7 @@ const clock=new THREE.Clock();
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
 function setStatus(message){$('status').textContent=message.toUpperCase()}
 function material(color,metalness=.25,roughness=.48){return new THREE.MeshStandardMaterial({color,metalness,roughness})}
+function accentColor(p,fallback){const s=p.toLowerCase();for(const [k,v] of Object.entries({chrome:'#dce6ef',gold:'#d4a63d',copper:'#b86a3c',teal:'#28b7ad',lime:'#9fc43b',red:'#d33d45',blue:'#347fe0',purple:'#8c55c9',pink:'#e47cac',orange:'#ed8a35',white:'#f1eee7',black:'#242a34'}))if(s.includes(k))return v;return fallback}
 function mesh(geometry,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function box(parent,w,h,d,x,y,z,mat,radius=0){let geo;if(radius>0){const s=new THREE.Shape();const r=Math.min(radius,w/2,h/2);s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:Math.min(radius*.35,d*.08),bevelThickness:Math.min(radius*.35,d*.08)});geo.translate(0,0,-d/2)}else geo=new THREE.BoxGeometry(w,h,d);return mesh(geo,mat,parent,x,y,z)}
 function cylinder(parent,r1,r2,length,x,y,z,mat,segments=32,axis='y'){const o=mesh(new THREE.CylinderGeometry(r1,r2,length,segments),mat,parent,x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;if(axis==='z')o.rotation.x=Math.PI/2;return o}
@@ -89,12 +90,15 @@ function rod(parent,a,b,r,mat,segments=16){const start=new THREE.Vector3(...a),e
 function addLabel(parent,text,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.font='bold 62px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,82);const tex=new THREE.CanvasTexture(c);const s=mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}),parent,x,y,z);s.userData.label=true;return s}
 function buildVehicle(spec,root){
  const p=spec.prompt.toLowerCase(),monster=/monster truck|monster-truck|monster wheels|crush/.test(p),low=/lowrider|hydraulic|hydraulics/.test(p),truck=/truck|pickup/.test(p);
- const paint=material(spec.color||'#b62e35',.55,.25),dark=material('#151a22',.12,.52),glass=material('#75b9d5',.28,.16),rubber=material('#090b0f',.02,.86),chrome=material('#c9d6e5',.92,.18),lamp=material('#fff1c2',.2,.2);
+ const paint=material(spec.color||'#b62e35',.62,.2),dark=material('#303640',.18,.48),glass=material('#6fc3e8',.38,.12),rubber=material('#17191e',.02,.82),chrome=material('#dce5ee',.96,.14),lamp=material('#fff2c4',.22,.16),accent=material(accentColor(p,'#e5b64a'),.5,.24),interior=material('#49352b',.08,.72),tail=material('#b91f36',.18,.2);
  const width=monster?3.4:2.05,length=monster?5.6:4.9,wheelR=monster?1.05:.56,base=monster?1.35:.9;
  const chassis=box(root,length*.88,.38,width*.78,0,base,0,dark,.12);chassis.name='Chassis';
  const body=box(root,length,.82,width,0,base+.62,0,paint,.24);body.name='Body shell';
  box(root,length*.44,.95,width*.88,-.35,base+1.34,0,paint,.18).name='Cabin';
- box(root,length*.4,.68,width*.82,-.35,base+1.38,0,glass,.12).name='Windows';
+ box(root,length*.4,.68,width*.82,-.35,base+1.38,0,glass,.12).name='Tinted glazing';
+ box(root,length*.32,.07,width*.68,-.32,base+1.02,0,interior,.025).name='Dashboard';
+ for(const side of [-1,1]){box(root,.18,.13,.12,-.62,base+1.08,side*width*.43,chrome,.035).name='Side mirror';box(root,.24,.09,.035,-.12,base+.9,side*(width*.505),chrome,.025).name='Door handle';box(root,length*.28,.035,.028,-.25,base+.48,side*(width*.505),accent,.012).name='Body pinstripe';}
+ for(const x of [-.62,.12])box(root,.52,.48,.52,x,base+1.02,0,interior,.1).name='Interior seat';
  box(root,.18,.9,width*.86,length*.02,base+1.35,0,dark,.03);
  for(const side of [-1,1]){
   box(root,length*.26,.07,.045,-.55,base+1.75,side*width*.43,chrome,.02);
@@ -109,7 +113,9 @@ function buildVehicle(spec,root){
  }
  box(root,.28,.38,width*.95,length*.53,base+.56,0,chrome,.05);
  box(root,.12,.38,width*.7,-length*.52,base+.55,0,chrome,.04);
- for(const side of [-1,1]){for(const x of [-length*.48,length*.48])sphere(root,x,base+.77,side*(width*.39),.16,.13,.08,lamp,16)}
+ for(const side of [-1,1]){sphere(root,-length*.48,base+.77,side*(width*.39),.16,.13,.08,lamp,20).name='Headlamp lens';sphere(root,length*.48,base+.77,side*(width*.39),.16,.13,.08,tail,18).name='Tail lamp';}
+ for(let i=0;i<9;i++)box(root,.045,.3,.04,length*.505,base+.62,(i-4)*.13,chrome,.012).name='Grille slat';
+ for(const side of [-1,1])cylinder(root,.09,.09,.38,length*.36,base+.18,side*(width*.48),chrome,16,'x').name='Exhaust tip';
  box(root,.09,.35,width*.5,length*.505,base+.62,0,dark,.02);
  for(let i=0;i<7;i++)box(root,.025,.25,.055,length*.51,base+.62,(i-3)*.17,chrome,.008);
  if(low){const hyd=new THREE.Group();hyd.name='Preview-only lowrider hydraulics';root.add(hyd);previewAction={type:'hydraulics',target:root};}
@@ -117,7 +123,7 @@ function buildVehicle(spec,root){
  else if(truck){previewAction={type:'suspension',target:root};}
 }
 function buildDragon(spec,root){
- const p=spec.prompt.toLowerCase(),skin=material(spec.color||'#286b54',.22,.48),belly=material('#b9a16a',.12,.62),horn=material('#d7d1bd',.32,.3),eye=material('#ffb22e',.3,.2),wingmat=new THREE.MeshStandardMaterial({color:spec.color||'#286b54',roughness:.55,side:THREE.DoubleSide});
+ const p=spec.prompt.toLowerCase(),skin=material(spec.color||'#286b54',.28,.42),belly=material(accentColor(p,'#c9a36b'),.16,.58),horn=material('#e5dfcf',.38,.27),eye=material('#ffd23f',.35,.14),wingmat=new THREE.MeshStandardMaterial({color:accentColor(p,'#397b62'),roughness:.5,metalness:.12,side:THREE.DoubleSide});
  const body=new THREE.Group();body.name='Dragon body';root.add(body);
  sphere(body,0,1.5,0,1.15,.8,1.9,skin,40);
  sphere(body,0,1.3,1.1,.9,.55,1.1,belly,32);
@@ -132,13 +138,14 @@ function buildDragon(spec,root){
   if(!previewAction)previewAction={type:'wings',target:root};
  }
  for(let i=0;i<7;i++){const t=i/7; sphere(body,0,1.55,-3.35-t*2.5,.48*(1-t*.85),.42*(1-t*.85),.48,skin,24)}
- for(let i=0;i<12;i++){const x=-.9+i*.16;const spike=mesh(new THREE.ConeGeometry(.12,.42,8),horn,body,x,2.15,-1.3+i*.22);spike.rotation.z=(i%2?-.15:.15)}
+ for(let i=0;i<12;i++){const x=-.9+i*.16;const spike=mesh(new THREE.ConeGeometry(.12,.42,8),horn,body,x,2.15,-1.3+i*.22);spike.rotation.z=(i%2?-.15:.15);spike.name='Individual dorsal horn'}
+ const scaleMat=material(accentColor(p,'#397b62'),.24,.5);for(let row=0;row<4;row++)for(let i=0;i<13;i++){const sc=sphere(body,-.82+i*.137,2.13,-.95+row*.48,.075,.055,.09,scaleMat,10);sc.name='Overlapping body scale';}
 }
 function buildCity(spec,root){
- const ground=material('#303a42',.1,.85),road=material('#151b22',.05,.95),glass=material('#78a9c8',.35,.2),concrete=material('#858b91',.12,.72),warm=material('#c5a36a',.15,.6);
+ const ground=material('#60734f',.08,.92),road=material('#343b45',.08,.9),glass=material('#65b8e7',.42,.16),concrete=material('#a3a8ad',.12,.68),warm=material('#d2a46b',.18,.56),brick=material('#a85c4d',.08,.76),roof=material('#39495b',.28,.55);
  box(root,60,.3,60,0,-.18,0,ground);
  for(let i=-2;i<=2;i++){box(root,60,.04,5,0,.01,i*11,road);box(root,5,.045,60,i*11,.02,0,road)}
- for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){if(x===0&&z===0)continue;const h=5+((Math.abs(x*17+z*13)*7)%18),w=5+((x+z+5)%3),d=5+((x*2-z+8)%3);const b=box(root,w,h,d,x*11,h/2,z*11,(x+z)%2?concrete:warm,.08);b.name='Building';for(let y=1.5;y<h-1;y+=2.2)for(let xx=-w/2+1;xx<w/2-.5;xx+=1.5)for(const side of [-1,1]){const win=box(root,.85,.95,.035,x*11+xx,y,z*11+side*(d/2+.02),glass,.025);win.name='Window'} }
+ for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){if(x===0&&z===0)continue;const h=5+((Math.abs(x*17+z*13)*7)%18),w=5+((x+z+5)%3),d=5+((x*2-z+8)%3);const facade=[concrete,warm,brick,roof][Math.abs(x*3+z*5)%4];const b=box(root,w,h,d,x*11,h/2,z*11,facade,.08);b.name='Building facade';box(root,w+.12,.18,d+.12,x*11,h+.08,z*11,roof,.04).name='Roof cap';for(let y=1.5;y<h-1;y+=2.2)for(let xx=-w/2+1;xx<w/2-.5;xx+=1.5)for(const side of [-1,1]){const win=box(root,.85,.95,.035,x*11+xx,y,z*11+side*(d/2+.02),glass,.025);win.name='Window'} }
 }
 function buildSword(spec,root){
  const steel=material('#aebdca',.92,.18),gold=material('#c59a48',.82,.22),leather=material('#38251b',.08,.7);
@@ -151,9 +158,9 @@ function buildGeneric(spec,root){
  else if(/gun|rifle|pistol/.test(p)){box(root,2.7,.34,.42,0,1.4,0,metal,.08);cylinder(root,.16,.16,1.8,1.55,1.42,0,metal,24,'x');box(root,.5,.95,.4,-.65,.85,0,m,.08);box(root,.55,.22,.45,.35,1.1,0,m,.05)}
  else{sphere(root,0,1.4,0,1.25,1.25,1.25,m,40);for(let i=0;i<8;i++){const a=i*Math.PI/4;const s=box(root,.45,.45,.45,Math.cos(a)*1.1,1.4+Math.sin(a)*.5,Math.sin(a)*1.1,metal,.08);s.rotation.y=a}}}
 function classify(prompt){const p=prompt.toLowerCase();if(/dragon|creature|monster|dinosaur|animal/.test(p))return'dragon';if(/city|town|skyline|neighborhood|buildings/.test(p))return'city';if(/car|lowrider|monster truck|pickup|vehicle|truck|sedan|mustang|chevrolet|cadillac|el camino|beetle/.test(p))return'vehicle';if(/sword|blade|katana/.test(p))return'sword';return'object'}
-function colorFromPrompt(p){const s=p.toLowerCase();for(const [k,v] of Object.entries({red:'#b8323c',blue:'#2466bd',black:'#171b24',white:'#e5e7eb',green:'#347d58',purple:'#7042a0',pink:'#d96b9d',gold:'#b99139',orange:'#d76b28',silver:'#aeb8c4'}))if(s.includes(k))return v;return'#4f83b9'}
+function colorFromPrompt(p){const s=p.toLowerCase();const colors=[['candy apple red','#c82032'],['pearl white','#f2eee4'],['midnight blue','#142c59'],['royal blue','#2454b8'],['lime green','#83b735'],['forest green','#245c42'],['metallic purple','#673c9c'],['hot pink','#e54d9b'],['rose gold','#b87968'],['gunmetal','#555d68'],['silver','#b8c3ce'],['chrome','#dce6ef'],['gold','#c49a37'],['copper','#b86a3c'],['teal','#28a99f'],['orange','#df742d'],['purple','#7042a0'],['pink','#d96b9d'],['green','#347d58'],['blue','#2466bd'],['red','#b8323c'],['white','#e5e7eb'],['black','#242a34']];for(const [k,v] of colors)if(s.includes(k))return v;return'#c46b42'}
 function createEgg(){const egg=new THREE.Group();egg.name='Formation seed';const shell=mesh(new THREE.SphereGeometry(1,48,32),material('#050609',.68,.19),egg,0,0,0);shell.scale.set(.55,.82,.55);shell.rotation.z=-.13;const rim=mesh(new THREE.TorusGeometry(.5,.018,8,48),material('#3a526d',.85,.24),egg,0,-.35,0);rim.rotation.x=Math.PI/2;scene.add(egg);return egg}
-function makeSpec(){const prompt=$('prompt').value.trim();if(!prompt){toast('Describe what you want to build first.');return null}const project=$('projectName').value.trim()||'Untitled';$('projectName').value=project;$('projectLabel').textContent=project.toUpperCase();const kind=classify(prompt);return{schema:'3d-model-document/v1',projectName:project,prompt,mode:activeMode,kind,color:colorFromPrompt(prompt),createdAt:new Date().toISOString(),construction:{engine:'Three.js procedural geometry',detail:'high',separateComponents:true,previewAnimationOnly:true}}}
+function makeSpec(){const prompt=$('prompt').value.trim();if(!prompt){toast('Describe what you want to build first.');return null}const project=$('projectName').value.trim()||'Untitled';$('projectName').value=project;$('projectLabel').textContent=project.toUpperCase();const kind=classify(prompt);return{schema:'3d-model-document/v1',projectName:project,prompt,mode:activeMode,kind,color:colorFromPrompt(prompt),createdAt:new Date().toISOString(),construction:{engine:'Three.js procedural geometry',detail:'high',surfaceDetail:'fine',materialPalette:'prompt-aware full-color materials',separateComponents:true,previewAnimationOnly:true,agentInstructions:'Preserve the requested silhouette and proportions. Use a distinct material palette for every major component. Add fine geometry for seams, trim, fasteners, surface patterns, labels, realistic glass, rubber, metal, fabric, skin and small functional details. Avoid monochrome or untextured placeholder geometry. Do not replace detailed components with low-poly primitives.'}}}
 function clearModel(){if(modelRoot){scene.remove(modelRoot);modelRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m.map)m.map.dispose();m.dispose()}}})}modelRoot=null;previewAction=null}
 function frameObject(obj){const b=new THREE.Box3().setFromObject(obj),size=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z,2);controls.target.copy(center);camera.position.set(center.x+max*1.45,center.y+max*.9,center.z+max*1.8);camera.near=Math.max(.01,max/1000);camera.far=max*30+100;camera.updateProjectionMatrix();controls.maxDistance=max*8;controls.minDistance=max*.12;controls.update()}
 function animateFormation(spec){if(forming)return;forming=true;clearModel();setStatus('FORMING MODEL');$('modelInfo').textContent=spec.projectName+' · '+spec.kind.toUpperCase();$('progressWrap').style.display='block';$('progress').style.width='0%';const egg=createEgg();const root=new THREE.Group();root.name=spec.projectName;modelRoot=root;scene.add(root);
