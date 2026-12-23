@@ -31,3 +31,9 @@ Serve the repository root as a static website. Open `index.html` in a modern bro
 - Standalone HTML viewer: embeds the constructed scene for independent preview.
 
 Preview-only animations are intentionally separate from exported static model geometry.
+
+## TRELLIS GPU inference backend
+
+A real Microsoft TRELLIS text-to-3D API implementation now lives in [trellis-backend](trellis-backend/README.md). It loads the official `microsoft/TRELLIS-text-xlarge` checkpoint on a CUDA GPU and exposes a GLB-producing text generation endpoint. The iPhone browser is intended to be the client; inference runs remotely.
+
+**Deployment boundary:** the backend source is present, but it is not yet deployed or connected to the browser studio. A compatible remote NVIDIA GPU host must install the official TRELLIS runtime, download model weights, and run the API before real AI generation can work. The current browser-side procedural builders remain available until that connection is completed. Do not describe the studio as having live TRELLIS generation yet.
