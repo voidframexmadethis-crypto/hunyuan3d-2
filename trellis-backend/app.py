@@ -39,6 +39,7 @@ app.add_middleware(
 )
 
 _pipeline = None
+_pipeline_error = None
 _generation_lock = threading.Lock()
 
 
@@ -51,17 +52,26 @@ class TextGenerationRequest(BaseModel):
 
 @app.on_event("startup")
 def load_model():
-    global _pipeline
+    global _pipeline, _pipeline_error
+    # The engine bridge must remain usable on CPU-only hosts. TRELLIS is optional
+    # and reports its own unavailable state when no compatible GPU is present.
     if not torch.cuda.is_available():
-        raise RuntimeError("TRELLIS requires a CUDA-capable NVIDIA GPU. CPU mode is not supported.")
-    _pipeline = TrellisTextTo3DPipeline.from_pretrained(MODEL_ID)
-    _pipeline.cuda()
+        _pipeline_error = "TRELLIS requires a CUDA-capable NVIDIA GPU; other installed engines remain available."
+        return
+    try:
+        _pipeline = TrellisTextTo3DPipeline.from_pretrained(MODEL_ID)
+        _pipeline.cuda()
+        _pipeline_error = None
+    except Exception as exc:
+        _pipeline = None
+        _pipeline_error = f"TRELLIS failed to initialize: {type(exc).__name__}: {exc}"
 
 
 @app.get("/health")
 def health():
     return {
-        "status": "ready" if _pipeline is not None else "loading",
+        "status": "ready" if _pipeline is not None else "unavailable",
+        "detail": _pipeline_error,
         "engine": "Microsoft TRELLIS",
         "model": MODEL_ID,
         "cuda": torch.cuda.is_available(),
