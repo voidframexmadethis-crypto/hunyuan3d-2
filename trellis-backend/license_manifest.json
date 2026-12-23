@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0",
+  "policy": "free-software-only",
+  "generated": "2026-12-23",
+  "rules": [
+    "No paid, subscription, trial-only, or proprietary application is included in the active Foundry engine registry.",
+    "Free-software status does not remove license obligations. Preserve notices and comply with source-offer and copyleft terms where applicable.",
+    "Package-level and dependency-level licenses must be checked for the exact distro build before redistributing a Foundry image.",
+    "Third-party plugins, fonts, brushes, textures, models, and generated asset libraries have separate terms and are not covered by the application license."
+  ],
+  "engines": [
+    {
+      "id": "blender",
+      "license": "GPL-3.0-or-later",
+      "commercial_use": true,
+      "redistribution": "yes_with_GPL_compliance",
+      "binary_redistribution": "yes_with_license_and_corresponding_source_obligations",
+      "install": "apt_package",
+      "adapter": "partial"
+    },
+    {
+      "id": "freecad",
+      "license": "LGPL-2.0-or-later (verify bundled components)",
+      "commercial_use": true,
+      "redistribution": "yes_with_LGPL_and_component_compliance",
+      "binary_redistribution": "yes_with_notices_and_applicable_source_or_relinking_obligations",
+      "install": "apt_package",
+      "adapter": "partial"
+    },
+    {
+      "id": "openscad",
+      "license": "GPL-2.0-or-later",
+      "commercial_use": true,
+      "redistribution": "yes_with_GPL_compliance",
+      "binary_redistribution": "yes_with_license_and_corresponding_source_obligations",
+      "install": "apt_package",
+      "adapter": "partial"
+    },
+    {
+      "id": "meshlab",
+      "license": "GPL-3.0-or-later (verify package build and bundled libraries)",
+      "commercial_use": true,
+      "redistribution": "yes_with_GPL_and_dependency_compliance",
+      "binary_redistribution": "conditional_on_dependency_audit",
+      "install": "apt_package",
+      "adapter": "planned"
+    },
+    {
+      "id": "assimp",
+      "license": "BSD-3-Clause",
+      "commercial_use": true,
+      "redistribution": "yes_with_notice_and_license_conditions",
+      "binary_redistribution": "yes_with_required_notices",
+      "install": "apt_package",
+      "adapter": "planned"
+    },
+    {
+      "id": "openimageio",
+      "license": "Apache-2.0 for project code; audit third-party dependencies",
+      "commercial_use": true,
+      "redistribution": "yes_with_Apache_notices_and_dependency_compliance",
+      "binary_redistribution": "conditional_on_dependency_audit",
+      "install": "apt_package",
+      "adapter": "planned"
+    },
+    {
+      "id": "imagemagick",
+      "license": "ImageMagick License; check exact build and delegates",
+      "commercial_use": true,
+      "redistribution": "yes_with_license_and_notice_conditions",
+      "binary_redistribution": "conditional_on_delegate_audit",
+      "install": "apt_package",
+      "adapter": "planned"
+    },
+    {
+      "id": "ffmpeg",
+      "license": "LGPL or GPL depending on build configuration and linked libraries",
+      "commercial_use": true,
+      "redistribution": "conditional_on_exact_build_configuration",
+      "binary_redistribution": "conditional_on_exact_build_configuration_and_corresponding_source_obligations",
+      "install": "apt_package",
+      "adapter": "partial",
+      "verification": "Do not advertise the container FFmpeg binary as LGPL-only until the actual Debian package build configuration and linked libraries are audited."
+    },
+    {
+      "id": "gltf_transform",
+      "license": "MIT (verify exact package release and dependencies)",
+      "commercial_use": true,
+      "redistribution": "yes_with_license_notice",
+      "binary_redistribution": "yes_with_notice_and_dependency_compliance",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "openusd",
+      "license": "Apache-2.0 (verify exact distribution and dependencies)",
+      "commercial_use": true,
+      "redistribution": "yes_with_Apache_notices_and_dependency_compliance",
+      "binary_redistribution": "conditional_on_dependency_audit",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "inkscape",
+      "license": "GPL-2.0-or-later",
+      "commercial_use": true,
+      "redistribution": "yes_with_GPL_compliance",
+      "binary_redistribution": "yes_with_license_and_corresponding_source_obligations",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "gimp",
+      "license": "GPL-3.0-or-later",
+      "commercial_use": true,
+      "redistribution": "yes_with_GPL_compliance",
+      "binary_redistribution": "yes_with_license_and_corresponding_source_obligations",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "krita",
+      "license": "GPL-3.0-or-later",
+      "commercial_use": true,
+      "redistribution": "yes_with_GPL_compliance",
+      "binary_redistribution": "yes_with_license_and_corresponding_source_obligations",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "povray",
+      "license": "AGPL-3.0",
+      "commercial_use": true,
+      "redistribution": "yes_with_AGPL_compliance",
+      "binary_redistribution": "yes_with_license_and_corresponding_source_obligations",
+      "install": "apt_package",
+      "adapter": "planned"
+    },
+    {
+      "id": "instant_meshes",
+      "license": "BSD-3-Clause",
+      "commercial_use": true,
+      "redistribution": "yes_with_notice_and_license_conditions",
+      "binary_redistribution": "yes_with_required_notices",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    }
+  ],
+  "excluded": [
+    {
+      "id": "houdini",
+      "reason": "Proprietary paid or restricted editions; excluded."
+    },
+    {
+      "id": "maya",
+      "reason": "Proprietary subscription software; excluded."
+    },
+    {
+      "id": "unreal",
+      "reason": "Source-available under Epic terms, not a free/open-source engine; excluded by the user's free-software-only policy."
+    },
+    {
+      "id": "3dsmax",
+      "reason": "Proprietary subscription software; excluded."
+    },
+    {
+      "id": "cinema4d",
+      "reason": "Proprietary subscription software; excluded."
+    },
+    {
+      "id": "zbrush",
+      "reason": "Proprietary software; excluded."
+    },
+    {
+      "id": "substance_painter",
+      "reason": "Proprietary subscription software; excluded."
+    },
+    {
+      "id": "substance_designer",
+      "reason": "Proprietary subscription software; excluded."
+    },
+    {
+      "id": "marvelous_designer",
+      "reason": "Proprietary paid software; excluded."
+    },
+    {
+      "id": "rizomuv",
+      "reason": "Proprietary paid software; excluded."
+    },
+    {
+      "id": "topogun",
+      "reason": "Proprietary paid software; excluded."
+    },
+    {
+      "id": "speedtree",
+      "reason": "Proprietary paid software; excluded."
+    },
+    {
+      "id": "arnold",
+      "reason": "Proprietary paid renderer; excluded."
+    },
+    {
+      "id": "renderman",
+      "reason": "Commercial terms / restricted free tier; excluded."
+    },
+    {
+      "id": "redshift",
+      "reason": "Proprietary paid renderer; excluded."
+    },
+    {
+      "id": "marmoset",
+      "reason": "Proprietary paid software; excluded."
+    }
+  ]
+}
