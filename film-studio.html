@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>Foundry Film Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#111a28;--line:#2a3b52;--text:#f2f6ff;--muted:#9aabc0;--cyan:#67e8f9;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#172641 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:24px clamp(16px,4vw,44px);border-bottom:1px solid var(--line);background:#080b12dd;position:sticky;top:0;z-index:4;backdrop-filter:blur(16px)}
+.brand{font-size:13px;font-weight:900;letter-spacing:.18em;color:var(--cyan)}h1{font-size:clamp(27px,5vw,46px);line-height:1.08;margin:10px 0 7px}p{color:var(--muted);margin:0}
+main{max-width:1100px;margin:auto;padding:24px clamp(14px,4vw,40px) 70px;display:grid;gap:18px}
+.card{background:linear-gradient(145deg,#121d2c,#0d1420);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 48px #0004}
+h2{font-size:19px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:7px;margin:10px 0}.field label,.small-label{font-size:13px;font-weight:750;color:#d9e6f5}
+input,select,textarea{width:100%;background:#09111d;border:1px solid #344a65;border-radius:11px;color:var(--text);font:inherit;padding:13px;min-height:48px}textarea{min-height:90px;resize:vertical}
+button{border:1px solid #3b5b79;border-radius:12px;background:#162b40;color:#eaf8ff;padding:13px 16px;min-height:48px;font:700 15px system-ui;cursor:pointer}
+button.primary{background:linear-gradient(100deg,#0e7490,#5b4acb);border-color:#76dff1;color:white}
+button.secondary{background:#101b2a}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.scene{border:1px solid #30445e;border-radius:14px;padding:14px;margin-top:14px;background:#0b1421}
+.scene-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.scene-head input{flex:1}.shot{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;margin-top:9px;align-items:center}.shot input{min-width:0}
+.note{font-size:13px;color:var(--muted);margin-top:10px}.status{padding:12px 14px;border-radius:12px;background:#0a1522;border:1px solid var(--line);color:#c8f6ff}
+#result{display:none}#result pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f19;padding:14px;border-radius:12px;color:#c9d7e8;font-size:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{font-size:12px;border:1px solid #38516c;border-radius:99px;padding:5px 10px;color:#d9e8fa}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.shot{grid-template-columns:minmax(0,1fr) 90px}.shot button{grid-column:1/-1}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header><div class="brand">THE FOUNDRY · PRODUCTION DIVISION</div><h1>Film Studio</h1><p>Build a scene-by-scene feature-film production plan.</p></header>
+<main>
+<section class="card">
+<h2>Production setup</h2>
+<div class="grid">
+<div class="field"><label for="title">Film title</label><input id="title" maxlength="160" value="Untitled Feature Film"></div>
+<div class="field"><label for="fps">Frame rate</label><select id="fps"><option value="24">24 FPS · Cinema</option><option value="25">25 FPS</option><option value="30">30 FPS</option><option value="48">48 FPS</option><option value="60">60 FPS</option></select></div>
+<div class="field"><label for="resolution">Master resolution</label><select id="resolution"><option>1920x1080</option><option>2560x1440</option><option>3840x2160</option><option>1280x720</option></select></div>
+<div class="field"><label>Production target</label><div class="status">Feature-length ready · up to 3 hours</div></div>
+</div>
+<p class="note">This planner records shots and frame ranges. It does not invent a screenplay or render footage; AI screenplay generation and live render workers are separate integrations still to be built.</p>
+</section>
+<section class="card">
+<div class="scene-head"><h2>Scenes and shots</h2><button class="secondary" id="addScene">＋ Add scene</button></div>
+<div id="scenes"></div>
+<div class="actions"><button class="primary" id="create">Create production plan</button></div>
+<div id="status" class="note" role="status" aria-live="polite">Ready. Add your first scene and shots.</div>
+</section>
+<section class="card" id="result">
+<h2>Production manifest created</h2><div class="pills" id="summary"></div>
+<p class="note" id="projectId"></p>
+<pre id="manifest"></pre>
+</section>
+<section class="card">
+<h2>Production engine stack</h2>
+<div class="pills"><span class="pill">Blender · open-source DCC</span><span class="pill">Houdini · licensed VFX worker</span><span class="pill">Maya · licensed animation worker</span><span class="pill">OpenUSD · scene interchange</span><span class="pill">OpenEXR · frame masters</span><span class="pill">FFmpeg · final assembly</span></div>
+<p class="note" id="engineStatus">Checking the API host for installed software…</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let sceneCount=0;
+function addShot(target){
+ const row=document.createElement('div');row.className='shot';
+ const desc=document.createElement('input');desc.placeholder='Describe the shot, camera, action and look';desc.setAttribute('aria-label','Shot description');desc.maxLength=4000;
+ const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='1800';duration.value='5';duration.setAttribute('aria-label','Shot duration in seconds');
+ const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove';remove.addEventListener('click',()=>row.remove());
+ row.append(desc,duration,remove);target.appendChild(row);
+}
+function addScene(){
+ sceneCount++;
+ const card=document.createElement('div');card.className='scene';
+ const head=document.createElement('div');head.className='scene-head';
+ const name=document.createElement('input');name.value='Scene '+sceneCount;name.maxLength=160;name.setAttribute('aria-label','Scene title');
+ const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove scene';remove.addEventListener('click',()=>card.remove());
+ head.append(name,remove);
+ const shots=document.createElement('div');shots.className='shots';
+ const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='＋ Add shot';add.style.marginTop='10px';add.addEventListener('click',()=>addShot(shots));
+ card.append(head,shots,add);$('scenes').appendChild(card);addShot(shots);
+}
+$('addScene').addEventListener('click',addScene);
+$('create').addEventListener('click',async()=>{
+ const scenes=Array.from(document.querySelectorAll('.scene')).map(card=>({
+  title:card.querySelector('.scene-head input').value.trim(),
+  shots:Array.from(card.querySelectorAll('.shot')).map(row=>({
+   description:row.querySelector('input[type=text],input:not([type])').value.trim(),
+   duration_seconds:Number(row.querySelector('input[type=number]').value),
+   engine:'blender',quality:'preview'
+  }))
+ }));
+ const button=$('create');button.disabled=true;$('status').textContent='Building frame ranges and resumable render chunks…';
+ try{
+  const response=await fetch('/film/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('title').value.trim(),fps:Number($('fps').value),resolution:$('resolution').value,scenes})});
+  const data=await response.json();if(!response.ok)throw new Error(data.detail||'Could not create production plan.');
+  $('result').style.display='block';
+  $('summary').innerHTML='';
+  [['Runtime',Math.floor(data.duration_seconds/60)+' min'],['Frames',data.total_frames.toLocaleString()],['Render chunks',data.render_queue.total_chunks.toLocaleString()],['Frame rate',data.fps+' FPS']].forEach(item=>{const span=document.createElement('span');span.className='pill';span.textContent=item[0]+': '+item[1];$('summary').appendChild(span)});
+  $('projectId').textContent='Project ID: '+data.project_id;
+  $('manifest').textContent=JSON.stringify(data,null,2);
+  $('status').textContent='Production plan saved. Rendering has not started.';
+  $('result').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(error){$('status').textContent=error.message}
+ finally{button.disabled=false}
+});
+async function checkEngines(){
+ try{const r=await fetch('/film/capabilities');const d=await r.json();const found=(d.engines||[]).filter(e=>e.status==='available').map(e=>e.label);$('engineStatus').textContent=found.length?'Detected on this server: '+found.join(', ')+'. Render-worker orchestration is not configured yet.':'No desktop render engines detected on this API host. The container image includes Blender and FFmpeg after deployment.'}
+ catch(e){$('engineStatus').textContent='Engine inventory unavailable until the Film Studio API is running.'}
+}
+addScene();checkEngines();
+</script>
+</body>
+</html>
