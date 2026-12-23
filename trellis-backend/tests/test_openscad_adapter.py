@@ -31,7 +31,7 @@ class OpenScadAdapterTests(unittest.TestCase):
 
     def test_rejects_unknown_primitive(self):
         with self.assertRaisesRegex(ValueError, "Unsupported"):
-            build_scad({"objects": [{"type": "script injection"}]})
+            build_scad({"objects": [{"type": "script injection", "location": [0, 0, 0], "dimensions": [1, 1, 1], "color": "#ffffff"}]})
 
 
 if __name__ == "__main__":
