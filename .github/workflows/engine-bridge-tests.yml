@@ -24,7 +24,7 @@ jobs:
           python-version: "3.11"
       - name: Compile backend modules
         working-directory: trellis-backend
-        run: python -m compileall -q app.py engine_runtime.py blender_adapter.py
+        run: python -m compileall -q app.py engine_runtime.py blender_adapter.py openscad_adapter.py
       - name: Run engine bridge unit tests
         working-directory: trellis-backend
         run: python -m unittest discover -s tests -v
