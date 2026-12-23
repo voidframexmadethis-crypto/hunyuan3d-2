@@ -24,13 +24,9 @@ It does **not** download desktop applications, install operating systems package
 | GIMP / Krita | Raster editing, painting and texture authoring | Open source |
 | POV-Ray | Scripted ray-traced rendering | Open source |
 | Instant Meshes | Automatic quad remeshing / retopology | Open source |
-| Houdini | Procedural VFX, particles, fluids and destruction | Commercial / edition-specific |
-| Maya | Character rigging, animation and production workflows | Commercial |
-| 3ds Max | Hard-surface modeling and architectural visualization | Commercial |
-| Cinema 4D | Motion graphics, procedural modeling and rendering | Commercial |
-| ZBrush | High-resolution digital sculpting | Commercial |
+| Paid/proprietary applications | Not part of Foundry's supported engine set | Excluded by the free-software-only policy |
 
-The registry is intentionally explicit: listing an engine means the bridge knows how to identify and route toward it, not that the software is bundled or installed.
+The active registry contains free/open-source tools only. Paid, proprietary, subscription-only and trial-restricted applications are excluded from discovery, recommendations, installation and production routing.
 
 ## Run the full TRELLIS studio and GPU API on one origin
 
@@ -45,11 +41,12 @@ pip install -r requirements.txt
 uvicorn engine_app:app --host 0.0.0.0 --port 7861
 ```
 
-This starts the Foundry studio and engine bridge on the same origin, so the studio's Engine Status control can query `/engines` without a separate browser endpoint setting. It runs independently of the TRELLIS GPU service. It detects only software installed on that API host; it does not install desktop applications or provide proprietary licenses.
+This starts the Foundry studio and engine bridge on the same origin, so the studio's Engine Status control can query `/engines` without a separate browser endpoint setting. It runs independently of the TRELLIS GPU service. It detects only supported free-software tools installed on that API host; it does not install desktop applications or download model weights.
 
 ## API
 
-- `GET /engines` — detect installed engines and report license-check state.
+- `GET /engines` — detect installed free-software engines and report integration status.
+- `GET /engines/licenses` — return the free-only policy and license/redistribution notes.
 - `POST /engines/recommend` — recommend only detected engines for requested capability IDs.
 - `POST /engines/blender/generate` — build a bounded, validated primitive assembly in an installed Blender background process and return a GLB.
 - `POST /engines/openscad/generate` — compile a bounded cube/sphere/cylinder assembly with installed OpenSCAD and return an STL.
@@ -71,13 +68,8 @@ The bridge checks executable names on the API host's PATH and optional executabl
 - `FREECAD_EXECUTABLE`
 - `OPENSCAD_EXECUTABLE`
 - `MESHLAB_EXECUTABLE`
-- `HOUDINI_EXECUTABLE` / `HYTHON_EXECUTABLE`
-- `MAYA_EXECUTABLE` / `MAYAPY_EXECUTABLE`
-- `THREEDS_MAX_EXECUTABLE`
-- `CINEMA4D_EXECUTABLE`
-- `ZBRUSH_EXECUTABLE`
 
-No paths or license secrets are written back to the browser. Commercial license validity is never inferred from executable presence.
+No paths or license secrets are written back to the browser. Paid/proprietary applications are not detected or integrated.
 
 ## Implemented adapter
 
@@ -87,9 +79,9 @@ Blender now has a first declarative batch adapter. The API accepts up to 80 allo
 
 The TRELLIS API now includes an image-conditioned generation endpoint based on the official `TrellisImageTo3DPipeline`. It validates one to four uploaded reference views, their file types, byte sizes and pixel dimensions, uses TRELLIS multi-view inference when multiple angles are supplied, and generates a textured GLB, and serializes GPU jobs. Text and image pipelines are switched one at a time to avoid trying to keep both large model families resident in VRAM. This endpoint requires a deployed CUDA-capable GPU service; the browser upload control alone does not make image generation available on a static-only host.
 
-## Expanded binary discovery inventory
+## Free-software-only binary discovery inventory
 
-The read-only engine registry now detects 20 desktop engines and supporting production tools, including Assimp, glTF Transform, OpenUSD utilities, OpenImageIO, FFmpeg, ImageMagick, Inkscape, GIMP, Krita, POV-Ray and Instant Meshes. Detection means only that an executable is on the API host PATH or explicitly supplied to the host process. It does not download, install, activate or license software. Most newly catalogued utilities currently have discovery metadata rather than a dedicated generation adapter.
+The active read-only registry detects only free/open-source tools, including Blender, FreeCAD, OpenSCAD, MeshLab, Assimp, glTF Transform, OpenUSD utilities, OpenImageIO, FFmpeg, ImageMagick, Inkscape, GIMP, Krita, POV-Ray and Instant Meshes. Detection means only that an executable is on the API host PATH. It does not prove an adapter exists. Per-engine license obligations and packaging caveats are documented in `license_manifest.json` and exposed at `/engines/licenses`.
 
 ## Implemented OpenSCAD adapter
 
@@ -102,7 +94,7 @@ FreeCAD now has a macro-based parametric solid adapter. It accepts bounded box, 
 ## Next adapter stages
 
 1. MeshLab: run validated mesh cleanup filters.
-4. Houdini/Maya/3ds Max/Cinema 4D/ZBrush: enable only after a compatible runtime and license are confirmed.
+4. Keep the active engine set free/open-source only; do not add proprietary applications to the production registry.
 
 The next stage must use structured job specifications, isolated working directories, timeouts, output validation and resource limits. Never expose an arbitrary shell or Python execution endpoint to the public browser.
 
