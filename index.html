@@ -420,6 +420,20 @@ function ball(g,x,y,z,sx,sy,sz,m,n=3){const o=new THREE.Mesh(new THREE.SphereGeo
 function cyl(g,r1,r2,h,x,y,z,m,n=12,rx=0,rz=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;g.add(o);return o}
 function link(g,a,b,r,m){const v1=new THREE.Vector3(...a),v2=new THREE.Vector3(...b),d=v2.clone().sub(v1);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),7),m);o.position.copy(v1.add(v2).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o)}
 function colorFromPrompt(p){if(/red|crimson|fire/i.test(p))return 0xc83b36;if(/blue|ocean|ice/i.test(p))return 0x287fc1;if(/green|snake|forest/i.test(p))return 0x3b9b65;if(/gold|yellow/i.test(p))return 0xc99b32;if(/purple|violet/i.test(p))return 0x8156bd;if(/pink/i.test(p))return 0xd45e9d;if(/black|dark/i.test(p))return 0x202a39;return 0x6e91b7}
+/* Shared creation brief interpreter: preserve explicit user requirements before any generator runs. */
+function parseCreationBrief(raw){
+ const text=String(raw||'').trim(),lower=text.toLowerCase();
+ const numberWords={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+ const quantity=(patterns)=>{for(const pattern of patterns){const m=lower.match(pattern);if(m){const token=m[1];return Number(token)||numberWords[token]||null}}return null};
+ const manufacturerMap=[['bolliger & mabillard','b-and-m'],['b&m','b-and-m'],['intamin','intamin'],['rocky mountain construction','rmc'],['rocky mountain','rmc'],['rmc','rmc'],['vekoma','vekoma'],['mack rides','mack'],['mack','mack'],['gerstlauer','gerstlauer'],['premier rides','premier'],['s&s','s-and-s'],['gravity group','gravity-group'],['gci','gci'],['maurer','maurer'],['zierer','zierer'],['zamperla','zamperla'],['chance rides','chance'],['arrow dynamics','arrow'],['schwarzkopf','schwarzkopf']];
+ const maker=manufacturerMap.find(([name])=>lower.includes(name));
+ const sceneHeadings=text.split(/\n+/).map(x=>x.trim()).filter(x=>/^(INT\.|EXT\.|INT\/EXT\.|SCENE\s+\d+)/i.test(x));
+ const dialogue=text.split(/\n+/).map(x=>x.trim()).filter(x=>/^[A-Z][A-Z0-9 _.'-]{1,35}(?:\s*\([^)]*\))?\s*:\s*.+$/.test(x));
+ const inversionCount=quantity([/(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:inversions?|loops?|rolls?)/,/(?:inversions?|loops?)\s*(?:x|×|:)?\s*(\d+)/]);
+ const wheelCount=quantity([/(\d+|one|two|three|four|five|six|seven|eight)\s+wheels?/]);
+ const runtime=quantity([/(\d+)\s*(?:minute|min)\s+(?:movie|film|runtime)/]);
+ return {raw:text,lower,manufacturer:maker?maker[1]:null,manufacturerProfile:maker?maker[1]:null,inversionCount,wheelCount,runtime,sceneHeadings,dialogue,materials:['steel','wood','hybrid','aluminum','carbon fiber','chrome','glass','concrete'].filter(x=>lower.includes(x)),styles:['photorealistic','realistic','cinematic','stylized','cartoon','low-poly','blender'].filter(x=>lower.includes(x)),hasExplicitRequirements:!!(maker||inversionCount||wheelCount||sceneHeadings.length||dialogue.length)};
+}
 function detectKind(p,choice){if(choice&&choice!=='auto')return choice;const s=p.toLowerCase();if(/roller coaster|rollercoaster|theme park|inversion|looping coaster/.test(s))return 'coaster';if(/monster truck|truck|car|vehicle|bus|motorcycle|bike|boat|airplane|plane|train/.test(s))return 'vehicle';if(/dragon|snake|serpent|monster|creature|dinosaur|animal|character|robot|alien|person/.test(s))return 'creature';if(/building|skyscraper|house|castle|tower|stadium|warehouse|hangar|bridge/.test(s))return 'building';if(/landscape|environment|island|forest|mountain|city|world|terrain|desert|ocean|beach/.test(s))return 'environment';return 'object'}
 function buildVehicle(g,p,n,m){
  const monster=/monster truck|monster-truck|huge tires|big tires|crush/i.test(p),dark=mm(0x172333,.65,.32),glass=mm(0x6dc8e0,.4,.2),rubber=mm(0x11151b,.05,.86),chrome=mm(0xbac9d8,.85,.22),accent=mm(/snake|serpent/i.test(p)?0x49a75d:/fire|flame/i.test(p)?0xd75b27:0xe5b64e,.45,.3);
@@ -596,14 +610,24 @@ document.getElementById('movieAssembleExport').addEventListener('click',assemble
 function buildMovieStoryboard(){
  const idea=document.getElementById('moviePrompt').value.trim();if(idea.length<8){toast('Add a little more of your movie idea first.');return}
  const genre=document.getElementById('movieGenre').value,runtime=Number(document.getElementById('movieRuntime').value),include=document.getElementById('includeCurrentAsset').checked;
- const totalShots=Math.max(8,Math.min(36,Math.ceil(runtime/5)));const beats=['Opening image and world introduction','Meet the main characters','The discovery that changes everything','The first major challenge','A surprising ally or new clue','The stakes rise and the world expands','A major action or set-piece sequence','A quiet character moment','The turning point','The final confrontation','The aftermath and emotional payoff','Closing image and credits'];
- const list=[];for(let i=0;i<totalShots;i++){const beat=beats[i%beats.length];const minute=Math.floor(i*runtime/totalShots);list.push('Scene '+String(i+1).padStart(2,'0')+' · '+String(minute).padStart(2,'0')+':00 · '+beat+(include&&i===Math.floor(totalShots*.45)?' [YOUR 3D MODEL: MARKED FOR INCLUSION]':''));}
- if(include&&!list.some(x=>x.includes('[YOUR 3D MODEL')))list.splice(Math.floor(list.length/2),0,'Featured scene · YOUR CURRENT 3D MODEL: MARKED FOR INCLUSION');
- const assetLine=include?'Current 3D creation: YES — marked for inclusion in the production plan.':'Current 3D creation: NO — excluded by user choice.';
- storyboardText='3D STUDIO — MOVIE STORYBOARD\nGenre: '+genre+'\nTarget runtime: '+runtime+' minutes\nStory idea: '+idea+'\n'+assetLine+'\n\n'+list.join('\n')+'\n\nProduction note: storyboard plan only; model compositing into rendered movie scenes, AI-generated scenes, dialogue, voice, music, long-form rendering and automatic assembly are not yet implemented.';
+ const intent=parseCreationBrief(idea+'\n'+document.getElementById('movieScript').value+'\n'+document.getElementById('movieCast').value+'\n'+document.getElementById('movieLocations').value);
+ const screenplayScenes=intent.sceneHeadings;
+ const dialogueRoles=[...new Set(intent.dialogue.map(line=>(line.match(/^([A-Z][A-Z0-9 _.'-]{1,35})/)||[])[1]).filter(Boolean))];
+ const beats=['Opening cinematic image — establish location, atmosphere and visual tone','Character introduction — reveal the lead through action','Inciting incident — the event that launches the story','First response — show the character making a consequential choice','Escalation — introduce a new obstacle and visual set-piece','Character interaction — build relationships through dialogue','Midpoint reveal — change the audience understanding','Rising action — increase scale, urgency and consequences','Quiet emotional beat — give the characters room to react','Crisis — force a difficult decision','Climax — resolve the central conflict through action','Resolution — show the consequences and final image'];
+ const totalShots=Math.max(8,Math.min(36,Math.ceil(runtime/5),screenplayScenes.length?screenplayScenes.length:36));
+ const list=[];
+ for(let i=0;i<totalShots;i++){
+  const minute=Math.floor(i*runtime/totalShots),heading=screenplayScenes[i];
+  const beat=heading?'SCREENPLAY: '+heading:beats[Math.min(beats.length-1,Math.floor(i*beats.length/totalShots))];
+  list.push('Scene '+String(i+1).padStart(2,'0')+' · '+String(minute).padStart(2,'0')+':00 · '+beat+(include&&i===Math.floor(totalShots*.45)?' [CURRENT 3D ASSET: INCLUDE IN SCENE PLAN]':''));
+ }
+ if(include&&!list.some(x=>x.includes('[CURRENT 3D ASSET')))list.splice(Math.floor(list.length/2),0,'Featured scene · CURRENT 3D ASSET: INCLUDE IN SCENE PLAN');
+ const assetLine=include?'Current 3D creation: included in the production plan.':'Current 3D creation: excluded by user choice.';
+ const roleLine=dialogueRoles.length?'Detected screenplay roles: '+dialogueRoles.join(', '):'Screenplay roles: none detected yet.';
+ storyboardText='3D STUDIO — CINEMATIC PRODUCTION PLAN\nGenre: '+genre+'\nTarget runtime: '+runtime+' minutes\nStory idea: '+idea+'\n'+assetLine+'\n'+roleLine+'\n\n'+list.join('\n')+'\n\nProduction truth: this is a structured pre-production plan. Finished animated scenes, character performance, facial animation/lip-sync, compositing and long-form movie rendering require the separate production/render pipeline; this plan does not claim those renders have been created.';
  document.getElementById('storyboardList').innerHTML=list.map(x=>'<li>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</li>').join('');
- document.querySelector('#storyboard > p').textContent=runtime+'-minute '+genre+' plan · '+totalShots+' planned scenes. '+assetLine;
- toast('Your movie storyboard is ready.');
+ document.querySelector('#storyboard > p').textContent=runtime+'-minute '+genre+' plan · '+list.length+' planned scenes · '+dialogueRoles.length+' detected speaking roles. '+assetLine;
+ toast('Your cinematic production plan is ready.');
 }
 document.getElementById('buildStoryboard').onclick=buildMovieStoryboard;
 document.getElementById('downloadStoryboard').onclick=()=>{if(!storyboardText){toast('Build your storyboard first.');return}download(new Blob([storyboardText],{type:'text/plain;charset=utf-8'}),'movie-storyboard.txt');toast('Storyboard saved.')};
@@ -1074,22 +1098,25 @@ document.getElementById('cameraMode').onchange=e=>{cameraMode=e.target.value;if(
 const entry=document.getElementById('promptEntry'),entryPrompt=document.getElementById('prompt'),entryStatus=document.getElementById('entryStatus');
 function autoCreateFromPrompt(){
  const brief=entryPrompt.value.trim();if(brief.length<8){entryStatus.textContent='Add a little more detail and your studio will open automatically.';return}
- entryStatus.textContent='Preparing your 3D studio…';
- const lower=brief.toLowerCase();
- const makers=[['b&m','b-and-m'],['bolliger','b-and-m'],['intamin','intamin'],['rmc','rmc'],['rocky mountain','rmc'],['vekoma','vekoma'],['mack','mack'],['gerstlauer','gerstlauer'],['premier','premier'],['s&s','s-and-s'],['gci','gci'],['gravity group','gravity-group'],['maurer','maurer'],['zierer','zierer'],['zamperla','zamperla'],['chance','chance'],['arrow','arrow'],['schwarzkopf','schwarzkopf']];
- const found=makers.find(([word])=>lower.includes(word));document.getElementById('manufacturer').value=found?found[1]:'generic';
+ entryStatus.textContent='Interpreting your complete creation brief…';
+ const intent=parseCreationBrief(brief),lower=intent.lower;
+ document.getElementById('manufacturer').value=intent.manufacturerProfile||'generic';
  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
  const style=lower.includes('wood')||lower.includes('timber')?'wood':lower.includes('neon')||lower.includes('cyber')?'neon':lower.includes('fantasy')||lower.includes('dragon')?'fantasy':'steel';
  document.querySelector('.chip[data-style="'+style+'"]').classList.add('active');
- document.getElementById('height').value=lower.includes('mega')||lower.includes('hyper')||lower.includes('giant')?50:lower.includes('family')?18:32;
- document.getElementById('loops').value=(lower.match(/inversion|loop|cobra|roll/g)||[]).length?Math.min(5,Math.max(1,(lower.match(/inversion|loop|cobra|roll/g)||[]).length)):3;
+ const height=lower.includes('mega')||lower.includes('hyper')||lower.includes('giant')?50:lower.includes('family')?18:32;
+ document.getElementById('height').value=height;
+ if(intent.inversionCount!==null)document.getElementById('loops').value=Math.min(5,Math.max(0,intent.inversionCount));
+ else document.getElementById('loops').value=3;
  document.getElementById('length').value=lower.includes('mile')?1400:lower.includes('compact')?420:680;
  document.getElementById('briefSummary').textContent=brief;document.getElementById('modelPrompt').value=brief;
  document.getElementById('heightVal').textContent=document.getElementById('height').value+' m';
  document.getElementById('lengthVal').textContent=document.getElementById('length').value+' m';
  document.getElementById('loopVal').textContent=document.getElementById('loops').value;
+ window.activeCreationIntent=intent;
  document.body.classList.add('studio-ready');generateUniversalModel(brief);
- toast('Your prompt opened the universal 3D modeling studio. This prototype builds editable procedural meshes; neural AI generation is not connected yet.');
+ const checks=[];if(intent.manufacturer)checks.push('manufacturer: '+intent.manufacturer);if(intent.inversionCount!==null)checks.push('requested inversions: '+intent.inversionCount);if(intent.materials.length)checks.push('materials: '+intent.materials.join(', '));
+ entryStatus.textContent='Brief interpreted. '+(checks.length?checks.join(' · '):'No exact manufacturer or numeric specification detected.')+' Review the generated build before treating it as complete.';
 }
 entryPrompt.addEventListener('input',()=>{clearTimeout(promptTimer);entryStatus.textContent='Idea received. Creating automatically after you pause…';promptTimer=setTimeout(autoCreateFromPrompt,1700)});
 
