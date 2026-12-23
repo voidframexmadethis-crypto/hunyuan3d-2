@@ -11,6 +11,10 @@ This repository now has a shot-based feature-film manifest builder. It lays out 
 - **OpenEXR** — high-dynamic-range rendered frame sequences.
 - **FFmpeg** — final picture/audio assembly and delivery encoding.
 
+## Film Studio interface
+
+Open the dedicated mobile-friendly planner at `/film-studio` when the engine API is running. It lets you add scenes and shots, choose frame rate and resolution, and save a shot/frame manifest.
+
 ## API integration
 
 - `POST /film/projects` — validate a film outline and create a persistent JSON production manifest.
@@ -30,3 +34,16 @@ From `trellis-backend`:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+
+## Container deployment package
+
+The repository includes `trellis-backend/Dockerfile` and `docker-compose.yml`. The container installs the open-source Blender package and FFmpeg, serves the Film Studio page at `/film-studio`, and stores manifests and model jobs in a persistent Docker volume.
+
+Build and start on a Linux Docker host:
+
+```bash
+docker compose up --build -d
+```
+
+Then open `http://HOST:7860/film-studio`. Before exposing it publicly, set `ALLOWED_ORIGINS` to the exact website origin and put authentication, request limits and job isolation in front of the API. The Compose package is deployment-ready source; it is not itself a hosted deployment.
