@@ -108,8 +108,12 @@ function buildVehicle(spec,root){
    const tire=cylinder(wheelGroup,wheelR,wheelR,.48,0,0,0,rubber,monster?48:40,'z');tire.name='Rubber tire';
    cylinder(wheelGroup,wheelR*.56,wheelR*.56,.5,0,0,0,chrome,32,'z').name='Chrome rim';
    cylinder(wheelGroup,wheelR*.23,wheelR*.23,.515,0,0,0,dark,24,'z');
-   for(let i=0;i<12;i++){const a=i*Math.PI/6;const lug=sphere(wheelGroup,Math.cos(a)*wheelR*.39,Math.sin(a)*wheelR*.39,.27,.045,.045,.035,chrome,10)}
+   cylinder(wheelGroup,wheelR*.44,wheelR*.44,.045,0,0,side*.255,dark,40,'z').name='Brake rotor';
+   cylinder(wheelGroup,wheelR*.2,wheelR*.2,.055,0,0,side*.29,chrome,32,'z').name='Center hub';
+   for(let i=0;i<10;i++){const a=i*Math.PI/5,inner=wheelR*.12,outer=wheelR*.43;rod(wheelGroup,[Math.cos(a)*inner,Math.sin(a)*inner,side*.285],[Math.cos(a+.12)*outer,Math.sin(a+.12)*outer,side*.285],Math.max(.018,wheelR*.035),chrome,10)}
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;const lug=sphere(wheelGroup,Math.cos(a)*wheelR*.29,Math.sin(a)*wheelR*.29,side*.31,.035*wheelR/.56,.035*wheelR/.56,.025,chrome,10);lug.name='Wheel lug nut'}
    if(monster){for(let i=0;i<24;i++){const a=i*Math.PI/12;const tread=box(wheelGroup,.2,.12,.54,Math.cos(a)*wheelR*.91,Math.sin(a)*wheelR*.91,0,rubber,.025);tread.rotation.z=a}}
+   const arch=mesh(new THREE.TorusGeometry(wheelR*1.08,.055,10,48),chrome,root,x,wheelR,side*(width*.505));arch.name='Wheel arch trim';
    if(low){const piston=rod(root,[x,base-.1,z*.84],[x,base+.58,z*.84],.055,chrome);piston.name='Hydraulic ram';}
   }
  }
