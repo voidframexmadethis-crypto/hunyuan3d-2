@@ -8,11 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     FOUNDRY_FILM_STUDIO_HTML=/app/film-studio.html \
     HOME=/home/foundry
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-      blender ffmpeg libgl1 libxi6 libxrender1 libxkbcommon0 libsm6 \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
+COPY scripts/install-foundry.sh /app/scripts/install-foundry.sh
+RUN chmod +x /app/scripts/install-foundry.sh \
+    && /app/scripts/install-foundry.sh
+
 COPY trellis-backend/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
