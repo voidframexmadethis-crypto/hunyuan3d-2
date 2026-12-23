@@ -6,7 +6,8 @@
     "No paid, subscription, trial-only, or proprietary application is included in the active Foundry engine registry.",
     "Free-software status does not remove license obligations. Preserve notices and comply with source-offer and copyleft terms where applicable.",
     "Package-level and dependency-level licenses must be checked for the exact distro build before redistributing a Foundry image.",
-    "Third-party plugins, fonts, brushes, textures, models, and generated asset libraries have separate terms and are not covered by the application license."
+    "Third-party plugins, fonts, brushes, textures, models, and generated asset libraries have separate terms and are not covered by the application license.",
+    "Optional integrations such as OrcaSlicer must be isolated from proprietary vendor plugins; only the open-source core may be enabled by default."
   ],
   "engines": [
     {
@@ -142,6 +143,42 @@
       "commercial_use": true,
       "redistribution": "yes_with_notice_and_license_conditions",
       "binary_redistribution": "yes_with_required_notices",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "autoremesher",
+      "license": "MIT",
+      "commercial_use": true,
+      "redistribution": "yes_with_notice_and_license_conditions",
+      "binary_redistribution": "yes_with_required_notices_and_dependency_review",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "material_maker",
+      "license": "MIT (verify bundled dependencies)",
+      "commercial_use": true,
+      "redistribution": "yes_with_MIT_notice_and_dependency_compliance",
+      "binary_redistribution": "conditional_on_dependency_audit",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "makehuman",
+      "license": "AGPL-3.0 source; bundled core assets CC0; verify add-ons separately",
+      "commercial_use": true,
+      "redistribution": "source_under_AGPL_and_assets_under_CC0; comply_with_each_asset_license",
+      "binary_redistribution": "conditional_on_AGPL_and_asset_compliance",
+      "install": "not_in_current_installer",
+      "adapter": "planned"
+    },
+    {
+      "id": "orcaslicer",
+      "license": "AGPL-3.0; optional vendor plugins may have separate terms",
+      "commercial_use": true,
+      "redistribution": "yes_with_AGPL_compliance_and_plugin_audit",
+      "binary_redistribution": "conditional_on_AGPL_and_plugin_audit",
       "install": "not_in_current_installer",
       "adapter": "planned"
     }
