@@ -27,6 +27,7 @@ The registry is intentionally explicit: listing an engine means the bridge knows
 - `GET /engines` — detect installed engines and report license-check state.
 - `POST /engines/recommend` — recommend only detected engines for requested capability IDs.
 - `POST /engines/blender/generate` — build a bounded, validated primitive assembly in an installed Blender background process and return a GLB.
+- `POST /engines/openscad/generate` — compile a bounded cube/sphere/cylinder assembly with installed OpenSCAD and return an STL.
 - `GET /health` — existing TRELLIS inference readiness.
 
 Example recommendation request:
@@ -55,11 +56,14 @@ No paths or license secrets are written back to the browser. Commercial license 
 
 Blender now has a first declarative batch adapter. The API accepts up to 80 allow-listed primitive objects (cube, UV sphere, cylinder, cone and torus), bounded transforms and PBR base material values. It creates a temporary JSON job description, invokes Blender in background mode with factory startup, exports a GLB, enforces a 180-second timeout, and never accepts arbitrary Python or shell commands from the browser. This is an initial engine execution proof, not a complete Blender feature set or an AI model generator.
 
+## Implemented OpenSCAD adapter
+
+OpenSCAD now has a second structured adapter. It accepts only cube, sphere and cylinder primitives with bounded dimensions, positions and hex colors, compiles a generated SCAD file through the detected executable, applies a 120-second timeout and returns an STL. User input is never treated as raw SCAD source.
+
 ## Next adapter stages
 
 1. FreeCAD: create validated parametric document jobs and export STEP/STL.
-2. OpenSCAD: compile controlled source jobs into STL/3MF.
-3. MeshLab: run validated mesh cleanup filters.
+2. MeshLab: run validated mesh cleanup filters.
 4. Houdini/Maya/3ds Max/Cinema 4D/ZBrush: enable only after a compatible runtime and license are confirmed.
 
 The next stage must use structured job specifications, isolated working directories, timeouts, output validation and resource limits. Never expose an arbitrary shell or Python execution endpoint to the public browser.
