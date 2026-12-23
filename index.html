@@ -555,10 +555,10 @@ async function generateTextModel(spec){
  }catch{return false}
  if(!pipelinePlan.can_generate_ai_geometry_now||healthData.cuda!==true)return false;
  const button=$('generate');button.disabled=true;
- setStatus('AI TEXT-TO-3D · CONNECTING TO TRELLIS');
- $('modelInfo').textContent='MICROSOFT TRELLIS · GPU TEXT-TO-3D';
+ setStatus('FOUNDRY PIPELINE · TRELLIS + BLENDER');
+ $('modelInfo').textContent='AI GEOMETRY · BLENDER GAME-ASSET FINISHING';
  try{
-  const response=await fetch(apiBase+'/generate/text',{method:'POST',headers:{'Content-Type':'application/json','Accept':'model/gltf-binary'},body:JSON.stringify({prompt:spec.prompt,seed:1,texture_size:1024,simplify:.95})});
+  const response=await fetch(apiBase+'/pipeline/generate/text',{method:'POST',headers:{'Content-Type':'application/json','Accept':'model/gltf-binary'},body:JSON.stringify({prompt:spec.prompt,seed:1,texture_size:1024,simplify:.95})});
   if(!response.ok){let detail='TRELLIS text-to-3D returned HTTP '+response.status;try{const payload=await response.json();if(payload.detail)detail=payload.detail}catch{}throw new Error(detail)}
   const type=response.headers.get('content-type')||'';
   if(!type.includes('model/gltf-binary')&&!type.includes('application/octet-stream'))throw new Error('TRELLIS did not return a GLB model.');
@@ -570,10 +570,10 @@ async function generateTextModel(spec){
    modelRoot=gltf.scene;previewAction=null;
    modelRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    scene.add(modelRoot);frameObject(modelRoot);
-   activeSpec={...spec,sourceEngine:'Microsoft TRELLIS Text-to-3D',pipelinePlan,createdAt:new Date().toISOString(),construction:{...spec.construction,detail:'AI-generated',textured:true}};
-   setStatus('AI TEXT-TO-3D MODEL COMPLETE');
-   $('modelInfo').textContent='TRELLIS GPU MODEL · GLB';
-   toast('TRELLIS created your 3D model.');
+   activeSpec={...spec,sourceEngine:'Foundry Pipeline: TRELLIS + Blender',pipelinePlan,createdAt:new Date().toISOString(),construction:{...spec.construction,detail:'AI-generated',textured:true}};
+   setStatus('GAME ASSET COMPLETE · TRELLIS + BLENDER');
+   $('modelInfo').textContent='GAME-READY GLB · 30K FACE TARGET';
+   toast('Foundry generated and finished your game asset with Blender.');
   }finally{URL.revokeObjectURL(url)}
   return true;
  }finally{button.disabled=false}
