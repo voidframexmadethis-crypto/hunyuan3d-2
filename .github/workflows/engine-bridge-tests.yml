@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "trellis-backend/engine_runtime.py"
+      - "trellis-backend/pipeline_orchestrator.py"
       - "trellis-backend/engine_app.py"
       - "trellis-backend/app.py"
       - "trellis-backend/blender_adapter.py"
@@ -44,7 +45,7 @@ jobs:
         run: bash -n scripts/install-foundry.sh
       - name: Compile backend modules
         working-directory: trellis-backend
-        run: python -m compileall -q app.py engine_app.py engine_runtime.py blender_adapter.py openscad_adapter.py freecad_adapter.py film_pipeline.py
+        run: python -m compileall -q app.py engine_app.py engine_runtime.py pipeline_orchestrator.py blender_adapter.py openscad_adapter.py freecad_adapter.py film_pipeline.py
       - name: Check browser studio JavaScript syntax
         run: |
           python scripts/extract_inline_module.py
