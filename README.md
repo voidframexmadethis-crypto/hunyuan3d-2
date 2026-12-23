@@ -29,6 +29,5 @@ Serve the repository root as a static website. Open `index.html` in a modern bro
 
 - `.3dmodel.json`: project metadata, prompt, Three.js scene and reconstruction instructions.
 - Standalone HTML viewer: embeds the constructed scene for independent preview.
-- Optional GLB interchange export, when supported by the browser runtime.
 
 Preview-only animations are intentionally separate from exported static model geometry.
