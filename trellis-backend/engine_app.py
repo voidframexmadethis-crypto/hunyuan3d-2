@@ -65,6 +65,12 @@ def engines():
     return discover_engines()
 
 
+@app.get("/engines/production-stack")
+def engines_production_stack():
+    from engine_runtime import production_stack
+    return production_stack()
+
+
 class EngineRecommendationRequest(BaseModel):
     capabilities: list[str] = Field(default_factory=list, max_length=32)
 
