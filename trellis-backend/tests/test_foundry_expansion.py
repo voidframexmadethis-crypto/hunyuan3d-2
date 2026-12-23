@@ -23,7 +23,7 @@ class FoundryExpansionTests(unittest.TestCase):
         self.assertIn("referenceImageFiles", source)
         self.assertIn("multiple hidden", source)
         self.assertIn("form.append('images',file)", source)
-        self.assertIn("new URL('/generate/image'", source)
+        self.assertIn("const endpoint=apiBase+'/generate/image';", source)
 
     def test_coaster_engine_has_block_brakes_chain_lift_and_train_followers(self):
         source = (ROOT / "index.html").read_text()
