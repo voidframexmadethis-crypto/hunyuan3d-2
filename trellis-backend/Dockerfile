@@ -3,7 +3,8 @@ FROM python:3.11-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     FOUNDRY_OUTPUT_DIR=/data/model-jobs \
-    FOUNDRY_FILM_DIR=/data/film-projects
+    FOUNDRY_FILM_DIR=/data/film-projects \
+    FOUNDRY_STUDIO_HTML=/app/index.html
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       blender ffmpeg libgl1 libxi6 libxrender1 libxkbcommon0 libsm6 \
