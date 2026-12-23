@@ -134,26 +134,32 @@ def generate_text(request: TextGenerationRequest):
 
 
 @app.post("/generate/image")
-async def generate_image(image: UploadFile = File(...), seed: int = Form(default=1, ge=0, le=2147483647), texture_size: int = Form(default=1024, ge=512, le=2048), simplify: float = Form(default=0.95, ge=0.5, le=1.0)):
-    """Generate a textured GLB from an uploaded reference image."""
+async def generate_image(images: list[UploadFile] = File(...), seed: int = Form(default=1, ge=0, le=2147483647), texture_size: int = Form(default=1024, ge=512, le=2048), simplify: float = Form(default=0.95, ge=0.5, le=1.0)):
+    """Generate a textured GLB from one to four reference views using TRELLIS."""
     if not torch.cuda.is_available(): raise HTTPException(status_code=503, detail="Image-to-3D generation requires a CUDA-capable NVIDIA GPU.")
-    if image.content_type not in {"image/png", "image/jpeg", "image/webp"}: raise HTTPException(status_code=415, detail="Upload a PNG, JPEG, or WebP image.")
-    raw = await image.read()
-    if not raw or len(raw) > 12 * 1024 * 1024: raise HTTPException(status_code=413, detail="Reference image must be 12 MB or smaller.")
-    try:
-        reference = Image.open(io.BytesIO(raw))
-        reference.verify()
-        reference = Image.open(io.BytesIO(raw)).convert("RGBA")
-        if reference.width * reference.height > 24000000: raise HTTPException(status_code=413, detail="Reference image dimensions are too large.")
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(status_code=400, detail="The uploaded file is not a supported image.")
+    if not 1 <= len(images) <= 4: raise HTTPException(status_code=400, detail="Upload between one and four reference images.")
+    references = []
+    total_bytes = 0
+    for upload in images:
+        if upload.content_type not in {"image/png", "image/jpeg", "image/webp"}: raise HTTPException(status_code=415, detail="Upload PNG, JPEG, or WebP reference images.")
+        raw = await upload.read()
+        total_bytes += len(raw)
+        if not raw or len(raw) > 12 * 1024 * 1024 or total_bytes > 24 * 1024 * 1024: raise HTTPException(status_code=413, detail="Each reference image must be 12 MB or smaller; total upload limit is 24 MB.")
+        try:
+            reference = Image.open(io.BytesIO(raw))
+            reference.verify()
+            reference = Image.open(io.BytesIO(raw)).convert("RGBA")
+            if reference.width * reference.height > 24000000: raise HTTPException(status_code=413, detail="A reference image has excessive pixel dimensions.")
+            references.append(reference)
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(status_code=400, detail="One of the uploaded files is not a supported image.")
     if not _generation_lock.acquire(blocking=False): raise HTTPException(status_code=429, detail="The GPU is busy. Please try again shortly.")
     output_path = OUTPUT_DIR / f"foundry-image-{uuid.uuid4().hex}.glb"
     try:
         _activate_image_pipeline()
-        outputs = _image_pipeline.run(reference, seed=seed)
+        outputs = _image_pipeline.run(references[0], seed=seed) if len(references) == 1 else _image_pipeline.run_multi_image(references, seed=seed)
         glb = postprocessing_utils.to_glb(outputs["gaussian"][0], outputs["mesh"][0], simplify=simplify, texture_size=texture_size)
         glb.export(str(output_path))
         return FileResponse(path=str(output_path), media_type="model/gltf-binary", filename="foundry-image-model.glb", headers={"X-Foundry-Engine": "Microsoft-TRELLIS-Image"}, background=BackgroundTask(output_path.unlink, missing_ok=True))
