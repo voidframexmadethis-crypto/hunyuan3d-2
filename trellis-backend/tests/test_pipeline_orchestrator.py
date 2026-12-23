@@ -65,6 +65,12 @@ class PipelineOrchestratorTests(unittest.TestCase):
         self.assertIn("normals_make_consistent", BLENDER_MESH_FINISH_SCRIPT)
         self.assertIn("export_scene.gltf", BLENDER_MESH_FINISH_SCRIPT)
 
+    def test_gpu_api_exposes_combined_generation_and_finishing_route(self):
+        source = (ROOT / "trellis-backend" / "app.py").read_text()
+        self.assertIn('@app.post("/pipeline/generate/text")', source)
+        self.assertIn("finish_generated_glb(", source)
+        self.assertIn('"X-Foundry-Pipeline": "TRELLIS+Blender"', source)
+
     def test_blender_mesh_finisher_script_compiles(self):
         from blender_adapter import BLENDER_MESH_FINISH_SCRIPT
         compile(BLENDER_MESH_FINISH_SCRIPT, "<blender-mesh-finisher>", "exec")
