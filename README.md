@@ -39,6 +39,10 @@ A real Microsoft TRELLIS text-to-3D API implementation now lives in [trellis-bac
 **Deployment boundary:** the backend source is present, but it is not yet deployed or connected to the browser studio. A compatible remote NVIDIA GPU host must install the official TRELLIS runtime, download model weights, and run the API before real AI generation can work. The current browser-side procedural builders remain available until that connection is completed. Do not describe the studio as having live TRELLIS generation yet.
 
 
+## Multi-engine professional modeling pipeline
+
+See [MULTI_ENGINE_PRODUCTION_STACK.md](MULTI_ENGINE_PRODUCTION_STACK.md) for the expanded Blender, Unreal Engine, Houdini, ZBrush, Maya, Substance, cloth, UV, retopology, photogrammetry, interchange and rendering roadmap. The engine registry distinguishes executable detection from actual adapter integration and license verification. The current adapters remain partial; specialist integrations are not yet deployed.
+
 ## Feature-film production pipeline
 
 The Foundry Film Studio planning API is documented in [FILM_STUDIO_PIPELINE.md](FILM_STUDIO_PIPELINE.md). It creates shot-based production manifests for projects up to three hours, with sequential frame ranges and resumable render chunks.
