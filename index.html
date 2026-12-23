@@ -570,25 +570,28 @@ function exportHTML(){
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#080d16');scene.fog=new THREE.Fog('#080d16',90,260);camera=new THREE.PerspectiveCamera(45,host.clientWidth/host.clientHeight,.1,3000);camera.position.set(12,10,16);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor('#080d16',1);host.appendChild(renderer.domElement);const pmrem=new THREE.PMREMGenerator(renderer);const studioEnvironment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;scene.environment=studioEnvironment;controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.49;scene.add(new THREE.HemisphereLight(0xc4e3ff,0x263044,2));const key=new THREE.DirectionalLight(0xfff1dc,4.2);key.position.set(12,24,16);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-35;key.shadow.camera.right=35;key.shadow.camera.top=35;key.shadow.camera.bottom=-35;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);const fill=new THREE.DirectionalLight(0x9bc9ff,1.65);fill.position.set(-15,10,-12);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,2.1);rim.position.set(3,9,-18);scene.add(rim);const fillPoint=new THREE.PointLight(0x4c8dff,24,100);fillPoint.position.set(-15,8,-12);scene.add(fillPoint);const ground=mesh(new THREE.PlaneGeometry(500,500),material('#111b2a',.15,.88),scene,0,-.12,0);ground.rotation.x=-Math.PI/2;const grid=new THREE.GridHelper(200,100,0x31455d,0x1d2b3d);grid.position.y=-.1;scene.add(grid);window.addEventListener('resize',resize);function loop(){requestAnimationFrame(loop);const dt=clock.getDelta();if(previewAction&&modelRoot){const t=clock.elapsedTime;if(previewAction.type==='bounce')modelRoot.position.y=Math.abs(Math.sin(t*2.6))*.42;if(previewAction.type==='hydraulics')modelRoot.position.y=Math.sin(t*2.2)*.24;if(previewAction.type==='suspension')modelRoot.position.y=Math.sin(t*1.5)*.08;if(previewAction.type==='wings')modelRoot.rotation.z=Math.sin(t*2.1)*.025;if(previewAction.type==='coaster'){const action=previewAction;const lead=action.curve.getPointAt((action.distance%action.length)/action.length);let speed=Math.sqrt(Math.max(3.5,3.5*3.5+19.62*(action.curve.getPointAt(.08).y-lead.y)));const progress=(action.distance%action.length)/action.length;if(action.chainLift&&progress<.24)speed=3.2;if(progress>.55&&progress<.61||progress>.81&&progress<.87)speed=Math.min(speed,4.2);action.distance=(action.distance+speed*dt)%action.length;action.cars.forEach((car,index)=>{const d=(action.distance-index*action.spacing+action.length*4)%action.length,tpos=d/action.length,point=action.curve.getPointAt(tpos),tangent=action.curve.getTangentAt(tpos);car.position.copy(point).add(new THREE.Vector3(0,.46,0));car.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),tangent)})}}controls.update();renderer.render(scene,camera)}loop();setStatus('READY · NAME YOUR PROJECT')}
 function resize(){if(!renderer)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);if(modelRoot&&!forming)frameObject(modelRoot)}
 async function inspectEngineBridge(){
- const button=$('engineInfo');button.disabled=true;button.textContent='CHECKING ENGINES…';
- try{
-  const response=await fetch('/engines',{headers:{Accept:'application/json'},cache:'no-store'});
-  if(!response.ok)throw new Error('Engine bridge API returned HTTP '+response.status);
-  const data=await response.json();
-  if(!Array.isArray(data.engines))throw new Error('The connected endpoint did not return an engine inventory.');
-  const available=data.engines.filter(item=>item.status==='available');
-  const missing=data.engines.filter(item=>item.status!=='available');
-  const labels=available.map(item=>item.label);
-  button.textContent='✦ '+available.length+' ENGINES DETECTED';
-  const trellis=data.trellis_inference;
-  const aiStatus=trellis&&trellis.status==='ready'?'TRELLIS GPU READY':'TRELLIS GPU NOT READY';
-  toast(available.length?('Detected: '+labels.join(', ')+'. '+aiStatus+'.'):('No desktop engines detected on the API host. '+aiStatus+'.'));
-  setStatus(available.length+' EXTERNAL ENGINES DETECTED · '+missing.length+' NOT INSTALLED');
- }catch(error){
-  button.textContent='✦ ENGINE STATUS';
-  toast('Engine bridge is not reachable from this page yet. The repository now contains the bridge API; the API host still needs to run it.');
-  setStatus('BROWSER PROCEDURAL ENGINE · EXTERNAL BRIDGE NOT CONNECTED');
- }finally{button.disabled=false}
+  const button=$('engineInfo');button.disabled=true;button.textContent='CHECKING ENGINE STACK…';
+  try{
+    const response=await fetch('/engines',{headers:{Accept:'application/json'},cache:'no-store'});
+    if(!response.ok)throw new Error('Engine bridge API returned HTTP '+response.status);
+    const data=await response.json();
+    if(!Array.isArray(data.engines))throw new Error('The connected endpoint did not return an engine inventory.');
+    const detected=data.engines.filter(item=>item.status==='available');
+    const partial=detected.filter(item=>item.integration_status==='partial_adapter');
+    const planned=data.engines.filter(item=>item.integration_status==='planned_adapter');
+    const stackResponse=await fetch('/engines/production-stack',{headers:{Accept:'application/json'},cache:'no-store'});
+    let stageCount=0;
+    if(stackResponse.ok){const stack=await stackResponse.json();stageCount=Array.isArray(stack.stages)?stack.stages.length:0;}
+    button.textContent='✦ '+detected.length+' DETECTED · '+partial.length+' PARTIAL';
+    const detectedNames=detected.map(item=>item.label+' ['+item.integration_status+']');
+    const preview=detectedNames.length?detectedNames.join(', '):'No desktop engines detected on the API host.';
+    toast(preview+' '+planned.length+' additional integrations are catalogued; '+stageCount+' production stages are mapped. Detection does not verify licenses or full adapters.');
+    setStatus(detected.length+' EXECUTABLES DETECTED · '+partial.length+' PARTIAL ADAPTERS · '+planned.length+' PLANNED');
+  }catch(error){
+    button.textContent='✦ ENGINE STATUS';
+    toast('Engine bridge is not reachable from this page yet. The repository contains the expanded engine registry, but the API host must be deployed and connected.');
+    setStatus('BROWSER PROCEDURAL ENGINE · EXTERNAL BRIDGE NOT CONNECTED');
+  }finally{button.disabled=false}
 }
 $('engineInfo').addEventListener('click',inspectEngineBridge);
 $('importModel').addEventListener('click',()=>$('glbFile').click());
