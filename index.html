@@ -480,7 +480,7 @@ function animateFormation(spec){
    elapsed+=Math.min(50,now-last);last=now;let completed=0;
    pieces.forEach((piece,index)=>{const local=Math.max(0,Math.min(1,(elapsed-index*stagger)/travel)),eased=1-Math.pow(1-local,3);piece.position.copy(piece.userData.assemblyPosition).multiplyScalar(.001+.999*eased);piece.scale.copy(piece.userData.assemblyScale).multiplyScalar(.001+.999*eased);if(local>=1)completed++});
    const eggT=Math.min(1,elapsed/850);egg.scale.setScalar(Math.max(.001,1-eggT));egg.rotation.y+=.018;egg.rotation.x+=.007;$('progress').style.width=Math.round(completed/pieces.length*100)+'%';setStatus('ASSEMBLING PART '+Math.min(pieces.length,Math.floor(elapsed/stagger)+1)+' OF '+pieces.length);
-   if(elapsed<total)requestAnimationFrame(tick);else{pieces.forEach(piece=>{piece.position.copy(piece.userData.assemblyPosition);piece.scale.copy(piece.userData.assemblyScale)});scene.remove(egg);frameObject(root);$('progressWrap').style.display='none';$('generate').disabled=false;setStatus('MODEL ASSEMBLY COMPLETE');forming=false;activeSpec=spec;toast(spec.projectName+' assembled · '+pieces.length+' pieces')}
+   if(elapsed<total)requestAnimationFrame(tick);else{pieces.forEach(piece=>{piece.position.copy(piece.userData.assemblyPosition);piece.scale.copy(piece.userData.assemblyScale)});scene.remove(egg);frameObject(root);$('progressWrap').style.display='none';$('generate').disabled=false;setStatus('MODEL ASSEMBLY COMPLETE');forming=false;activeSpec={...spec,sourceEngine:'Foundry procedural preview · not AI-generated'};toast(spec.projectName+' procedural preview assembled · '+pieces.length+' pieces')}
   }catch(error){fail(error)}}
   requestAnimationFrame(tick);
  }catch(error){scene.remove(egg);clearModel();$('progressWrap').style.display='none';$('generate').disabled=false;forming=false;setStatus('BUILD FAILED');toast(error.message||'The model could not be assembled.')}
@@ -542,18 +542,18 @@ async function generateTextModel(spec){
  let healthData;
  try{
   const health=await fetch(apiBase+'/health',{headers:{Accept:'application/json'},cache:'no-store'});
-  if(!health.ok)return false;
+  if(!health.ok){toast('AI server is not ready. Foundry will show a procedural preview, not an AI-generated mesh.');return false}
   healthData=await health.json();
- }catch{return false}
+ }catch{toast('The AI GPU server is not connected. Showing a procedural preview only, not an AI-generated model.');return false}
  // Ask the AI Director to route this prompt before choosing a generation path.
  // A missing planner or blocked GPU stage keeps the existing local builder available.
  let pipelinePlan=null;
  try{
   const planned=await fetch(apiBase+'/pipeline/plan',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({prompt:spec.prompt,output_format:'glb'})});
-  if(!planned.ok)return false;
+  if(!planned.ok){toast('The AI Director is not reachable. Showing a procedural preview only.');return false}
   pipelinePlan=await planned.json();
- }catch{return false}
- if(!pipelinePlan.can_generate_game_asset_now||healthData.cuda!==true)return false;
+ }catch{toast('The AI Director is not connected. Showing a procedural preview only.');return false}
+ if(!pipelinePlan.can_generate_game_asset_now||healthData.cuda!==true){toast('Real AI generation needs the TRELLIS GPU and Blender finishing service online. This will be a procedural preview only.');return false}
  const button=$('generate');button.disabled=true;
  setStatus('FOUNDRY PIPELINE · TRELLIS + BLENDER');
  $('modelInfo').textContent='AI GEOMETRY · BLENDER GAME-ASSET FINISHING';
