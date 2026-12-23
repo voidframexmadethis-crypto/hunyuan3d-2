@@ -17,6 +17,10 @@ This is a deterministic procedural modeling engine, not a neural text-to-3D mode
 
 Procedural models can be richly colored and detailed, but fidelity depends on the construction rules implemented for each model family. The studio should not claim arbitrary professional-grade photorealistic generation until those capabilities are actually implemented and tested.
 
+## Quality roadmap
+
+See [Production-Quality 3D Creation Blueprint](MODEL_QUALITY_BLUEPRINT.md) for the model construction, materials, fine-detail, animation, mobile-performance and release-testing requirements.
+
 ## Run
 
 Serve the repository root as a static website. Open `index.html` in a modern browser with internet access for the Three.js CDN modules.
