@@ -5,7 +5,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "trellis-backend"))
-from engine_runtime import ENGINES
+from engine_runtime import ENGINES, discover_engines, production_stack
 
 
 class FoundryExpansionTests(unittest.TestCase):
@@ -40,7 +40,28 @@ class FoundryExpansionTests(unittest.TestCase):
                          "povray", "instant_meshes"}.issubset(ids))
 
     def test_discovery_registry_has_twenty_engines_and_tools(self):
-        self.assertGreaterEqual(len(ENGINES), 20)
+        self.assertGreaterEqual(len(ENGINES), 30)
+        ids = {engine.id for engine in ENGINES}
+        self.assertTrue({"unreal", "houdini", "zbrush", "substance_painter",
+                         "marvelous_designer", "rizomuv", "topogun", "speedtree",
+                         "realityscan", "arnold", "renderman", "redshift"}.issubset(ids))
+
+    def test_engine_detection_never_claims_adapter_from_executable_presence(self):
+        result = discover_engines()
+        self.assertEqual(result["discovery"], "host_executable_detection_only")
+        for engine in result["engines"]:
+            self.assertIn(engine["integration_status"],
+                          {"partial_adapter", "planned_adapter"})
+            self.assertIn("license_check", engine)
+
+    def test_production_stack_includes_unreal_usd_and_specialist_stages(self):
+        stack = production_stack()
+        stages = {stage["stage"] for stage in stack["stages"]}
+        self.assertTrue({"ai_geometry", "sculpt_and_model", "procedural_and_vfx",
+                         "uv_and_materials", "scene_interchange",
+                         "real_time_and_cinematics", "offline_rendering"}.issubset(stages))
+        self.assertIn("unreal", str(stack))
+        self.assertIn("OpenUSD", str(stack))
 
 
 if __name__ == "__main__":
