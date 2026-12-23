@@ -4,7 +4,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     FOUNDRY_OUTPUT_DIR=/data/model-jobs \
     FOUNDRY_FILM_DIR=/data/film-projects \
-    FOUNDRY_STUDIO_HTML=/app/index.html
+    FOUNDRY_STUDIO_HTML=/app/index.html \
+    FOUNDRY_FILM_STUDIO_HTML=/app/film-studio.html
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       blender ffmpeg libgl1 libxi6 libxrender1 libxkbcommon0 libsm6 \
@@ -16,6 +17,7 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY trellis-backend/ /app/
 COPY index.html /app/index.html
+COPY film-studio.html /app/film-studio.html
 
 RUN mkdir -p /data/model-jobs /data/film-projects
 EXPOSE 7860
