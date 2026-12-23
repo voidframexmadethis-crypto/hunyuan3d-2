@@ -147,6 +147,34 @@ function buildDragon(spec,root){
  for(let i=0;i<12;i++){const x=-.9+i*.16;const spike=mesh(new THREE.ConeGeometry(.12,.42,8),horn,body,x,2.15,-1.3+i*.22);spike.rotation.z=(i%2?-.15:.15);spike.name='Individual dorsal horn'}
  const scaleMat=material(accentColor(p,'#397b62'),.24,.5);for(let row=0;row<4;row++)for(let i=0;i<13;i++){const sc=sphere(body,-.82+i*.137,2.13,-.95+row*.48,.075,.055,.09,scaleMat,10);sc.name='Overlapping body scale';}
 }
+function buildDinosaur(spec,root){
+ const p=spec.prompt.toLowerCase(),skin=material(spec.color||'#66834b',.18,.62),belly=material('#c8ad7b',.08,.76),claw=material('#d9d0b7',.28,.38),eye=material('#f4c542',.24,.18);
+ const body=new THREE.Group();body.name='Dinosaur body';root.add(body);
+ sphere(body,0,1.65,0,1.05,.78,1.75,skin,40).name='Torso';sphere(body,0,1.35,.92,.86,.48,.9,belly,32).name='Belly';
+ const longNeck=/brontosaurus|brachiosaurus|long neck|sauropod/.test(p);
+ if(longNeck){rod(body,[0,1.8,-1.15],[0,3.35,-2.05],.42,skin,24);sphere(body,0,3.5,-2.12,.55,.42,.62,skin,32).name='Head';}
+ else{rod(body,[0,1.85,-1.15],[0,2.35,-1.9],.48,skin,24);sphere(body,0,2.35,-2.12,.62,.48,.72,skin,32).name='Head';}
+ sphere(body,0,2.1,-2.55,.42,.22,.4,belly,24).name='Jaw';
+ for(const side of [-1,1]){sphere(body,side*.39,2.53,-2.43,.105,.11,.08,eye,16).name='Eye';sphere(body,side*.4,2.53,-2.5,.04,.065,.035,material('#17191e',.05,.2),12).name='Pupil';}
+ for(const side of [-1,1]){const legX=side*.72;rod(body,[legX,1.45,.95],[legX*1.08,.28,.92],.25,skin,18);sphere(body,legX*1.08,.18,1.12,.36,.16,.48,skin,20).name='Foot';for(let k=-1;k<=1;k++)sphere(body,legX*1.08+k*.18,.13,1.48,.07,.07,.16,claw,12).name='Claw';rod(body,[side*.72,1.5,-.65],[side*.78,.32,-.72],.2,skin,18);sphere(body,side*.78,.18,-.82,.3,.15,.38,skin,18).name='Hind foot';}
+ for(let i=0;i<9;i++){const t=i/9,z=-1.15-t*2.9,radius=.46*(1-t);sphere(body,0,1.7-t*.5,z,radius,radius*.85,radius,skin,18).name='Tail segment';}
+ if(/stegosaurus/.test(p)){for(let i=0;i<9;i++){const plate=mesh(new THREE.ConeGeometry(.28,.72,4),claw,body,0,2.35,-.95+i*.34);plate.rotation.z=Math.PI;plate.name='Back plate';}}
+ else if(/triceratops/.test(p)){for(const side of [-1,1])rod(body,[side*.3,2.55,-2.25],[side*.82,3.15,-2.25],.1,claw,12);rod(body,[0,2.5,-2.5],[0,3.25,-2.7],.12,claw,12);}
+ else if(!longNeck){for(let i=0;i<8;i++){const spike=mesh(new THREE.ConeGeometry(.13,.4,7),claw,body,0,2.35,-1.1+i*.27);spike.rotation.z=Math.PI;spike.name='Dorsal spike';}}
+}
+function buildAnimal(spec,root){
+ const p=spec.prompt.toLowerCase(),coat=material(spec.color||'#a97848',.04,.88),belly=material('#d8c7a4',.02,.92),dark=material('#28221d',.04,.55),eye=material('#f4d36a',.18,.2);
+ const body=new THREE.Group();body.name='Animal body';root.add(body);
+ const feline=/cat|lion|tiger|leopard|panther/.test(p),canine=/dog|wolf|fox/.test(p),bear=/bear/.test(p);
+ sphere(body,0,1.25,0,1.05,.62,1.45,coat,36).name='Torso';sphere(body,0,1.1,.78,.82,.42,.7,belly,28).name='Chest';
+ const headZ=-1.35;sphere(body,0,1.65,headZ,.62,.58,.62,coat,32).name='Head';sphere(body,0,1.35,headZ-.48,.38,.27,.35,belly,24).name='Muzzle';sphere(body,0,1.48,headZ-.76,.14,.11,.12,dark,16).name='Nose';
+ for(const side of [-1,1]){sphere(body,side*.32,1.78,headZ-.48,.085,.09,.055,eye,14).name='Eye';sphere(body,side*.32,1.78,headZ-.53,.035,.055,.025,dark,12).name='Pupil';const ear=sphere(body,side*.42,2.12,headZ+.04,feline?.19:.23,.3,.17,coat,18);ear.rotation.z=side*.25;ear.name='Ear';}
+ for(const side of [-1,1])for(const z of [-.85,.95]){const leg=new THREE.Group();leg.position.set(side*.68,.95,z);body.add(leg);rod(leg,[0,0,0],[side*.04,-.78,.02],.17,coat,14);sphere(leg,side*.04,-.82,.12,.24,.16,.34,coat,16).name='Paw';if(feline||canine)for(let k=-1;k<=1;k++)sphere(leg,side*.04+k*.11,-.85,.38,.035,.045,.1,dark,10).name='Claw';}
+ const tail=rod(body,[0,1.45,1.15],[canine?.18:0,feline?2.15:1.65,2.5],bear?.12:.16,coat,16);tail.name='Tail';
+ if(/tiger|leopard/.test(p))for(let i=0;i<12;i++){const z=-.8+i*.27;rod(body,[-.86,1.35,z],[-.72,1.7,z-.08],.045,dark,8).name='Coat marking';}
+ if(/elephant/.test(p)){rod(body,[0,1.55,-1.72],[0,.7,-2.05],.18,coat,18).name='Trunk';for(const side of [-1,1])sphere(body,side*.5,1.35,-1.55,.16,.48,.14,belly,18).name='Tusk';}
+ if(/rabbit|hare/.test(p))for(const side of [-1,1]){const ear=sphere(body,side*.23,2.45,-1.35,.14,.58,.12,coat,18);ear.rotation.z=side*.12;}
+}
 function buildCity(spec,root){
  const ground=material('#60734f',.08,.92),road=material('#343b45',.08,.9),glass=material('#65b8e7',.42,.16),concrete=material('#a3a8ad',.12,.68),warm=material('#d2a46b',.18,.56),brick=material('#a85c4d',.08,.76),roof=material('#39495b',.28,.55);
  box(root,60,.3,60,0,-.18,0,ground);
@@ -242,8 +270,10 @@ function buildTool(spec,root){
  else{box(root,2.4,.22,.25,0,1.2,0,metal,.06).name='Tool shaft';box(root,.55,.8,.4,-.85,.75,0,grip,.12).name='Handle';}
 }
 const BUILDER_REGISTRY=[
- {id:'vehicle',label:'Vehicles',match:p=>/car|lowrider|monster truck|monster-truck|pickup|vehicle|truck|sedan|mustang|chevrolet|cadillac|el camino|beetle|motorcycle|bike/.test(p),build:buildVehicle},
- {id:'creature',label:'Creatures',match:p=>/dragon|creature|monster|dinosaur|animal|beast/.test(p),build:buildDragon},
+  {id:'vehicle',label:'Vehicles',match:p=>/car|lowrider|monster truck|monster-truck|pickup|vehicle|truck|sedan|mustang|chevrolet|cadillac|el camino|beetle/.test(p),build:buildVehicle},
+  {id:'dinosaur',label:'Dinosaurs',match:p=>/dinosaur|dino|t-rex|trex|tyrannosaurus|stegosaurus|triceratops|brontosaurus|brachiosaurus|sauropod/.test(p),build:buildDinosaur},
+  {id:'animal',label:'Animals',match:p=>/animal|creature|monster|beast|dog|wolf|fox|cat|lion|tiger|leopard|panther|bear|elephant|rabbit|hare/.test(p),build:buildAnimal},
+  {id:'creature',label:'Dragons',match:p=>/dragon|wyvern/.test(p),build:buildDragon},
  {id:'city',label:'Cities',match:p=>/city|town|skyline|neighborhood|buildings/.test(p),build:buildCity},
  {id:'architecture',label:'Architecture',match:p=>/house|home|cottage|cabin|building|tower|skyscraper|office|castle|church|warehouse|school|hospital/.test(p),build:buildArchitecture},
  {id:'character',label:'Characters',match:p=>/character|person|human|robot|android|astronaut|soldier|knight|wizard|pirate/.test(p),build:buildCharacter},
