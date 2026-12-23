@@ -1330,9 +1330,9 @@ document.getElementById("restart").onclick=reset;reset();
 
 /* 3D cinematic intro/outro stage: real WebGL geometry, lighting, camera motion and local video export. */
 (()=>{
- const canvas=document.getElementById('introPreview');if(!canvas||!window.THREE)return;
+ const canvas=document.getElementById('introPreview');if(!canvas)return;
  const title=document.getElementById('introTitle'),subtitle=document.getElementById('introSubtitle'),style=document.getElementById('introStyle'),duration=document.getElementById('introDuration'),status=document.getElementById('introStatus'),modeButton=document.getElementById('introOutroButton');
- const THREE3=window.THREE;
+ const THREE3=THREE;
  let outro=false,raf=0,started=0,recording=false,scene,camera,renderer,hero,ringA,ringB,stars,titlePlane,subPlane,titleTexture,subTexture;
  const palettes={cinematic:[0x07111f,0x55ddeb,0xa78bfa],neon:[0x10051b,0xff4fb8,0x57f2ff],cosmic:[0x08051b,0xa78bfa,0x55ddeb],minimal:[0x101820,0xe8f1f7,0x9fb8c8]};
  function makeTextTexture(value,size,color){
