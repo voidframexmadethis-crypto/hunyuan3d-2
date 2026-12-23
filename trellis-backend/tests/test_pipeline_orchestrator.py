@@ -49,6 +49,12 @@ class PipelineOrchestratorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_pipeline_plan("A detailed game character", {}, requested_format="blend")
 
+    def test_text_generation_frontend_calls_director_before_trellis(self):
+        source = (ROOT / "index.html").read_text()
+        self.assertIn("apiBase+'/pipeline/plan'", source)
+        self.assertIn("pipelinePlan.can_generate_ai_geometry_now", source)
+        self.assertIn("pipelinePlan,createdAt", source)
+
     def test_rejects_short_prompt(self):
         with self.assertRaises(ValueError):
             build_pipeline_plan("hi", {})
