@@ -39,12 +39,16 @@ class FoundryExpansionTests(unittest.TestCase):
                          "imagemagick", "inkscape", "gimp", "krita",
                          "povray", "instant_meshes"}.issubset(ids))
 
-    def test_discovery_registry_has_twenty_engines_and_tools(self):
-        self.assertGreaterEqual(len(ENGINES), 30)
+    def test_active_registry_is_free_software_only(self):
+        self.assertGreaterEqual(len(ENGINES), 15)
+        self.assertTrue(all(engine.family == "open-source" for engine in ENGINES))
         ids = {engine.id for engine in ENGINES}
-        self.assertTrue({"unreal", "houdini", "zbrush", "substance_painter",
-                         "marvelous_designer", "rizomuv", "topogun", "speedtree",
-                         "realityscan", "arnold", "renderman", "redshift"}.issubset(ids))
+        self.assertTrue({"blender", "freecad", "openscad", "meshlab",
+                         "assimp", "gltf_transform", "openusd", "openimageio",
+                         "ffmpeg", "imagemagick", "inkscape", "gimp",
+                         "krita", "povray", "instant_meshes"}.issubset(ids))
+        self.assertFalse({"unreal", "houdini", "maya", "zbrush",
+                          "substance_painter", "redshift"}.intersection(ids))
 
     def test_engine_detection_never_claims_adapter_from_executable_presence(self):
         result = discover_engines()
@@ -60,7 +64,9 @@ class FoundryExpansionTests(unittest.TestCase):
         self.assertTrue({"ai_geometry", "sculpt_and_model", "procedural_and_vfx",
                          "uv_and_materials", "scene_interchange",
                          "real_time_and_cinematics", "offline_rendering"}.issubset(stages))
-        self.assertIn("unreal", str(stack))
+        self.assertNotIn("unreal", str(stack))
+        self.assertNotIn("houdini", str(stack))
+        self.assertNotIn("maya", str(stack))
         self.assertIn("OpenUSD", str(stack))
 
 
