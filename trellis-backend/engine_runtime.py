@@ -26,7 +26,7 @@ class Engine:
     notes: str
 
 
-ENGINES = (
+ENGINE_CATALOG = (
     Engine("blender", "Blender", "open-source", "GPL-3.0-or-later", "generalist DCC",
            ("blender",), ("BLENDER_EXECUTABLE",),
            ("modeling", "sculpting", "geometry_nodes", "materials", "rigging", "animation", "simulation", "rendering", "compositing", "python_automation"),
@@ -160,6 +160,10 @@ ENGINES = (
 )
 
 
+# Foundry is free-software-only. Paid/proprietary catalog entries are not active.
+ENGINES = tuple(engine for engine in ENGINE_CATALOG if engine.family == "open-source")
+
+
 def _resolve(engine: Engine) -> Optional[str]:
     for key in engine.environment_keys:
         candidate = os.environ.get(key)
@@ -190,14 +194,17 @@ def discover_engines():
             "host_platform": system,
         })
     return {
-        "schema_version": "1.1",
+        "schema_version": "1.2",
         "discovery": "host_executable_detection_only",
         "host_platform": system,
         "engines": results,
         "policy": {
             "never_claim_missing_engines_are_installed": True,
-            "commercial_engines_require_user_supplied_valid_license": True,
+            "free_software_only": True,
+            "excluded_families": ["commercial", "source-available/commercial"],
+            "only_free_software_engines_are_discovered_or_recommended": True,
             "no_automatic_download_or_license_bypass": True,
+            "proprietary_software_is_not_part_of_foundry": True,
             "integration_status_is_separate_from_installation_status": True,
             "shared_exchange_formats": ["USD", "glTF", "GLB", "FBX", "OBJ", "STL", "PLY", "STEP"],
         },
@@ -229,21 +236,21 @@ def production_stack():
         {"stage": "ai_geometry", "purpose": "Generate initial geometry from text or reference images",
          "preferred": ["deployed_neural_generator"], "integration_status": "not_deployed"},
         {"stage": "sculpt_and_model", "purpose": "Refine anatomy, silhouettes, hard surfaces and fine geometry",
-         "preferred": ["zbrush", "blender", "maya"], "integration_status": "partial"},
+         "preferred": ["blender"], "integration_status": "partial"},
         {"stage": "procedural_and_vfx", "purpose": "Procedural assets, terrain, fluids, destruction and effects",
-         "preferred": ["houdini", "blender"], "integration_status": "planned"},
+         "preferred": ["blender"], "integration_status": "planned"},
         {"stage": "cloth_and_vegetation", "purpose": "Garments, fabric simulation, trees and foliage",
-         "preferred": ["marvelous_designer", "speedtree"], "integration_status": "planned"},
+         "preferred": ["blender"], "integration_status": "planned"},
         {"stage": "uv_and_materials", "purpose": "UV layout, PBR texturing and material authoring",
-         "preferred": ["rizomuv", "substance_painter", "substance_designer"], "integration_status": "planned"},
+         "preferred": ["blender", "gimp", "krita"], "integration_status": "planned"},
         {"stage": "retopology_and_validation", "purpose": "Clean topology, mesh repair, optimization and validation",
-         "preferred": ["topogun", "instant_meshes", "meshlab", "gltf_transform"], "integration_status": "planned"},
+         "preferred": ["instant_meshes", "meshlab", "gltf_transform"], "integration_status": "planned"},
         {"stage": "scene_interchange", "purpose": "Preserve scene hierarchy, variants, materials and animation between tools",
          "preferred": ["openusd", "gltf_transform", "assimp"], "integration_status": "planned"},
         {"stage": "real_time_and_cinematics", "purpose": "Real-time scenes, virtual production and cinematic presentation",
-         "preferred": ["unreal", "blender"], "integration_status": "planned"},
+         "preferred": ["blender"], "integration_status": "planned"},
         {"stage": "offline_rendering", "purpose": "High-end final-frame rendering",
-         "preferred": ["arnold", "renderman", "redshift", "blender"], "integration_status": "planned"},
+         "preferred": ["blender", "povray"], "integration_status": "planned"},
     ]
     return {
         "schema_version": "1.0",
@@ -251,5 +258,5 @@ def production_stack():
         "principle": "Route each asset through suitable specialist tools; do not require every application for every asset.",
         "interchange_strategy": ["OpenUSD for complex scenes and shot interchange", "glTF/GLB for portable real-time assets", "FBX where character/animation compatibility requires it", "OBJ/PLY/STL/STEP for geometry and CAD handoff"],
         "stages": stages,
-        "commercial_software_policy": "Detect only; require compatible user-provided installations and valid licenses. Never bundle or bypass licensing.",
+        "software_policy": "Free and open-source software only. Proprietary and paid engines are excluded from the active registry and production stack.",
     }
