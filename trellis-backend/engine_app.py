@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
@@ -32,6 +32,16 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+
+STUDIO_HTML = Path(__file__).resolve().parent.parent / "index.html"
+
+
+@app.get("/", response_class=HTMLResponse)
+def studio_home():
+    if not STUDIO_HTML.is_file():
+        raise HTTPException(status_code=503, detail="Foundry studio page is missing from this deployment.")
+    return HTMLResponse(STUDIO_HTML.read_text(encoding="utf-8"))
 
 
 @app.get("/health")
