@@ -32,7 +32,7 @@ ENGINES = (
            ("modeling", "sculpting", "geometry_nodes", "materials", "rigging", "animation", "simulation", "rendering", "compositing", "python_automation"),
            "background_python", "Primary general-purpose production engine; use bpy in background mode."),
     Engine("freecad", "FreeCAD", "open-source", "LGPL-2.0-or-later", "parametric CAD",
-           ("FreeCAD", "freecad", "freecadcmd"), ("FREECAD_EXECUTABLE",),
+           ("FreeCADCmd", "freecadcmd", "FreeCAD", "freecad"), ("FREECAD_EXECUTABLE",),
            ("parametric_cad", "constraints", "assemblies", "technical_drawings", "step_export"),
            "headless_python", "Precision engineering and CAD; separate from artistic mesh modeling."),
     Engine("openscad", "OpenSCAD", "open-source", "GPL-2.0-or-later", "scripted solid CAD",
