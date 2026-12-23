@@ -1,4 +1,0 @@
-# Keep repository history and research documents out of the public Worker asset upload.
-.git/
-**/.git/**
-assets/report/
