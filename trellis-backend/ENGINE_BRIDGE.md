@@ -65,5 +65,5 @@ The next stage must use structured job specifications, isolated working director
 Run from this directory:
 
 ```bash
-python -m unittest discover -s trellis-backend/tests -v
+cd trellis-backend && python -m unittest discover -s tests -v
 ```
