@@ -37,6 +37,10 @@ jobs:
       - name: Compile backend modules
         working-directory: trellis-backend
         run: python -m compileall -q app.py engine_app.py engine_runtime.py blender_adapter.py openscad_adapter.py freecad_adapter.py
+      - name: Check browser studio JavaScript syntax
+        run: |
+          python scripts/extract_inline_module.py
+          node --check /tmp/foundry-inline.mjs
       - name: Run engine bridge unit tests
         working-directory: trellis-backend
         run: python -m unittest discover -s tests -v
