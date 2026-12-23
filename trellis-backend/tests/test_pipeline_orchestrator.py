@@ -1,0 +1,58 @@
+"""Tests for Foundry's honest AI Director planning contract."""
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "trellis-backend"))
+
+from pipeline_orchestrator import build_pipeline_plan, classify_asset
+
+
+class PipelineOrchestratorTests(unittest.TestCase):
+    def test_classifies_game_asset_prompts(self):
+        self.assertEqual(classify_asset("A realistic monster truck with giant tires"), "vehicle")
+        self.assertEqual(classify_asset("A detailed medieval castle"), "environment")
+        self.assertEqual(classify_asset("A friendly dragon character"), "character")
+
+    def test_plan_marks_gpu_generation_blocked_without_live_model(self):
+        plan = build_pipeline_plan(
+            "A realistic red monster truck for my game",
+            {"engines": []},
+            ai_ready=False,
+        )
+        self.assertEqual(plan["asset_type"], "vehicle")
+        self.assertEqual(plan["target"]["format"], "glb")
+        self.assertFalse(plan["can_generate_ai_geometry_now"])
+        stages = {stage["id"]: stage for stage in plan["stages"]}
+        self.assertEqual(stages["ai_geometry"]["status"], "blocked")
+        self.assertIsNone(plan["next_executable_route"])
+        self.assertEqual(plan["execution_mode"], "plan_only")
+
+    def test_plan_only_marks_blender_available_when_host_and_executable_are_detected(self):
+        plan = build_pipeline_plan(
+            "A game-ready wooden treasure chest",
+            {"engines": [{
+                "id": "blender",
+                "status": "available",
+                "detected_executable": "/usr/bin/blender",
+            }]},
+            ai_ready=True,
+        )
+        stages = {stage["id"]: stage for stage in plan["stages"]}
+        self.assertEqual(stages["ai_geometry"]["status"], "ready")
+        self.assertEqual(stages["blender_refine"]["status"], "available")
+        self.assertEqual(stages["blender_refine"]["integration"], "partial_adapter")
+        self.assertTrue(plan["can_generate_ai_geometry_now"])
+
+    def test_rejects_unsupported_export_format(self):
+        with self.assertRaises(ValueError):
+            build_pipeline_plan("A detailed game character", {}, requested_format="blend")
+
+    def test_rejects_short_prompt(self):
+        with self.assertRaises(ValueError):
+            build_pipeline_plan("hi", {})
+
+
+if __name__ == "__main__":
+    unittest.main()
