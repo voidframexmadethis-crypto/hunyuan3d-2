@@ -31,7 +31,7 @@ pip install -r requirements.txt
 uvicorn engine_app:app --host 0.0.0.0 --port 7861
 ```
 
-This starts the engine bridge independently of the TRELLIS GPU service. It detects only software installed on that API host; it does not install desktop applications or provide proprietary licenses.
+This starts the Foundry studio and engine bridge on the same origin, so the studio's Engine Status control can query `/engines` without a separate browser endpoint setting. It runs independently of the TRELLIS GPU service. It detects only software installed on that API host; it does not install desktop applications or provide proprietary licenses.
 
 ## API
 
