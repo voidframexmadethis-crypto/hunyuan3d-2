@@ -538,7 +538,7 @@ async function generateImageModel(){
  }catch(error){button.disabled=false;setStatus('IMAGE-TO-3D UNAVAILABLE');toast(error.message||'Image-to-3D generation failed.')}
 }
 async function generateTextModel(spec){
- const apiBase=(window.FOUNDRY_API_BASE||window.location.origin).replace(/\\/$/,'');
+ const apiBase=(window.FOUNDRY_API_BASE||window.location.origin).replace(/\/$/,'');
  let healthData;
  try{
   const health=await fetch(apiBase+'/health',{headers:{Accept:'application/json'},cache:'no-store'});
