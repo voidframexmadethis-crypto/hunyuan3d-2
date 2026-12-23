@@ -1,0 +1,45 @@
+"""Regression coverage for image-to-3D, coaster controls and engine inventory."""
+import unittest
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "trellis-backend"))
+from engine_runtime import ENGINES
+
+
+class FoundryExpansionTests(unittest.TestCase):
+    def test_image_to_3d_api_uses_official_trellis_image_pipeline(self):
+        source = (ROOT / "trellis-backend" / "app.py").read_text()
+        requirements = (ROOT / "trellis-backend" / "requirements.txt").read_text()
+        self.assertIn("TrellisImageTo3DPipeline", source)
+        self.assertIn('@app.post("/generate/image")', source)
+        self.assertIn('outputs = _image_pipeline.run(reference, seed=seed)', source)
+        self.assertIn("python-multipart", requirements)
+
+    def test_prompt_ui_has_reference_image_upload_and_glb_import(self):
+        source = (ROOT / "index.html").read_text()
+        self.assertIn('id="referenceImageInput"', source)
+        self.assertIn("referenceImageFile", source)
+        self.assertIn("new URL('/generate/image'", source)
+
+    def test_coaster_engine_has_block_brakes_chain_lift_and_train_followers(self):
+        source = (ROOT / "index.html").read_text()
+        for feature in ("Block occupancy sensor", "Magnetic trim brake block",
+                        "Chain lift link", "Alternate switch route rail",
+                        "Arc-length train follower", "action.curve.getPointAt"):
+            self.assertIn(feature, source)
+
+    def test_toolchain_inventory_includes_open_source_asset_pipeline_binaries(self):
+        ids = {engine.id for engine in ENGINES}
+        self.assertTrue({"blender", "freecad", "openscad", "meshlab", "assimp",
+                         "gltf_transform", "openusd", "openimageio", "ffmpeg",
+                         "imagemagick", "inkscape", "gimp", "krita",
+                         "povray", "instant_meshes"}.issubset(ids))
+
+    def test_discovery_registry_has_twenty_engines_and_tools(self):
+        self.assertGreaterEqual(len(ENGINES), 20)
+
+
+if __name__ == "__main__":
+    unittest.main()
