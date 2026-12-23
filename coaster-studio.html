@@ -104,7 +104,8 @@ function makeCurve(kind,height){
 function clearRide(){if(rideRoot){scene.remove(rideRoot);rideRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}rideRoot=new THREE.Group();rideRoot.name='Foundry Generated Roller Coaster';scene.add(rideRoot);trainCars=[]}
 function addTrack(curve){
  const railMat=mat($('trackColor').value,.72,.22),tieMat=mat('#4b5665',.72,.45),supportMat=mat($('supportColor').value,.7,.3);
- const frames=curve.computeFrenetFrames(500,false),N=500,offset=.43,kind=$('layoutType').value;\n function rolledBinormal(i){const t=i/N,b=frames.binormals[i].clone();if(kind==='corkscrew'&&t>.34&&t<.67){const roll=THREE.MathUtils.smoothstep(t,.34,.42)*Math.PI*2*(1-THREE.MathUtils.smoothstep(t,.60,.67));b.applyAxisAngle(frames.tangents[i],roll)}return b;}
+ const frames=curve.computeFrenetFrames(500,false),N=500,offset=.43,kind=$('layoutType').value;
+ function rolledBinormal(i){const t=i/N,b=frames.binormals[i].clone();if(kind==='corkscrew'&&t>.34&&t<.67){const roll=THREE.MathUtils.smoothstep(t,.34,.42)*Math.PI*2*(1-THREE.MathUtils.smoothstep(t,.60,.67));b.applyAxisAngle(frames.tangents[i],roll)}return b;}
  for(const side of [-1,1]){
   const pts=[];for(let i=0;i<=N;i++){const c=curve.getPointAt(i/N),b=rolledBinormal(i);pts.push(c.clone().addScaledVector(b,side*offset))}
   const railCurve=new THREE.CatmullRomCurve3(pts);const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,Math.max(500,N),.105,10,false),railMat);rail.castShadow=true;rideRoot.add(rail);
