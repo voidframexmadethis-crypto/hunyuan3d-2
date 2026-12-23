@@ -343,7 +343,23 @@ function buildCoffin(spec,root){
   box(phone,.025,.045,.08,-.25,0,.1,phoneBody,.01).name='Power button';
  }
 }
+function buildRollerCoaster(spec,root){
+ const p=spec.prompt.toLowerCase(),steel=material('#aebdca',.82,.24),support=material('#536477',.72,.38),track=material(spec.color||'#d83b42',.58,.28),seat=material('#202b3b',.12,.62);
+ const height=/extreme|giant|mega|tall|huge/.test(p)?10:6,loops=/loop/.test(p),twist=/twist|corkscrew/.test(p),drops=/drop|steep/.test(p);
+ const points=[];
+ for(let i=0;i<=100;i++){const t=i/100,x=-13+26*t,y=1.2+height*(.5+.5*Math.sin(t*Math.PI*2))*(drops?1.15:1),z=Math.sin(t*Math.PI*4)*1.5+(twist?Math.sin(t*Math.PI*6)*.9:0);points.push(new THREE.Vector3(x,y,z));}
+ if(loops){for(let i=0;i<=48;i++){const t=i/48*Math.PI*2;points.push(new THREE.Vector3(3+2.2*Math.sin(t),height+2.3+2.2*Math.cos(t),0));}}
+ const curve=new THREE.CatmullRomCurve3(points),railGeo=new THREE.TubeGeometry(curve,420,.12,10,false);
+ mesh(railGeo,track,root,0,0,0).name='Continuous roller coaster track';
+ const tieGeo=new THREE.BoxGeometry(.42,.12,1.55);
+ for(let i=0;i<=100;i+=3){const pt=curve.getPoint(i/100),tangent=curve.getTangent(i/100),tie=mesh(tieGeo,steel,root,pt.x,pt.y-.18,pt.z);tie.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),tangent);tie.name='Track cross tie';}
+ for(let i=0;i<=20;i++){const t=i/20,pt=curve.getPoint(t);rod(root,[pt.x,.12,pt.z],[pt.x,pt.y-.18,pt.z],.095,support,10).name='Coaster support column';}
+ for(let i=0;i<6;i++){const t=.12+i*.027,pt=curve.getPoint(t);const car=box(root,1.25,.48,.9,pt.x,pt.y+.42,pt.z,seat,.12);car.name='Roller coaster train car';for(const side of [-1,1])for(const x of [-.4,.4]){const wheel=cylinder(root,.12,.12,.16,pt.x+x,pt.y+.12,pt.z+side*.48,steel,16,'z');wheel.name='Train guide wheel';}}
+ for(let i=0;i<12;i++){const x=-12+i*2.15;box(root,1.25,.12,1.25,x,.04,0,support,.04).name='Ride foundation';}
+ box(root,3,.3,2,-12,.35,0,seat,.08).name='Loading station';
+}
 const BUILDER_REGISTRY=[
+  {id:'rollercoaster',label:'Roller Coasters',match:p=>/roller coaster|rollercoaster|theme park ride|coaster/.test(p),build:buildRollerCoaster},
   {id:'vehicle',label:'Vehicles',match:p=>/car|lowrider|monster truck|monster-truck|pickup|vehicle|truck|sedan|mustang|chevrolet|cadillac|el camino|beetle/.test(p),build:buildVehicle},
   {id:'dinosaur',label:'Dinosaurs',match:p=>/dinosaur|dino|t-rex|trex|tyrannosaurus|stegosaurus|triceratops|brontosaurus|brachiosaurus|sauropod/.test(p),build:buildDinosaur},
   {id:'animal',label:'Animals',match:p=>/animal|creature|monster|beast|dog|wolf|fox|cat|lion|tiger|leopard|panther|bear|elephant|rabbit|hare/.test(p),build:buildAnimal},
