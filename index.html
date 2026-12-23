@@ -377,7 +377,43 @@ const BUILDER_REGISTRY=[
 function classify(prompt){const p=prompt.toLowerCase();return BUILDER_REGISTRY.find(entry=>entry.match(p))?.id||null}
 function colorFromPrompt(p){const s=p.toLowerCase();const colors=[['candy apple red','#c82032'],['pearl white','#f2eee4'],['midnight blue','#142c59'],['royal blue','#2454b8'],['lime green','#83b735'],['forest green','#245c42'],['metallic purple','#673c9c'],['hot pink','#e54d9b'],['rose gold','#b87968'],['gunmetal','#555d68'],['silver','#b8c3ce'],['chrome','#dce6ef'],['gold','#c49a37'],['copper','#b86a3c'],['teal','#28a99f'],['orange','#df742d'],['purple','#7042a0'],['pink','#d96b9d'],['green','#347d58'],['blue','#2466bd'],['red','#b8323c'],['white','#e5e7eb'],['black','#242a34']];for(const [k,v] of colors)if(s.includes(k))return v;return'#c46b42'}
 function createEgg(){const egg=new THREE.Group();egg.name='Formation seed';const shell=mesh(new THREE.SphereGeometry(1,48,32),material('#050609',.68,.19),egg,0,0,0);shell.scale.set(.55,.82,.55);shell.rotation.z=-.13;const rim=mesh(new THREE.TorusGeometry(.5,.018,8,48),material('#3a526d',.85,.24),egg,0,-.35,0);rim.rotation.x=Math.PI/2;scene.add(egg);return egg}
-function makeSpec(){const prompt=$('prompt').value.trim();if(!prompt){toast('Describe what you want to build first.');return null}const kind=classify(prompt);if(!kind){const supported=BUILDER_REGISTRY.map(entry=>entry.label).join(', ');setStatus('PROMPT NOT SUPPORTED YET');toast('I can’t build that prompt yet. Try one of these supported types: '+supported+'. Your current model is preserved.');return null}const project=$('projectName').value.trim()||'Untitled';$('projectName').value=project;$('projectLabel').textContent=project.toUpperCase();return{schema:'3d-model-document/v1',projectName:project,prompt,mode:activeMode,kind,color:colorFromPrompt(prompt),createdAt:new Date().toISOString(),construction:{engine:'Prompt-driven local CPU procedural geometry',detail:'high',surfaceDetail:'fine',materialPalette:'prompt-aware full-color materials',separateComponents:true,previewAnimationOnly:true,agentInstructions:'Use prompt-specific local geometry rules; preserve the requested silhouette and proportions. Use a distinct material palette for every major component. Add fine geometry for seams, trim, fasteners, surface patterns, labels, realistic glass, rubber, metal, fabric, skin and small functional details. Avoid monochrome or untextured placeholder geometry. Do not replace detailed components with low-poly primitives.'}}}
+// Unified AI capability catalog inspired by major 3D creation suites.
+// This catalog describes the studio's intended production pipeline; individual
+// engines are implemented incrementally and are not falsely marked as installed.
+const STUDIO_CAPABILITY_CATALOG={
+ modeling:["mesh primitives","polygon modeling","edge/face operations","extrusion","inset","bevel","loop cuts","boolean operations","retopology","remeshing","subdivision surfaces","curve and spline modeling","surface modeling","text geometry","parametric dimensions","symmetry and mirroring","non-destructive modifier stacks","procedural asset generation"],
+ sculpting:["brush sculpting","inflate","draw","clay buildup","smooth","flatten","crease","pinch","grab","snake hook","masking","dynamic topology","multiresolution sculpting","voxel remeshing","surface displacement","organic detail"],
+ geometryNodes:["procedural node graphs","instancing","geometry fields","curves","point clouds","volumes","attributes","procedural scattering","terrain generation","parametric arrays"],
+ materials:["PBR materials","metalness and roughness","clearcoat","transmission","subsurface scattering","emission","procedural textures","UV mapping","texture painting","vertex colors","material libraries"],
+ rigging:["armatures","bone hierarchies","inverse kinematics","constraints","automatic skinning","weight painting","shape keys","deformation rigs","control rigs"],
+ animation:["keyframes","timeline","dope sheet","curve editor","drivers","motion paths","procedural animation","camera animation","skeletal animation","morph animation"],
+ simulation:["rigid bodies","soft bodies","cloth","fluid","smoke","fire","particles","hair and fur","cloth collisions","destruction","crowds","vehicle dynamics"],
+ rendering:["real-time rendering","path tracing","global illumination","ray tracing","HDR environments","camera systems","depth of field","motion blur","shadows","render layers","denoising"],
+ compositing:["node compositing","color correction","glare","depth effects","masks","render passes","image transforms","visual effects"],
+ vfx:["camera tracking","object tracking","motion tracking","rotoscoping","masking","match moving","green-screen workflows"],
+ editing:["video sequencing","audio synchronization","titles","transitions","color grading","storyboarding","2D-in-3D drawing"],
+ engineering:["parametric CAD","constraints","assemblies","technical dimensions","precision curves","manufacturing exports"],
+ pipeline:["GLB and glTF","OBJ","STL","PLY","USD","FBX interoperability","scene organization","asset libraries","metadata","automation APIs","batch generation"]
+};
+function compileCapabilityPlan(prompt){
+ const p=prompt.toLowerCase();
+ const requested=[];
+ const add=(id,patterns)=>{if(patterns.some(rx=>rx.test(p)))requested.push(id)};
+ add("sculpting",[/sculpt|organic|wrinkle|crease|carve|dent|inflate|clay|rough surface/]);
+ add("geometryNodes",[/procedural|scatter|array|repeat|node|terrain|city generator/]);
+ add("materials",[/metal|chrome|gloss|matte|transparent|glass|glow|emissive|texture|paint|weathered/]);
+ add("rigging",[/rig|skeleton|bone|joint|skinned|ik\b/]);
+ add("animation",[/animate|animation|moving|walking|running|spinning|looping|keyframe/]);
+ add("simulation",[/physics|collision|cloth|fabric|fluid|water|smoke|fire|particle|destruction/]);
+ add("rendering",[/render|photoreal|ray trace|cinematic|lighting|depth of field/]);
+ add("compositing",[/composite|color grade|glow pass|post process/]);
+ add("vfx",[/tracking|green screen|rotoscope|visual effect|vfx/]);
+ add("engineering",[/cad|dimension|millimeter|precision|mechanical|engineering|parametric/]);
+ add("editing",[/storyboard|video|soundtrack|audio|sequence/]);
+ if(!requested.length)requested.push("modeling","materials");
+ return {catalogVersion:"2026.12",suiteInspirations:["Blender","Autodesk Maya","SideFX Houdini","Maxon ZBrush","Autodesk 3ds Max","Cinema 4D","FreeCAD"],requestedModules:requested,availableCatalog:Object.keys(STUDIO_CAPABILITY_CATALOG),capabilities:STUDIO_CAPABILITY_CATALOG,automationPolicy:"Natural-language-first. No manual modeling workflow or feature-button dependency. Only capabilities with a working engine are executed; unsupported operations remain explicit in the plan."};
+}
+function makeSpec(){const prompt=$('prompt').value.trim();if(!prompt){toast('Describe what you want to build first.');return null}const kind=classify(prompt);if(!kind){const supported=BUILDER_REGISTRY.map(entry=>entry.label).join(', ');setStatus('PROMPT NOT SUPPORTED YET');toast('I can’t build that prompt yet. Try one of these supported types: '+supported+'. Your current model is preserved.');return null}const project=$('projectName').value.trim()||'Untitled';$('projectName').value=project;$('projectLabel').textContent=project.toUpperCase();return{schema:'3d-model-document/v1',projectName:project,prompt,mode:activeMode,kind,color:colorFromPrompt(prompt),createdAt:new Date().toISOString(),construction:{engine:'Prompt-driven local CPU procedural geometry',detail:'high',surfaceDetail:'fine',materialPalette:'prompt-aware full-color materials',separateComponents:true,previewAnimationOnly:true,capabilityPlan:compileCapabilityPlan(prompt),agentInstructions:'Use prompt-specific local geometry rules; preserve the requested silhouette and proportions. Use a distinct material palette for every major component. Add fine geometry for seams, trim, fasteners, surface patterns, labels, realistic glass, rubber, metal, fabric, skin and small functional details. Avoid monochrome or untextured placeholder geometry. Do not replace detailed components with low-poly primitives.'}}}
 function clearModel(){if(modelRoot){scene.remove(modelRoot);modelRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m.map)m.map.dispose();m.dispose()}}})}modelRoot=null;previewAction=null}
 function frameObject(obj){const bounds=new THREE.Box3().setFromObject(obj),sphere=bounds.getBoundingSphere(new THREE.Sphere()),center=sphere.center,radius=Math.max(sphere.radius,.5),vFov=THREE.MathUtils.degToRad(camera.fov),hFov=2*Math.atan(Math.tan(vFov/2)*Math.max(camera.aspect,.01)),fitFov=Math.max(.05,Math.min(vFov,hFov)),distance=radius/Math.sin(fitFov/2)*1.18,direction=new THREE.Vector3(1,.68,1.22).normalize();controls.target.copy(center);camera.position.copy(center).addScaledVector(direction,distance);camera.near=Math.max(.01,radius/1000);camera.far=Math.max(100,radius*40+distance);camera.updateProjectionMatrix();controls.maxDistance=distance*8;controls.minDistance=Math.max(.05,radius*.08);controls.update()}
 // Prompt-driven sculpting and non-destructive-style modifier pass.
@@ -403,6 +439,22 @@ function applyPromptModelingTools(root,prompt){
  }
  if(/smooth shading|smooth normals/.test(p)){tools.push('smooth-shading');root.traverse(o=>{if(o.isMesh){if(Array.isArray(o.material))o.material=o.material.map(m=>{const n=m.clone();n.flatShading=false;n.needsUpdate=true;return n});else{o.material=o.material.clone();o.material.flatShading=false;o.material.needsUpdate=true;}o.geometry=o.geometry.clone();o.geometry.computeVertexNormals();}})}
  if(/flat shading|faceted|low poly/.test(p)){tools.push('flat-shading');root.traverse(o=>{if(o.isMesh){if(Array.isArray(o.material))o.material=o.material.map(m=>{const n=m.clone();n.flatShading=true;n.needsUpdate=true;return n});else{o.material=o.material.clone();o.material.flatShading=true;o.material.needsUpdate=true;}}})}
+ // Real geometry subdivision for prompts requesting denser/smoother topology.
+ if(/subdivid|subdivision|high[- ]poly|more polygons|dense topology/.test(p)){
+  tools.push('subdivision-surface');
+  root.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes?.position)return;
+   const source=o.geometry.toNonIndexed(),a=source.attributes.position,out=[];
+   for(let i=0;i+2<a.count;i+=3){
+    const v0=new THREE.Vector3().fromBufferAttribute(a,i),v1=new THREE.Vector3().fromBufferAttribute(a,i+1),v2=new THREE.Vector3().fromBufferAttribute(a,i+2);
+    const m01=v0.clone().add(v1).multiplyScalar(.5),m12=v1.clone().add(v2).multiplyScalar(.5),m20=v2.clone().add(v0).multiplyScalar(.5);
+    for(const v of [v0,m01,m20,m01,v1,m12,m20,m12,v2,m01,m12,m20])out.push(v.x,v.y,v.z);
+   }
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(out,3));g.computeVertexNormals();g.computeBoundingSphere();o.geometry.dispose();o.geometry=g;source.dispose();
+  });
+ }
+ // Prompt-directed surface finish changes preserve the component color palette.
+ const finish=/\b(matte|flat paint)\b/.test(p)?'matte':/\b(glossy|high gloss|polished)\b/.test(p)?'glossy':/\b(metallic|chrome|metal finish)\b/.test(p)?'metallic':null;
+ if(finish){tools.push('material-'+finish);root.traverse(o=>{if(!o.isMesh||!o.material)return;const list=Array.isArray(o.material)?o.material:[o.material];const updated=list.map(base=>{const m=base.clone();if('roughness'in m)m.roughness=finish==='matte'?.88:finish==='glossy'?.12:.24;if('metalness'in m&&finish==='metallic')m.metalness=Math.max(m.metalness,.82);if('clearcoat'in m&&finish==='glossy')m.clearcoat=Math.max(m.clearcoat,.8);m.needsUpdate=true;return m});o.material=Array.isArray(o.material)?updated:updated[0]})}
  root.userData.modelingStack=tools;
  return tools;
 }
