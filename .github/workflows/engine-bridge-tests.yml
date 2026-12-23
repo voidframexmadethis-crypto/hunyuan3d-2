@@ -11,6 +11,7 @@ on:
       - "trellis-backend/freecad_adapter.py"
       - "trellis-backend/film_pipeline.py"
       - "trellis-backend/Dockerfile"
+      - "scripts/install-foundry.sh"
       - "docker-compose.yml"
       - "index.html"
       - "film-studio.html"
@@ -39,6 +40,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Validate one-pass installer syntax
+        run: bash -n scripts/install-foundry.sh
       - name: Compile backend modules
         working-directory: trellis-backend
         run: python -m compileall -q app.py engine_app.py engine_runtime.py blender_adapter.py openscad_adapter.py freecad_adapter.py film_pipeline.py
