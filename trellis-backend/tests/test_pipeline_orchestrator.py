@@ -65,6 +65,10 @@ class PipelineOrchestratorTests(unittest.TestCase):
         self.assertIn("normals_make_consistent", BLENDER_MESH_FINISH_SCRIPT)
         self.assertIn("export_scene.gltf", BLENDER_MESH_FINISH_SCRIPT)
 
+    def test_blender_mesh_finisher_script_compiles(self):
+        from blender_adapter import BLENDER_MESH_FINISH_SCRIPT
+        compile(BLENDER_MESH_FINISH_SCRIPT, "<blender-mesh-finisher>", "exec")
+
     def test_rejects_short_prompt(self):
         with self.assertRaises(ValueError):
             build_pipeline_plan("hi", {})
