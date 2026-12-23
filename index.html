@@ -32,7 +32,7 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
 #exportMenu{display:none;position:absolute;right:14px;bottom:58px;z-index:6;background:#111a28;border:1px solid #354861;border-radius:14px;padding:8px;min-width:220px;box-shadow:0 15px 45px #0009}
 #exportMenu button{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;border-color:transparent;font-size:12px}
 #exportMenu button:hover{background:#1d2b40}
-@media(max-width:760px){.topbar{grid-template-columns:1fr auto;gap:8px;padding:9px}.brand{grid-column:1}.actions{grid-column:2;grid-row:1}.prompt-wrap{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:112px 1fr}.project-name{width:112px;flex:auto;padding:10px 8px;font-size:12px}.prompt{min-height:46px;font-size:13px}.actions .mode{order:0}.actions #generate{order:1;padding:9px 11px}.actions #exportButton{display:none}.actions .mode button{font-size:11px;padding:7px 8px}.top-left{top:9px;left:9px}.top-right{top:9px;right:9px}.bottom-left{left:9px;bottom:9px}.bottom-right{right:9px;bottom:9px}.pill{font-size:10px;padding:7px 9px}#progressWrap{left:9px;right:9px;bottom:48px}}
+@media(max-width:760px){.topbar{grid-template-columns:1fr auto;gap:8px;padding:9px}.brand{grid-column:1}.actions{grid-column:2;grid-row:1}.prompt-wrap{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:112px 1fr}.project-name{width:112px;flex:auto;padding:10px 8px;font-size:12px}.prompt{min-height:46px;font-size:13px}.actions .mode{order:0}.actions #generate{order:1;padding:9px 11px}.actions #exportButton{display:none}.actions #trellisButton{display:inline-flex;padding:9px 10px;font-size:11px}.actions #importModel{display:none}.actions .mode button{font-size:11px;padding:7px 8px}.top-left{top:9px;left:9px}.top-right{top:9px;right:9px}.bottom-left{left:9px;bottom:9px}.bottom-right{right:9px;bottom:9px}.pill{font-size:10px;padding:7px 9px}#progressWrap{left:9px;right:9px;bottom:48px}}
 @media(max-width:390px){.brand{font-size:11px}.actions{gap:4px}.actions .mode button{padding:6px}.actions #generate{font-size:11px;padding:8px}.project-name{width:98px}.prompt-wrap{grid-template-columns:98px 1fr}}
 </style>
 </head>
@@ -48,10 +48,21 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
    <button id="modelMode" aria-pressed="true">3D Models</button>
    <button id="skinMode" aria-pressed="false">Skins Only</button>
   </div>
+  <button id="trellisButton" title="Open Microsoft TRELLIS AI generation">✦ TRELLIS AI</button>
   <button id="generate" class="primary">Generate</button>
+  <button id="importModel" title="Import a downloaded GLB model">Import GLB</button>
+  <input id="glbFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
   <button id="exportButton" title="Export model document">Export</button>
  </div>
 </header>
+<div id="trellisModal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:30;background:#070b12;flex-direction:column">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#111824;border-bottom:1px solid #273449">
+  <div style="font-weight:800;color:#f2f6ff">✦ MICROSOFT TRELLIS <span style="font-size:11px;color:#9aa9bd;font-weight:500">· hosted AI workspace</span></div>
+  <button id="closeTrellis" style="padding:10px 14px">Back to Foundry ✕</button>
+ </div>
+ <div style="padding:8px 12px;color:#b9c7d8;font-size:12px;background:#0d1521">Generate your model in TRELLIS, download its GLB, then return and tap Import GLB to bring it into the Foundry viewport. Public GPU availability and queues are controlled by the host.</div>
+ <iframe id="trellisFrame" title="Microsoft TRELLIS text to 3D generator" src="https://trellis-community-trellis.hf.space/?__theme=dark" style="border:0;flex:1;width:100%;background:#080b12" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen></iframe>
+</div>
 <main id="stage">
  <div id="viewport" aria-label="Large interactive 3D model preview"></div>
  <div class="overlay top-left"><div class="pill"><span class="status-dot"></span><span id="status">READY · NAME YOUR PROJECT</span></div></div>
@@ -74,6 +85,7 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const host=document.getElementById('viewport');
 const $=id=>document.getElementById(id);
@@ -404,6 +416,26 @@ function exportHTML(){
 }
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#080d16');scene.fog=new THREE.Fog('#080d16',90,260);camera=new THREE.PerspectiveCamera(45,host.clientWidth/host.clientHeight,.1,3000);camera.position.set(12,10,16);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setClearColor('#080d16',1);host.appendChild(renderer.domElement);const pmrem=new THREE.PMREMGenerator(renderer);const studioEnvironment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;scene.environment=studioEnvironment;controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.065;controls.target.set(0,1,0);controls.maxPolarAngle=Math.PI*.49;scene.add(new THREE.HemisphereLight(0xc4e3ff,0x263044,2));const key=new THREE.DirectionalLight(0xfff1dc,4.2);key.position.set(12,24,16);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-35;key.shadow.camera.right=35;key.shadow.camera.top=35;key.shadow.camera.bottom=-35;key.shadow.bias=-.00018;key.shadow.normalBias=.025;scene.add(key);const fill=new THREE.DirectionalLight(0x9bc9ff,1.65);fill.position.set(-15,10,-12);scene.add(fill);const rim=new THREE.DirectionalLight(0xffffff,2.1);rim.position.set(3,9,-18);scene.add(rim);const fillPoint=new THREE.PointLight(0x4c8dff,24,100);fillPoint.position.set(-15,8,-12);scene.add(fillPoint);const ground=mesh(new THREE.PlaneGeometry(500,500),material('#111b2a',.15,.88),scene,0,-.12,0);ground.rotation.x=-Math.PI/2;const grid=new THREE.GridHelper(200,100,0x31455d,0x1d2b3d);grid.position.y=-.1;scene.add(grid);window.addEventListener('resize',resize);function loop(){requestAnimationFrame(loop);const dt=clock.getDelta();if(previewAction&&modelRoot){const t=clock.elapsedTime;if(previewAction.type==='bounce')modelRoot.position.y=Math.abs(Math.sin(t*2.6))*.42;if(previewAction.type==='hydraulics')modelRoot.position.y=Math.sin(t*2.2)*.24;if(previewAction.type==='suspension')modelRoot.position.y=Math.sin(t*1.5)*.08;if(previewAction.type==='wings')modelRoot.rotation.z=Math.sin(t*2.1)*.025}controls.update();renderer.render(scene,camera)}loop();setStatus('READY · NAME YOUR PROJECT')}
 function resize(){if(!renderer)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);if(modelRoot&&!forming)frameObject(modelRoot)}
+function openTrellis(){const m=$('trellisModal');m.style.display='flex';m.setAttribute('aria-hidden','false');setStatus('TRELLIS AI WORKSPACE OPEN');}
+function closeTrellis(){const m=$('trellisModal');m.style.display='none';m.setAttribute('aria-hidden','true');setStatus('READY · FOUNDRY VIEWPORT');}
+$('trellisButton').addEventListener('click',openTrellis);
+$('closeTrellis').addEventListener('click',closeTrellis);
+$('importModel').addEventListener('click',()=>$('glbFile').click());
+$('glbFile').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ const url=URL.createObjectURL(file);setStatus('IMPORTING 3D MODEL');
+ new GLTFLoader().load(url,gltf=>{
+  if(modelRoot)scene.remove(modelRoot);
+  modelRoot=gltf.scene;activeSpec=null;previewAction=null;
+  modelRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  scene.add(modelRoot);frameObject(modelRoot);setStatus('AI MODEL IMPORTED');$('modelInfo').textContent='IMPORTED GLB · ORBIT TO EXPLORE';
+  toast('TRELLIS model imported into the Foundry viewport.');
+  URL.revokeObjectURL(url);e.target.value='';
+ },undefined,error=>{
+  console.error(error);toast('Could not import this GLB. Try downloading the model file again.');
+  URL.revokeObjectURL(url);e.target.value='';setStatus('IMPORT FAILED');
+ });
+});
 $('generate').addEventListener('click',generate);$('prompt').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')generate()});$('modelMode').addEventListener('click',()=>{activeMode='model';$('modelMode').setAttribute('aria-pressed','true');$('skinMode').setAttribute('aria-pressed','false')});$('skinMode').addEventListener('click',()=>{activeMode='skins';$('skinMode').setAttribute('aria-pressed','true');$('modelMode').setAttribute('aria-pressed','false')});$('projectName').addEventListener('input',()=>{$('projectLabel').textContent=($('projectName').value.trim()||'Untitled').toUpperCase()});$('resetView').addEventListener('click',()=>{if(modelRoot)frameObject(modelRoot);else{camera.position.set(12,10,16);controls.target.set(0,1,0);controls.update()}});function toggleExport(){const m=$('exportMenu');m.style.display=m.style.display==='block'?'none':'block'}$('exportButton').addEventListener('click',toggleExport);$('exportQuick').addEventListener('click',toggleExport);$('exportDocument').addEventListener('click',()=>{$('exportMenu').style.display='none';exportJSON()});$('exportProject').addEventListener('click',()=>{$('exportMenu').style.display='none';exportHTML()});$('copyCode').addEventListener('click',()=>{$('exportMenu').style.display='none';copyThreeCode()});init();
 </script>
 </body>
