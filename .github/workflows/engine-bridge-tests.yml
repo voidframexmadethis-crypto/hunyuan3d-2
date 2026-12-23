@@ -7,7 +7,7 @@ on:
       - "trellis-backend/engine_app.py"
       - "trellis-backend/app.py"
       - "trellis-backend/blender_adapter.py"
-      - "trellis-backend/openscad_adapter.py"
+      - "trellis-backend/openscad_adapter.py freecad_adapter.py"
       - "trellis-backend/tests/**"
       - ".github/workflows/engine-bridge-tests.yml"
   pull_request:
