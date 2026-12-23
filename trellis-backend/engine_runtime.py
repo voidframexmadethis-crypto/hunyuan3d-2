@@ -157,6 +157,22 @@ ENGINE_CATALOG = (
            ("InstantMeshes", "instant-meshes"), ("INSTANT_MESHES_EXECUTABLE",),
            ("retopology", "quad_remeshing", "mesh_cleanup"),
            "planned_adapter", "Executable detection only; no job adapter."),
+    Engine("autoremesher", "AutoRemesher", "open-source", "MIT", "automatic quad retopology",
+           ("autoremesher", "AutoRemesher"), ("AUTOREMESHER_EXECUTABLE",),
+           ("retopology", "quad_remeshing", "high_poly_cleanup", "animation_topology"),
+           "planned_adapter", "Open-source quad remesher; executable detection only until a safe job adapter is implemented."),
+    Engine("material_maker", "Material Maker", "open-source", "MIT (verify bundled dependencies)", "procedural PBR materials",
+           ("material-maker", "MaterialMaker"), ("MATERIAL_MAKER_EXECUTABLE",),
+           ("procedural_materials", "pbr_materials", "texture_graphs", "texture_authoring"),
+           "planned_adapter", "Node-based PBR material authoring; executable detection only until a job adapter is implemented."),
+    Engine("makehuman", "MakeHuman", "open-source", "AGPL-3.0 (core assets CC0; verify add-ons)", "human base-mesh generation",
+           ("makehuman", "MakeHuman"), ("MAKEHUMAN_EXECUTABLE",),
+           ("human_base_meshes", "character_prototyping", "anatomical_proportions"),
+           "planned_adapter", "Creates human base meshes; not a substitute for detailed sculpting, clothing or final rigging."),
+    Engine("orcaslicer", "OrcaSlicer", "open-source", "AGPL-3.0 (optional vendor plugins may differ)", "3D printing preparation",
+           ("orca-slicer", "OrcaSlicer"), ("ORCASLICER_EXECUTABLE",),
+           ("3d_print_slicing", "support_generation", "print_calibration", "gcode_export"),
+           "planned_adapter", "Optional print-preparation tool only; it does not model or sculpt geometry."),
 )
 
 
