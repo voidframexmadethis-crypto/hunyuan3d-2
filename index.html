@@ -344,19 +344,31 @@ function buildCoffin(spec,root){
  }
 }
 function buildRollerCoaster(spec,root){
- const p=spec.prompt.toLowerCase(),steel=material('#aebdca',.82,.24),support=material('#536477',.72,.38),track=material(spec.color||'#d83b42',.58,.28),seat=material('#202b3b',.12,.62);
- const height=/extreme|giant|mega|tall|huge/.test(p)?10:6,loops=/loop/.test(p),twist=/twist|corkscrew/.test(p),drops=/drop|steep/.test(p);
- const points=[];
- for(let i=0;i<=100;i++){const t=i/100,x=-13+26*t,y=1.2+height*(.5+.5*Math.sin(t*Math.PI*2))*(drops?1.15:1),z=Math.sin(t*Math.PI*4)*1.5+(twist?Math.sin(t*Math.PI*6)*.9:0);points.push(new THREE.Vector3(x,y,z));}
- if(loops){for(let i=0;i<=48;i++){const t=i/48*Math.PI*2;points.push(new THREE.Vector3(3+2.2*Math.sin(t),height+2.3+2.2*Math.cos(t),0));}}
- const curve=new THREE.CatmullRomCurve3(points),railGeo=new THREE.TubeGeometry(curve,420,.12,10,false);
- mesh(railGeo,track,root,0,0,0).name='Continuous roller coaster track';
- const tieGeo=new THREE.BoxGeometry(.42,.12,1.55);
- for(let i=0;i<=100;i+=3){const pt=curve.getPoint(i/100),tangent=curve.getTangent(i/100),tie=mesh(tieGeo,steel,root,pt.x,pt.y-.18,pt.z);tie.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),tangent);tie.name='Track cross tie';}
- for(let i=0;i<=20;i++){const t=i/20,pt=curve.getPoint(t);rod(root,[pt.x,.12,pt.z],[pt.x,pt.y-.18,pt.z],.095,support,10).name='Coaster support column';}
- for(let i=0;i<6;i++){const t=.12+i*.027,pt=curve.getPoint(t);const car=box(root,1.25,.48,.9,pt.x,pt.y+.42,pt.z,seat,.12);car.name='Roller coaster train car';for(const side of [-1,1])for(const x of [-.4,.4]){const wheel=cylinder(root,.12,.12,.16,pt.x+x,pt.y+.12,pt.z+side*.48,steel,16,'z');wheel.name='Train guide wheel';}}
- for(let i=0;i<12;i++){const x=-12+i*2.15;box(root,1.25,.12,1.25,x,.04,0,support,.04).name='Ride foundation';}
- box(root,3,.3,2,-12,.35,0,seat,.08).name='Loading station';
+ const p=spec.prompt.toLowerCase(),steel=material('#b9c7d4',.86,.22),support=material('#4d5d70',.78,.34),track=material(spec.color||'#d83b42',.62,.26),seat=material('#202b3b',.14,.58),accent=material('#f2b544',.72,.24);
+ const height=/extreme|giant|mega|tall|huge|massive/.test(p)?10:6.5,loops=/loop|inversion/.test(p),twist=/twist|corkscrew|barrel roll/.test(p),drops=/drop|steep|plunge/.test(p);
+ const points=[],base=1.8;
+ if(loops){
+  for(let i=0;i<=64;i++){const t=i/64,x=-14+15.5*t,y=base+(height*.5)*(1-Math.cos(t*Math.PI*2))-(drops?1.1*Math.pow(Math.sin(t*Math.PI),8):0),z=Math.sin(t*Math.PI*4)*1.15+(twist?Math.sin(t*Math.PI*8)*.7:0);points.push(new THREE.Vector3(x,y,z));}
+  const radius=2.45,centerY=base+radius;
+  for(let i=1;i<=72;i++){const a=i/72*Math.PI*2;points.push(new THREE.Vector3(1.5+radius*Math.sin(a),centerY-radius*Math.cos(a),twist?Math.sin(a*2)*.45:0));}
+  for(let i=1;i<=64;i++){const t=i/64,x=1.5+12.5*t,y=base+4.2*(.5-.5*Math.cos(t*Math.PI*2))-(drops?1.1*Math.pow(Math.sin(t*Math.PI),8):0),z=Math.sin(t*Math.PI*4)*1.15+(twist?Math.sin(t*Math.PI*8)*.7:0);points.push(new THREE.Vector3(x,y,z));}
+ }else{
+  for(let i=0;i<=160;i++){const t=i/160,x=-14+28*t,rolling=Math.pow(Math.sin(t*Math.PI*2),2),y=base+height*rolling-(drops?1.6*Math.pow(Math.sin(t*Math.PI),8):0),z=Math.sin(t*Math.PI*4)*1.25+(twist?Math.sin(t*Math.PI*8)*.75:0);points.push(new THREE.Vector3(x,y,z));}
+ }
+ const curve=new THREE.CatmullRomCurve3(points,false,'centripetal',.45);
+ for(const side of [-1,1]){
+  const railPoints=points.map(pt=>new THREE.Vector3(pt.x,pt.y,pt.z+side*.52));
+  const railCurve=new THREE.CatmullRomCurve3(railPoints,false,'centripetal',.45);
+  mesh(new THREE.TubeGeometry(railCurve,Math.max(500,points.length*4),.105,10,false),track,root,0,0,0).name=side<0?'Left continuous steel rail':'Right continuous steel rail';
+ }
+ const tieGeo=new THREE.BoxGeometry(.38,.12,1.48);
+ for(let i=0;i<=220;i+=3){const t=i/220,pt=curve.getPoint(t),tangent=curve.getTangent(t),tie=mesh(tieGeo,steel,root,pt.x,pt.y-.16,pt.z);tie.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),tangent);tie.name='Track cross tie';}
+ for(let i=0;i<=32;i++){const t=i/32,pt=curve.getPoint(t),footY=.12;rod(root,[pt.x,footY,pt.z],[pt.x,pt.y-.18,pt.z],.095,support,10).name='Steel support column';}
+ for(let i=0;i<6;i++){const t=.08+i*.024,pt=curve.getPoint(t),car=box(root,1.25,.48,.9,pt.x,pt.y+.42,pt.z,seat,.12);car.name='Roller coaster train car';for(const side of [-1,1])for(const x of [-.4,.4]){const wheel=cylinder(root,.12,.12,.16,pt.x+x,pt.y+.12,pt.z+side*.48,steel,16,'z');wheel.name='Train guide wheel';}}
+ for(let i=0;i<14;i++){const x=-13+i*2;box(root,1.4,.12,1.6,x,.04,0,support,.04).name='Ride foundation pad';}
+ box(root,3.4,.32,2.5,-12.4,.42,0,seat,.08).name='Loading station platform';
+ box(root,2.8,.16,.18,-12.4,1.55,0,accent,.04).name='Station entrance canopy';
+ for(const side of [-1,1]){rod(root,[-13.5,1.5,side*.95],[-13.5,.6,side*.95],.07,steel,8);rod(root,[-11.3,1.5,side*.95],[-11.3,.6,side*.95],.07,steel,8);}
 }
 const BUILDER_REGISTRY=[
   {id:'rollercoaster',label:'Roller Coasters',match:p=>/roller coaster|rollercoaster|theme park ride|coaster/.test(p),build:buildRollerCoaster},
@@ -374,7 +386,7 @@ const BUILDER_REGISTRY=[
  {id:'sword',label:'Bladed props',match:p=>/sword|blade|katana/.test(p),build:buildSword},
  {id:'coffin',label:'Coffins and caskets',match:p=>/coffin|casket/.test(p),build:buildCoffin},
 ];
-function classify(prompt){const p=prompt.toLowerCase();return BUILDER_REGISTRY.find(entry=>entry.match(p))?.id||null}
+function classify(prompt){const p=prompt.toLowerCase().replace(/[-_]+/g,' ').replace(/\\s+/g,' ').trim();if(/\\b(roller\\s*coaster|coaster|theme park ride|amusement park ride)\\b/.test(p))return 'rollercoaster';return BUILDER_REGISTRY.find(entry=>entry.match(p))?.id||null}
 function colorFromPrompt(p){const s=p.toLowerCase();const colors=[['candy apple red','#c82032'],['pearl white','#f2eee4'],['midnight blue','#142c59'],['royal blue','#2454b8'],['lime green','#83b735'],['forest green','#245c42'],['metallic purple','#673c9c'],['hot pink','#e54d9b'],['rose gold','#b87968'],['gunmetal','#555d68'],['silver','#b8c3ce'],['chrome','#dce6ef'],['gold','#c49a37'],['copper','#b86a3c'],['teal','#28a99f'],['orange','#df742d'],['purple','#7042a0'],['pink','#d96b9d'],['green','#347d58'],['blue','#2466bd'],['red','#b8323c'],['white','#e5e7eb'],['black','#242a34']];for(const [k,v] of colors)if(s.includes(k))return v;return'#c46b42'}
 function createEgg(){const egg=new THREE.Group();egg.name='Formation seed';const shell=mesh(new THREE.SphereGeometry(1,48,32),material('#050609',.68,.19),egg,0,0,0);shell.scale.set(.55,.82,.55);shell.rotation.z=-.13;const rim=mesh(new THREE.TorusGeometry(.5,.018,8,48),material('#3a526d',.85,.24),egg,0,-.35,0);rim.rotation.x=Math.PI/2;scene.add(egg);return egg}
 // Unified AI capability catalog inspired by major 3D creation suites.
