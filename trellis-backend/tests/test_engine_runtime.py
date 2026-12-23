@@ -1,3 +1,4 @@
+"""Regression tests for host engine discovery and routing."""
 import unittest
 import sys
 from pathlib import Path
