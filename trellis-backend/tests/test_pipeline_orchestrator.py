@@ -42,7 +42,9 @@ class PipelineOrchestratorTests(unittest.TestCase):
         stages = {stage["id"]: stage for stage in plan["stages"]}
         self.assertEqual(stages["ai_geometry"]["status"], "ready")
         self.assertEqual(stages["blender_refine"]["status"], "available")
-        self.assertEqual(stages["blender_refine"]["integration"], "partial_adapter")
+        self.assertEqual(stages["blender_refine"]["integration"], "mesh_finishing_adapter")
+        self.assertTrue(plan["can_generate_game_asset_now"])
+        self.assertEqual(plan["next_executable_route"], "/pipeline/generate/text")
         self.assertTrue(plan["can_generate_ai_geometry_now"])
 
     def test_rejects_unsupported_export_format(self):
@@ -52,8 +54,16 @@ class PipelineOrchestratorTests(unittest.TestCase):
     def test_text_generation_frontend_calls_director_before_trellis(self):
         source = (ROOT / "index.html").read_text()
         self.assertIn("apiBase+'/pipeline/plan'", source)
-        self.assertIn("pipelinePlan.can_generate_ai_geometry_now", source)
+        self.assertIn("pipelinePlan.can_generate_game_asset_now", source)
+        self.assertIn("/pipeline/generate/text", source)
         self.assertIn("pipelinePlan,createdAt", source)
+
+    def test_blender_mesh_finisher_is_real_adapter(self):
+        from blender_adapter import BLENDER_MESH_FINISH_SCRIPT
+        self.assertIn("bpy.ops.import_scene.gltf", BLENDER_MESH_FINISH_SCRIPT)
+        self.assertIn("DECIMATE", BLENDER_MESH_FINISH_SCRIPT)
+        self.assertIn("normals_make_consistent", BLENDER_MESH_FINISH_SCRIPT)
+        self.assertIn("export_scene.gltf", BLENDER_MESH_FINISH_SCRIPT)
 
     def test_rejects_short_prompt(self):
         with self.assertRaises(ValueError):
