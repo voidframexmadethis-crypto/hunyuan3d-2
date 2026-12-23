@@ -115,7 +115,7 @@ A release is not ready because the page loads or JavaScript parses. Test all of 
 5. Skins Only: changes materials and textures without replacing the underlying geometry.
 6. Egg formation: every component appears in stages without flashing, disappearing or leaving broken transforms.
 7. Viewport: inspect, orbit, zoom, reset and touch controls work on iPhone and desktop.
-8. Exports: JSON parses, standalone viewer opens, and optional GLB is validated in an independent viewer.
+8. Exports: JSON parses, the portable HTML viewer opens, and copied Three.js code reconstructs the static scene in a compatible Three.js project.
 9. Performance: no runaway memory growth after repeated generation and replacement.
 10. Honest capability reporting: never label a procedural placeholder as a photorealistic or AI-generated asset.
 
@@ -133,3 +133,22 @@ Provide three distinct handoff options: (1) the structured model document, (2) a
 ## Visual fidelity architecture
 
 Use physically based materials, environment lighting/reflections, high-quality shadow maps, tone mapping, antialiasing, and adaptive render quality. Build a model-specific geometry pipeline: silhouette, primary masses, secondary forms, component separation, fine details, UV/texture strategy, and level-of-detail variants. Distinguish studio showcase quality from optimized game-ready output. Validate appearance in the target runtime; a better studio preview alone does not prove identical appearance in another game engine.
+
+
+## Implemented foundation — current build
+
+The current studio now uses a `BUILDER_REGISTRY` in the browser application. Each entry declares a category ID, display label, prompt matcher, and builder function. The generation pipeline resolves the prompt to a registry entry and calls that builder, with a generic fallback only when no supported category matches.
+
+Current registered procedural families:
+- Vehicles (including existing lowrider and monster-truck variants)
+- Creatures (existing dragon/creature builder)
+- Cities
+- Architecture (houses, cabins, towers, offices and related structures)
+- Characters (basic humanoid and robot/astronaut variants)
+- Furniture (chairs, tables/desks and cabinets)
+- Plants (trees, flowers and potted plants)
+- Machines and industrial equipment
+- Hand tools (including wrench and hammer variants)
+- Bladed fantasy props (existing sword builder)
+
+This is an initial procedural coverage layer, not proof of universal prompt understanding or cinematic/AAA output. The current builders still need visual inspection, category-specific refinement, mobile performance testing, and export validation before the studio can be called production-ready. In particular, the current character builder is a static procedural assembly, not a rigged animation-ready character.
