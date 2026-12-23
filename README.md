@@ -289,62 +289,35 @@ Hunyuan3D-2 Series
 
 ## Mobile Studio
 
-The repository-root `index.html` is the mobile-first web entry point and can be deployed as a static site on Cloudflare Pages or Vercel.
+The repository-root `index.html` is a focused, mobile-first procedural 3D modeling workspace for iPhone Safari and desktop browsers.
 
-### Universal 3D modeling generator
+### Studio experience
 
-The primary mobile workspace is now a shared prompt-driven 3D modeling studio. A single prompt is classified into a modeling category, with an optional manual category override:
+- A compact project-name and prompt area.
+- A large, full-screen Three.js viewport that occupies the remaining screen.
+- Two modes: **3D Models** and **Skins Only**.
+- A black-egg starting state followed by rapid, staged model formation.
+- Orbit, zoom, pan and reset-view controls.
+- Preview-only motion for supported vehicle and creature types.
+- Export actions for a structured `.3dmodel.json` document, a portable HTML + JavaScript viewer project, and optional GLB.
 
-- **Vehicles:** procedural car and monster-truck assemblies with chassis, cabin, windows, wheels, hubs, bumpers, lights, and optional snake-themed body details.
-- **Characters and creatures:** procedural creature bodies, heads, limbs, eyes, segmented snakes, and dragon wings.
-- **Buildings and structures:** procedural houses/towers/castles with floors, windows, roofs, doors, and structural masses.
-- **Environments:** procedural ground, terrain forms, trees, water, and simple city blocks.
-- **Objects and props:** procedural primitive assemblies, including gears, furniture, plants, and generic designed objects.
-- **Roller coasters:** the existing specialized track, inversion, support, and manufacturer-inspired visual builder remains available as a dedicated modeling category.
+### Model construction
 
-The model detail slider adjusts procedural mesh complexity. Generated models share the same Three.js scene and can be exported as GLB. The renderer uses a capped device pixel ratio to reduce GPU load on mobile devices. Project saves retain the model prompt, category selection, and detail setting in local IndexedDB; loading a saved project rebuilds the matching model category.
+The browser studio builds editable Three.js geometry locally. Current procedural categories include vehicles, monster trucks, lowriders, dragons, city blocks, swords and generic props. Components are represented as separate scene objects where practical, so the exported Three.js scene remains inspectable and editable.
 
-**Important generation boundary:** these are editable, browser-generated procedural meshes assembled from Three.js primitives and shapes. Prompt interpretation uses local keyword/category rules. This is a real 3D mesh-building prototype, but it is not yet neural text-to-3D inference, does not understand every arbitrary description semantically, and does not yet produce production-grade sculpted topology or automatically UV-texture every generated asset. Hunyuan3D model inference remains disconnected from the static iPhone site.
+The prompt classifier and construction rules currently run locally in the browser. They are **not a connected generative AI model**, and this static page does not run Hunyuan3D neural inference on an iPhone. The portable project/document is designed to be read, inspected and extended by a compatible coding agent or AI development environment. It does not claim that an external AI service is automatically connected.
 
-### Current browser features
+### Portable 3D Model Document
 
-- Touch-friendly Three.js 3D viewport.
-- Shared prompt-driven procedural 3D model generator for vehicles, creatures, buildings, environments, props and roller coasters.
-- Adjustable mesh detail, category override, camera framing and shared GLB export.
-- Procedural roller-coaster scene builder and adjustable ride parameters.
-- Camera ride preview.
-- GLB scene export and snapshot export.
-- Browser video recording when supported by the device browser.
+The structured document stores the project name, original prompt, category, construction metadata, Three.js scene JSON and reconstruction code. The HTML + JavaScript export embeds that scene and opens it in a separate Three.js viewer. Preview-only animation is intentionally excluded from both exports so a coding agent can add game-specific animation independently.
 
-### Movie & Cinematic Studio
+GLB remains an optional interchange export, not the studio's primary construction format.
 
-- Movie genre planning includes Minecraft-style block-world, live-action, 3D animation, fantasy, science fiction, action, documentary, and theme-park cinematic concepts.
-- Storyboard runtime choices range from 5 minutes to 3 hours; scene outlines can be saved as text.
-- An explicit opt-in marks whether the current 3D creation is intended for the movie production plan. Actual model compositing into rendered scenes is a future feature.
-- The Movie Shot Recorder captures the current 3D viewport into named, separate takes of up to 60 seconds. Each take is held in temporary page memory and can be previewed or removed.
-- The local Movie Shot Editor sequentially assembles the recorded takes into one downloadable MP4 or WebM file when the browser supports the selected format. Audio already present in each take is carried through the assembly where browser media playback/capture permits it.
-- Movie exports are user-controlled downloads to the device. The studio has no YouTube API, publishing connection, or automatic upload workflow; users publish exported files themselves.
-- Roller coaster video recording remains a separate workflow with its own camera presets and ride-take controls.
+### Performance and hosting boundary
 
-**Prototype limitation:** This is a local viewport recorder and straight-cut clip assembler, not an AI feature-film renderer or nonlinear editor. The movie recorder captures the current 3D viewport; it does not yet generate screenplay scenes, automatically stage actors, animate characters, composite assets, add transitions/titles, or create lip-sync. The storyboard remains a production plan, not rendered footage. Clips are held in memory until export and are not automatically restored after closing or refreshing the page. Long-form rendering and multi-hour projects are not guaranteed; device memory, storage, browser codec support, and iPhone background limits apply. Test on the target iPhone/browser before relying on a production export.
+The mobile studio creates its geometry in the browser and does not call Meshy or a hosted model-generation endpoint. The simplified page removes the previous movie, coaster-camera and video-recording interface. This reduces the browser application's code and feature surface; it does not by itself change the CPU or memory use of a separately deployed Cloudflare Worker. No Worker configuration is part of this static page. The Python Hunyuan3D pipeline and API source remain in the repository as separate retained source code and are not invoked by this static studio.
 
-
-### Master feature roadmap
-
-The [500-feature master roadmap](FEATURE_ROADMAP_500.md) is a proposed development inventory, not a list of completed capabilities. It covers custom prompting, world and asset creation, characters, vehicles, animation, cinematography, long-form filmmaking, audio, editing, interactive scenes, exports, mobile accessibility, and production workflows.
-
-
-### AI generation status
-
-The current mobile page creates procedural Three.js meshes for several model categories and specialized coaster geometry. It does not yet execute Hunyuan3D neural inference on iPhone. The original model-generation source and supporting assets remain in the repository for future work on an iPhone-compatible inference path. Do not interpret a successful static-site deployment as proof that the Hunyuan model runs on-device.
-
-### Vercel deployment
-
-Deploy the repository root as a static site, with `index.html` as the entry page. The Python model pipeline is source code only in this static deployment; Vercel static hosting does not execute it.
-
-### Retained source
-
-Core Hunyuan3D model code, configuration, API implementation, examples, assets, and licensing notices are retained. The legacy Gradio interface and Blender desktop add-on have been removed from this fork.
+Deploy the repository root as a static site on Cloudflare Pages or Vercel. Three.js is loaded from its public CDN import map.
 
 ## 📑 Open-Source Plan
 
