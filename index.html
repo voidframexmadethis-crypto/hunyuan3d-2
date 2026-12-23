@@ -13,7 +13,7 @@
 body{display:flex;flex-direction:column;min-height:100dvh}
 .topbar{z-index:5;display:grid;grid-template-columns:minmax(150px,.55fr) minmax(240px,1.8fr) auto;gap:12px;align-items:center;padding:12px 16px;background:rgba(8,11,18,.96);border-bottom:1px solid var(--line)}
 .brand{font-weight:850;letter-spacing:.12em;font-size:13px;white-space:nowrap}.brand span{color:var(--cyan)}
-.prompt-wrap{display:flex;gap:8px;min-width:0}.project-name,.prompt{min-width:0;background:#0e1521;border:1px solid #2a3b52;color:var(--text);border-radius:11px;padding:11px 12px;font:inherit;outline:none}.project-name{width:155px;flex:0 0 155px}.prompt{flex:1;min-height:44px;max-height:100px;resize:vertical}.project-name:focus,.prompt:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #67e8f922}
+.prompt-wrap{display:flex;gap:8px;min-width:0;position:relative}.reference-image-button{flex:0 0 auto;padding:8px 10px;font-size:11px;white-space:nowrap}.reference-preview{position:absolute;z-index:9;top:calc(100% + 7px);right:0;display:flex;align-items:center;gap:8px;padding:7px 9px;background:#101c2c;border:1px solid #38506c;border-radius:12px;box-shadow:0 10px 28px #0009}.reference-preview[hidden]{display:none}.reference-preview img{width:44px;height:44px;object-fit:cover;border-radius:7px}.reference-preview span{font-size:11px;color:#d8e5f5;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reference-preview button{padding:6px 8px;font-size:11px}.project-name,.prompt{min-width:0;background:#0e1521;border:1px solid #2a3b52;color:var(--text);border-radius:11px;padding:11px 12px;font:inherit;outline:none}.project-name{width:155px;flex:0 0 155px}.prompt{flex:1;min-height:44px;max-height:100px;resize:vertical}.project-name:focus,.prompt:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #67e8f922}
 .actions{display:flex;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 button,select{font:inherit}button{border:1px solid #34465e;background:#172234;color:var(--text);border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer}button.primary{background:linear-gradient(120deg,#087f99,#5b49a8);border:0;color:white}button:disabled{opacity:.5;cursor:wait}button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .mode{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#0b111b}.mode button{padding:7px 10px;background:transparent;border:0;color:var(--muted);font-size:12px}.mode button[aria-pressed=true]{background:#1a2a3e;color:white}
@@ -32,8 +32,8 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
 #exportMenu{display:none;position:absolute;right:14px;bottom:58px;z-index:6;background:#111a28;border:1px solid #354861;border-radius:14px;padding:8px;min-width:220px;box-shadow:0 15px 45px #0009}
 #exportMenu button{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;border-color:transparent;font-size:12px}
 #exportMenu button:hover{background:#1d2b40}
-@media(max-width:760px){.topbar{grid-template-columns:1fr auto;gap:8px;padding:9px}.brand{grid-column:1}.actions{grid-column:2;grid-row:1}.prompt-wrap{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:112px 1fr}.project-name{width:112px;flex:auto;padding:10px 8px;font-size:12px}.prompt{min-height:46px;font-size:13px}.actions .mode{order:0}.actions #generate{order:1;padding:9px 11px}.actions #exportButton{display:none}.actions #engineInfo{display:inline-flex;padding:9px 10px;font-size:11px}.actions #importModel{display:inline-flex;padding:7px 8px;font-size:10px}.actions .mode button{font-size:11px;padding:7px 8px}.top-left{top:9px;left:9px}.top-right{top:9px;right:9px}.bottom-left{left:9px;bottom:9px}.bottom-right{right:9px;bottom:9px}.pill{font-size:10px;padding:7px 9px}#progressWrap{left:9px;right:9px;bottom:48px}}
-@media(max-width:390px){.brand{font-size:11px}.actions{gap:4px}.actions .mode button{padding:6px}.actions #generate{font-size:11px;padding:8px}.project-name{width:98px}.prompt-wrap{grid-template-columns:98px 1fr}}
+@media(max-width:760px){.topbar{grid-template-columns:1fr auto;gap:8px;padding:9px}.brand{grid-column:1}.actions{grid-column:2;grid-row:1}.prompt-wrap{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:112px minmax(0,1fr) auto}.project-name{width:112px;flex:auto;padding:10px 8px;font-size:12px}.prompt{min-height:46px;font-size:13px}.reference-image-button{padding:7px 8px;font-size:10px}.actions .mode{order:0}.actions #generate{order:1;padding:9px 11px}.actions #exportButton{display:none}.actions #engineInfo{display:inline-flex;padding:9px 10px;font-size:11px}.actions #importModel{display:inline-flex;padding:7px 8px;font-size:10px}.actions .mode button{font-size:11px;padding:7px 8px}.top-left{top:9px;left:9px}.top-right{top:9px;right:9px}.bottom-left{left:9px;bottom:9px}.bottom-right{right:9px;bottom:9px}.pill{font-size:10px;padding:7px 9px}#progressWrap{left:9px;right:9px;bottom:48px}}
+@media(max-width:390px){.brand{font-size:11px}.actions{gap:4px}.actions .mode button{padding:6px}.actions #generate{font-size:11px;padding:8px}.project-name{width:98px}.prompt-wrap{grid-template-columns:98px minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
@@ -42,6 +42,9 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
  <div class="prompt-wrap">
   <input id="projectName" class="project-name" aria-label="Project name" placeholder="Untitled" value="">
   <textarea id="prompt" class="prompt" aria-label="Describe your 3D creation" rows="1" placeholder="Describe a highly detailed model: a 1955 lowrider, monster truck, dragon, city..."></textarea>
+  <button id="referenceImageButton" class="reference-image-button" type="button" title="Upload a reference image for image-to-3D generation">＋ Image</button>
+  <input id="referenceImageInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <div id="referencePreview" class="reference-preview" hidden><img id="referenceThumbnail" alt="Reference image preview"><span id="referenceFilename">Reference image</span><button id="removeReferenceImage" type="button" aria-label="Remove reference image">✕</button></div>
  </div>
  <div class="actions">
   <div class="mode" role="group" aria-label="Creation mode">
@@ -81,7 +84,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const host=document.getElementById('viewport');
 const $=id=>document.getElementById(id);
-let scene,camera,renderer,controls,modelRoot=null,activeSpec=null,activeMode='model',previewAction=null,forming=false;
+let scene,camera,renderer,controls,modelRoot=null,activeSpec=null,activeMode='model',previewAction=null,forming=false,referenceImageFile=null,referenceImageUrl=null;
 const skinMaterialCache=new WeakMap();
 const clock=new THREE.Clock();
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
@@ -516,7 +519,24 @@ function applySkin(spec){
  setStatus('SKIN APPLIED · GEOMETRY UNCHANGED');
  toast('Skin applied. Original part materials and model geometry are preserved.');
 }
-function generate(){if(forming){toast('Please wait for the current model to finish forming.');return}const spec=makeSpec();if(!spec)return;if(activeMode==='skins'){applySkin(spec);return}animateFormation(spec)}
+async function generateImageModel(){
+ if(!referenceImageFile){toast('Choose a reference image first.');return}
+ const project=$('projectName').value.trim()||'Image to 3D Character';$('projectName').value=project;$('projectLabel').textContent=project.toUpperCase();
+ const button=$('generate');button.disabled=true;setStatus('IMAGE TO 3D · LOADING REFERENCE');$('modelInfo').textContent='TRELLIS IMAGE-TO-3D · GPU GENERATION';
+ const form=new FormData();form.append('image',referenceImageFile);form.append('seed','1');form.append('texture_size','1024');form.append('simplify','0.95');
+ try{
+  const endpoint=new URL('/generate/image',window.FOUNDRY_API_BASE||window.location.origin).toString();
+  const response=await fetch(endpoint,{method:'POST',body:form});
+  if(!response.ok){let detail='Image-to-3D service returned HTTP '+response.status;try{const payload=await response.json();if(payload.detail)detail=payload.detail}catch{}throw new Error(detail)}
+  const blob=await response.blob(),url=URL.createObjectURL(blob);
+  new GLTFLoader().load(url,gltf=>{
+   if(modelRoot)clearModel();modelRoot=gltf.scene;previewAction=null;modelRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(modelRoot);frameObject(modelRoot);
+   activeSpec={schema:'3d-model-document/v1',projectName:project,prompt:$('prompt').value.trim()||'3D model generated from uploaded reference image',kind:'image-to-3d',sourceEngine:'Microsoft TRELLIS Image-to-3D',createdAt:new Date().toISOString(),referenceFilename:referenceImageFile.name,construction:{detail:'high',textured:true}};
+   setStatus('IMAGE-BASED 3D MODEL COMPLETE');$('modelInfo').textContent='TRELLIS IMAGE-TO-3D · GLB MODEL';toast('Your reference image has been converted into a 3D model.');URL.revokeObjectURL(url);button.disabled=false;
+  },undefined,error=>{URL.revokeObjectURL(url);button.disabled=false;setStatus('3D IMPORT FAILED');toast('The generated GLB could not be opened: '+(error?.message||'unknown error'))});
+ }catch(error){button.disabled=false;setStatus('IMAGE-TO-3D UNAVAILABLE');toast(error.message||'Image-to-3D generation failed.')}
+}
+function generate(){if(forming){toast('Please wait for the current model to finish forming.');return}if(referenceImageFile){if(activeMode==='skins'){toast('Reference-image generation is available in 3D Models mode.');return}generateImageModel();return}const spec=makeSpec();if(!spec)return;if(activeMode==='skins'){applySkin(spec);return}animateFormation(spec)}
 function sceneDocument(){if(!modelRoot||!activeSpec)throw new Error('Generate a model first.');const savedPosition=modelRoot.position.clone(),savedRotation=modelRoot.rotation.clone();try{modelRoot.position.set(0,0,0);modelRoot.rotation.set(0,0,0);const exportScene=new THREE.Scene();exportScene.name=activeSpec.projectName||'Model';exportScene.add(modelRoot.clone(true));const data=exportScene.toJSON();return{...activeSpec,documentType:'Portable Three.js Model Document',exportScope:'Model geometry and model materials only; studio lights, floor, grid and viewport helpers are excluded.',animationPolicy:'Preview animations are intentionally excluded. The exported model is static.',scene:data,constructionCode:"import * as THREE from 'three';\\nconst loader = new THREE.ObjectLoader();\\nconst modelScene = loader.parse(modelDocument.scene);\\nscene.add(modelScene);"}}finally{modelRoot.position.copy(savedPosition);modelRoot.rotation.copy(savedRotation)}}
 function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function safeName(s){return(s||'Untitled').replace(/[^a-z0-9-_]+/gi,'-').replace(/^-|-$/g,'')||'Untitled'}
@@ -586,6 +606,9 @@ $('glbFile').addEventListener('change',e=>{
   URL.revokeObjectURL(url);e.target.value='';setStatus('IMPORT FAILED');
  });
 });
+$('referenceImageButton').addEventListener('click',()=>$('referenceImageInput').click());
+$('referenceImageInput').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){toast('Choose a PNG, JPEG, or WebP image.');event.target.value='';return}if(file.size>12*1024*1024){toast('Reference images must be 12 MB or smaller.');event.target.value='';return}referenceImageFile=file;if(referenceImageUrl)URL.revokeObjectURL(referenceImageUrl);referenceImageUrl=URL.createObjectURL(file);$('referenceThumbnail').src=referenceImageUrl;$('referenceFilename').textContent=file.name;$('referencePreview').hidden=false;$('referenceImageButton').textContent='✓ Image';setStatus('REFERENCE IMAGE READY · IMAGE TO 3D');});
+$('removeReferenceImage').addEventListener('click',()=>{referenceImageFile=null;if(referenceImageUrl)URL.revokeObjectURL(referenceImageUrl);referenceImageUrl=null;$('referenceImageInput').value='';$('referenceThumbnail').removeAttribute('src');$('referencePreview').hidden=true;$('referenceImageButton').textContent='＋ Image';setStatus('REFERENCE IMAGE REMOVED');});
 $('generate').addEventListener('click',generate);$('prompt').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')generate()});$('modelMode').addEventListener('click',()=>{activeMode='model';$('modelMode').setAttribute('aria-pressed','true');$('skinMode').setAttribute('aria-pressed','false')});$('skinMode').addEventListener('click',()=>{activeMode='skins';$('skinMode').setAttribute('aria-pressed','true');$('modelMode').setAttribute('aria-pressed','false')});$('projectName').addEventListener('input',()=>{$('projectLabel').textContent=($('projectName').value.trim()||'Untitled').toUpperCase()});$('resetView').addEventListener('click',()=>{if(modelRoot)frameObject(modelRoot);else{camera.position.set(12,10,16);controls.target.set(0,1,0);controls.update()}});function toggleExport(){const m=$('exportMenu');m.style.display=m.style.display==='block'?'none':'block'}$('exportButton').addEventListener('click',toggleExport);$('exportQuick').addEventListener('click',toggleExport);$('exportDocument').addEventListener('click',()=>{$('exportMenu').style.display='none';exportJSON()});$('exportProject').addEventListener('click',()=>{$('exportMenu').style.display='none';exportHTML()});$('copyCode').addEventListener('click',()=>{$('exportMenu').style.display='none';copyThreeCode()});init();
 </script>
 </body>
