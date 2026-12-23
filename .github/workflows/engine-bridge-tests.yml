@@ -10,6 +10,8 @@ on:
       - "trellis-backend/openscad_adapter.py"
       - "trellis-backend/freecad_adapter.py"
       - "trellis-backend/film_pipeline.py"
+      - "trellis-backend/Dockerfile"
+      - "docker-compose.yml"
       - "index.html"
       - "trellis-backend/tests/**"
       - ".github/workflows/engine-bridge-tests.yml"
@@ -46,3 +48,5 @@ jobs:
       - name: Run engine bridge unit tests
         working-directory: trellis-backend
         run: python -m unittest discover -s tests -v
+      - name: Build deployable CPU/Blender container
+        run: docker build -f trellis-backend/Dockerfile -t foundry-film-studio:ci .
