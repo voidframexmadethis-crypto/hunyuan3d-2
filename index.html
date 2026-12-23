@@ -33,7 +33,7 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
 #exportMenu button{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;border-color:transparent;font-size:12px}
 #exportMenu button:hover{background:#1d2b40}
 @media(max-width:760px){.topbar{grid-template-columns:1fr auto;gap:8px;padding:9px}.brand{grid-column:1}.actions{grid-column:2;grid-row:1}.prompt-wrap{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:112px minmax(0,1fr) auto}.project-name{width:112px;flex:auto;padding:10px 8px;font-size:12px}.prompt{min-height:46px;font-size:13px}.reference-image-button{padding:7px 8px;font-size:10px}.actions .mode{order:0}.actions #generate{order:1;padding:9px 11px}.actions #exportButton{display:none}.actions #engineInfo{display:inline-flex;padding:9px 10px;font-size:11px}.actions #importModel{display:inline-flex;padding:7px 8px;font-size:10px}.actions .mode button{font-size:11px;padding:7px 8px}.top-left{top:9px;left:9px}.top-right{top:9px;right:9px}.bottom-left{left:9px;bottom:9px}.bottom-right{right:9px;bottom:9px}.pill{font-size:10px;padding:7px 9px}#progressWrap{left:9px;right:9px;bottom:48px}}
-@media(max-width:390px){.brand{font-size:11px}.actions{gap:4px}.actions .mode button{padding:6px}.actions #generate{font-size:11px;padding:8px}.project-name{width:98px}.prompt-wrap{grid-template-columns:98px minmax(0,1fr) auto}}
+@media(max-width:390px){#coasterBuilder{font-size:10px;padding:7px 8px}.brand{font-size:11px}.actions{gap:4px}.actions .mode button{padding:6px}.actions #generate{font-size:11px;padding:8px}.project-name{width:98px}.prompt-wrap{grid-template-columns:98px minmax(0,1fr) auto}}
 </style>
 </head>
 <body>
@@ -51,6 +51,7 @@ button,select{font:inherit}button{border:1px solid #34465e;background:#172234;co
    <button id="modelMode" aria-pressed="true">3D Models</button>
    <button id="skinMode" aria-pressed="false">Skins Only</button>
   </div>
+  <a id="coasterBuilder" href="coaster-studio.html" style="display:inline-flex;align-items:center;justify-content:center;border:1px solid #34465e;background:#172234;color:#f2f6ff;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap">🎢 Coaster Builder</a>
   <button id="engineInfo" title="Check which production engines are connected to this studio">✦ ENGINE STATUS</button>
   <button id="generate" class="primary">Generate</button>
   <button id="importModel" title="Import a downloaded GLB model">Import GLB</button>
