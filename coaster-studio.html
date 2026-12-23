@@ -114,14 +114,36 @@ function addTrack(curve){
  for(let i=0;i<=N;i+=24){const c=curve.getPointAt(i/N);if(c.y>2.8){const foot=c.clone();foot.y=.1;rod(rideRoot,foot.toArray(),c.toArray(),.16,supportMat);const brace=c.clone();brace.x+=2.2;brace.y=.2;rod(rideRoot,brace.toArray(),c.toArray(),.075,supportMat);box(rideRoot,3,.18,1,foot.x,.12,foot.z,supportMat)}}
 }
 function buildTrain(){
- trainCars.forEach(c=>rideRoot.remove(c));trainCars=[];const count=THREE.MathUtils.clamp(+$('cars').value||7,3,12),seats=+$('seatRows').value||4,paint=mat($('trainColor').value,.68,.22),dark=mat('#202a38',.35,.35),rubber=mat('#101319',.05,.8),metal=mat('#dbe5ef',.9,.2),seat=mat('#202d42',.12,.72);
- for(let n=0;n<count;n++){const car=new THREE.Group();car.name='Custom train car '+(n+1);box(car,2.65,.34,2.05,0,.55,0,paint);box(car,2.3,.12,1.82,0,.78,0,dark);
-  for(let row=0;row<2;row++)for(let s=0;s<seats/2;s++){const z=(s-(seats/2-1)/2)*.62;box(car,.64,.48,.48,(row-.5)*.9,1.12,z,seat);const bar=rod(car,[row===0?-.32:.32,1.43,z],[row===0?-.32:.32,.98,z],.045,metal);bar.name='Seat restraint';}
-  for(const x of [-.86,.86])for(const z of [-.93,.93]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.17,20),rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.32,z);car.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.19,16),metal);hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);car.add(hub)}
-  box(car,.16,.28,1.5,1.31,.65,0,metal);trainCars.push(car);rideRoot.add(car);
+ trainCars.forEach(c=>rideRoot.remove(c));trainCars=[];
+ const count=THREE.MathUtils.clamp(+$('cars').value||7,3,12),seats=+$('seatRows').value||4,style=$('trainStyle').value,wing=style.includes('Wing'),floorless=style.includes('Floorless'),wooden=style.includes('Wooden'),family=style.includes('Family');
+ const paint=mat($('trainColor').value,.68,.22),dark=mat('#202a38',.35,.35),rubber=mat('#101319',.05,.8),metal=mat('#dbe5ef',.9,.2),seat=mat(wooden?'#704b32':'#202d42',.12,.72),accent=mat(wooden?'#c28a4d':'#7a91aa',.55,.32);
+ for(let n=0;n<count;n++){
+  const car=new THREE.Group();car.name='Custom '+style+' train car '+(n+1);
+  const width=wing?3.45:2.05;
+  box(car,2.65,.34,width,0,.55,0,paint);box(car,2.3,.12,width-.22,0,.78,0,dark);
+  if(wooden){for(let k=0;k<5;k++)box(car,2.3,.045,.07,0,.88,(k-2)*.28,accent)}
+  if(family){box(car,2.35,.55,1.8,0,1.02,0,paint);box(car,.08,.36,1.45,1.19,1.06,0,metal)}
+  if(wing){
+   for(let row=0;row<2;row++)for(const side of [-1,1]){
+    const z=side*1.36,x=(row-.5)*.9;box(car,.68,.48,.58,x,1.12,z,seat);
+    rod(car,[x-.28,1.45,z],[x-.28,1.0,z],.045,metal);rod(car,[x+.28,1.45,z],[x+.28,1.0,z],.045,metal);
+    box(car,.75,.08,.1,x,1.39,z-side*.24,metal);
+   }
+  }else{
+   for(let row=0;row<2;row++)for(let s=0;s<seats/2;s++){
+    const z=(s-(seats/2-1)/2)*.62,x=(row-.5)*.9;box(car,.64,.48,.48,x,1.12,z,seat);
+    const bar=rod(car,[x,1.43,z],[x,.98,z],.045,metal);bar.name=$('restraints').value+' restraint';
+    if(floorless)box(car,.12,.08,.46,x+.26,.68,z,accent);
+   }
+  }
+  if(!family){const nose=new THREE.Mesh(new THREE.ConeGeometry(.86,.85,4),paint);nose.rotation.z=-Math.PI/2;nose.scale.set(1,.52,1);nose.position.set(1.55,.72,0);car.add(nose)}
+  for(const x of [-.86,.86])for(const z of [-(wing?1.48:.93),wing?1.48:.93]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.17,20),rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.32,z);car.add(wheel);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.19,16),metal);hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);car.add(hub)
+  }
+  box(car,.16,.28,width-.35,1.31,.65,0,metal);trainCars.push(car);rideRoot.add(car)
  }
-}
-function buildStation(){const m=mat('#27384b',.55,.38),roof=mat('#1d2c42',.65,.28);box(rideRoot,13,.5,8,-39,1,-3,m);box(rideRoot,14,.35,9,-39,5,-3,roof);for(const x of [-45,-33])for(const z of [-7,1])rod(rideRoot,[x,1,z],[x,5,z],.18,roof);for(let x=-44;x<-33;x+=2)box(rideRoot,.12,.18,7,x,3.3,-3,mat('#8798ad',.6,.3))}
+}function buildStation(){const m=mat('#27384b',.55,.38),roof=mat('#1d2c42',.65,.28);box(rideRoot,13,.5,8,-39,1,-3,m);box(rideRoot,14,.35,9,-39,5,-3,roof);for(const x of [-45,-33])for(const z of [-7,1])rod(rideRoot,[x,1,z],[x,5,z],.18,roof);for(let x=-44;x<-33;x+=2)box(rideRoot,.12,.18,7,x,3.3,-3,mat('#8798ad',.6,.3))}
 function addTree(x,z,style){const trunk=mat('#594330',.05,.9),leaf=mat(style==='desert'?'#89904b':style==='coastal'?'#277b70':'#2f8057',.05,.86);const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2,8),trunk);t.position.set(x,1,z);rideRoot.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(style==='desert'?1.2:1.55,10,8),leaf);crown.position.set(x,2.7,z);crown.scale.set(1,1.35,1);rideRoot.add(crown)}
 function addScenery(){const style=$('parkStyle').value,ground=mat(style==='desert'?'#9a8055':style==='coastal'?'#a9a18a':style==='industrial'?'#4b5964':style==='fantasy'?'#344b4b':'#47724e',0,.95);const floor=new THREE.Mesh(new THREE.PlaneGeometry(170,130),ground);floor.rotation.x=-Math.PI/2;floor.position.y=-.28;rideRoot.add(floor);
  const density=$('trees').value==='high'?36:$('trees').value==='low'?12:24;for(let i=0;i<density;i++){const x=((i*37)%83)-41,z=((i*23)%53)-26;if(Math.abs(x)>33||Math.abs(z)>18)addTree(x,z,style)}
