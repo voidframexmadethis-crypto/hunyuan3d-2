@@ -518,10 +518,18 @@ async function generateImageModel(){
  const button=$('generate');button.disabled=true;setStatus('IMAGE TO 3D · LOADING REFERENCE');$('modelInfo').textContent='TRELLIS IMAGE-TO-3D · GPU GENERATION';
  const form=new FormData();referenceImageFiles.forEach(file=>form.append('images',file));form.append('seed','1');form.append('texture_size','1024');form.append('simplify','0.95');
  try{
-  const endpoint=new URL('/generate/image',window.FOUNDRY_API_BASE||window.location.origin).toString();
+  const apiBase=(window.FOUNDRY_API_BASE||window.location.origin).replace(/\/$/,'');
+  let health;
+  try{health=await fetch(apiBase+'/health',{method:'GET',headers:{'Accept':'application/json'}})}catch{throw new Error('Cannot reach the 3D generation server. The studio page is open, but its GPU service is not connected yet.')}
+  if(health.status===404||health.status===405)throw new Error('The image was uploaded, but this website has no TRELLIS GPU service connected. The image-to-3D server must be deployed before generation can start.');
+  if(!health.ok)throw new Error('The TRELLIS server health check failed (HTTP '+health.status+').');
+  const healthData=await health.json().catch(()=>({}));
+  if(healthData.cuda===false)throw new Error('The TRELLIS server is online, but it has no NVIDIA CUDA GPU available for image generation.');
+  const endpoint=apiBase+'/generate/image';
   const response=await fetch(endpoint,{method:'POST',body:form});
   if(!response.ok){let detail='Image-to-3D service returned HTTP '+response.status;try{const payload=await response.json();if(payload.detail)detail=payload.detail}catch{}throw new Error(detail)}
-  const blob=await response.blob(),url=URL.createObjectURL(blob);
+  const contentType=response.headers.get('content-type')||'';if(!contentType.includes('model/gltf-binary')&&!contentType.includes('application/octet-stream'))throw new Error('The TRELLIS server responded, but did not return a GLB 3D model.');
+  const blob=await response.blob();if(!blob.size)throw new Error('The TRELLIS server returned an empty 3D model file.');const url=URL.createObjectURL(blob);
   new GLTFLoader().load(url,gltf=>{
    if(modelRoot)clearModel();modelRoot=gltf.scene;previewAction=null;modelRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(modelRoot);frameObject(modelRoot);
    activeSpec={schema:'3d-model-document/v1',projectName:project,prompt:$('prompt').value.trim()||'3D model generated from uploaded reference image',kind:'image-to-3d',sourceEngine:'Microsoft TRELLIS Image-to-3D',createdAt:new Date().toISOString(),referenceFilenames:referenceImageFiles.map(file=>file.name),construction:{detail:'high',textured:true}};
