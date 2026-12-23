@@ -4,6 +4,7 @@ Run this process on a Linux host with a supported NVIDIA CUDA GPU.
 The iPhone browser calls this API; it does not run the model locally.
 """
 import os
+import subprocess
 import tempfile
 import threading
 from typing import Annotated, Literal
