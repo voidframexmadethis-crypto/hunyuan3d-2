@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>Foundry · AI Coaster Builder</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#080b12;--panel:#111a28;--line:#2b3b52;--text:#f1f6ff;--muted:#9aabc1;--cyan:#67e8f9;--violet:#a78bfa}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--line);background:#090e17;z-index:5;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.1em;white-space:nowrap}.brand span{color:var(--cyan)}
+a,button,select,input,textarea{font:inherit}button,a.button{border:1px solid #354861;background:#172438;color:var(--text);border-radius:10px;padding:10px 12px;font-weight:750;text-decoration:none;cursor:pointer}button.primary{background:linear-gradient(120deg,#087f99,#5b49a8);border:0}button:disabled{opacity:.5}
+#prompt{flex:1;min-width:180px;min-height:42px;max-height:90px;resize:vertical;background:#0e1725;color:white;border:1px solid #30435d;border-radius:10px;padding:10px}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;flex:1;min-height:0}
+#stage{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 40%,#1a2b40,#080d16 70%);overflow:hidden}#view{position:absolute;inset:0;touch-action:none}#view canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;z-index:2;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.pill{background:#08111dcc;border:1px solid #34475f;border-radius:999px;padding:8px 11px;font-size:11px;color:#dbe9fa;backdrop-filter:blur(8px)}
+#cameraActions{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#toast{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#101c2c;border:1px solid #3b506a;border-radius:12px;padding:10px 14px;z-index:8;opacity:0;transition:opacity .2s;max-width:90%;text-align:center;pointer-events:none}#toast.show{opacity:1}
+aside{overflow:auto;background:#0d1420;border-left:1px solid var(--line);padding:12px;overscroll-behavior:contain}
+section{border:1px solid #293a50;background:#111b2a;border-radius:13px;padding:12px;margin-bottom:10px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:#dceaff}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}
+input,select,textarea{width:100%;background:#0a1220;color:white;border:1px solid #344861;border-radius:9px;padding:10px;min-height:40px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.actions button{padding:9px 7px;font-size:12px}
+small,.hint{font-size:11px;line-height:1.45;color:var(--muted)}.status{font-size:11px;color:#9be8c5;margin-top:8px;min-height:16px}
+#homeLink{font-size:12px;padding:8px 10px}
+@media(max-width:760px){header{gap:7px;padding:8px}.brand{font-size:12px}#prompt{order:3;flex-basis:100%;width:100%;min-height:44px}.top-action{font-size:11px;padding:8px 9px!important}#layout{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) minmax(255px,42dvh)}aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;overflow:auto}section{margin:0;padding:10px}.wide{grid-column:1/-1}#cameraActions{top:54px;right:8px}#cameraActions button{font-size:10px;padding:7px 8px}.hud{top:8px;left:8px}.pill{font-size:10px;padding:7px 9px}}
+@media(max-width:390px){aside{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">✦ FOUNDRY <span>COASTER LAB</span></div>
+ <a class="button top-action" id="homeLink" href="index.html">← 3D Modeling</a>
+ <textarea id="prompt" rows="1" aria-label="Describe your roller coaster" placeholder="Describe your coaster: a huge steel hyper coaster with a  loop, zero-G roll, twisted camelbacks and a custom Intamin-style train..."></textarea>
+ <button class="primary top-action" id="build">✦ BUILD COASTER</button>
+</header>
+<div id="layout">
+ <main id="stage">
+  <div id="view" aria-label="Interactive 3D roller coaster viewport"></div>
+  <div class="hud"><div class="pill" id="rideStatus">READY · BUILD YOUR RIDE</div><div class="pill" id="stats">TRACK · —</div></div>
+  <div id="cameraActions"><button id="orbit">Orbit View</button><button id="rideCam">Front Seat POV</button><button id="playRide">▶ Ride</button></div>
+  <div id="toast"></div>
+ </main>
+ <aside>
+  <section class="wide">
+   <h2>01 · Track design</h2>
+   <label for="layoutType">Coaster layout</label><select id="layoutType"><option value="hyper">Steel hyper coaster</option><option value="loop">Looping coaster</option><option value="launch">Multi-launch coaster</option><option value="corkscrew">Corkscrew / zero-G rolls</option><option value="family">Family coaster</option></select>
+   <div class="grid2"><div><label for="height">Max height (m)</label><input id="height" type="number" min="12" max="180" value="72"></div><div><label for="cars">Train cars</label><input id="cars" type="number" min="3" max="12" value="7"></div></div>
+   <div class="grid2"><div><label for="trackColor">Track color</label><input id="trackColor" type="color" value="#e63b55"></div><div><label for="supportColor">Support color</label><input id="supportColor" type="color" value="#d8e1ed"></div></div>
+   <div class="actions"><button id="regenerate">Regenerate track</button><button id="validate">Check ride physics</button></div>
+   <p class="hint">Describe custom inversions in the prompt. The current builder creates procedural layouts and reports estimated geometry-based checks, not certified engineering approval.</p>
+  </section>
+  <section>
+   <h2>02 · Custom train</h2>
+   <label for="trainStyle">Train design</label><select id="trainStyle"><option>Modern steel coaster</option><option>Intamin-style multi-row</option><option>Wing coaster</option><option>Floorless coaster</option><option>Wooden coaster train</option><option>Family mine train</option></select>
+   <div class="grid2"><div><label for="seatRows">Seats per row</label><select id="seatRows"><option>2</option><option selected>4</option><option>6</option></select></div><div><label for="trainColor">Train color</label><input id="trainColor" type="color" value="#f4b942"></div></div>
+   <label for="restraints">Restraints</label><select id="restraints"><option>Over-the-shoulder</option><option selected>Lap bar</option><option>Wing restraint</option><option>None / family</option></select>
+   <button id="updateTrain" style="width:100%;margin-top:9px">Generate custom train</button>
+   <p class="hint">Every generated coaster receives its own train. Train options change the visible train geometry in this preview.</p>
+  </section>
+  <section>
+   <h2>03 · Park & scenery</h2>
+   <label for="parkStyle">World theme</label><select id="parkStyle"><option value="lush">Lush theme park</option><option value="desert">Desert canyon</option><option value="coastal">Coastal boardwalk</option><option value="industrial">Industrial / urban</option><option value="fantasy">Fantasy park</option></select>
+   <div class="grid2"><div><label for="trees">Tree density</label><select id="trees"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div><div><label for="lights">Park lights</label><select id="lights"><option value="on" selected>On</option><option value="off">Off</option></select></div></div>
+   <button id="regenScenery" style="width:100%;margin-top:9px">Generate park scenery</button>
+  </section>
+  <section>
+   <h2>04 · Custom ride audio</h2>
+   <label for="soundType">Sound to preview</label><select id="soundType"><option value="lift">Chain lift / anti-rollback</option><option value="wheels">Train wheel rumble</option><option value="launch">Launch system</option><option value="brakes">Magnetic brakes</option><option value="station">Station ambience</option></select>
+   <div class="actions"><button id="playSound">▶ Preview sound</button><button id="recordSound">● Record 6 sec</button></div>
+   <p class="hint">Synthesizes original preview audio in the browser. Recording availability depends on Safari's media recorder support.</p>
+  </section>
+  <section class="wide">
+   <h2>05 · Export & handoff</h2>
+   <div class="actions"><button id="exportGLB">Export complete ride GLB</button><button id="exportProject">Export ride project JSON</button><button id="exportCSV">Export track CSV</button><button id="exportHandoff">UC2 / UC3 handoff files</button></div>
+   <p class="hint">GLB includes generated track, train and scenery. CSV contains sampled track centerline geometry. The handoff bundle is an interchange package, not a verified native UC2 save or guaranteed UC3 import. Native format adapters require validation against each game's actual importer.</p>
+   <div class="status" id="status">Ready. Build a coaster to begin.</div>
+  </section>
+ </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const $=id=>document.getElementById(id),host=$('view');
+let scene,camera,renderer,controls,rideRoot,trackCurve,trainCars=[],rideActive=false,rideProgress=0,rideCamera=false,lastTime=0,audioContext=null,activeSource=null;
+const mat=(c,m=0.35,r=0.42)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2800)}
+function status(s){$('status').textContent=s}
+function box(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function rod(parent,a,b,r,m){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o}
+function makeCurve(kind,height){
+ const h=THREE.MathUtils.clamp(height,12,180),p=[];
+ if(kind==='hyper')p.push([-34,3,0],[-24,5,0],[-16,h,0],[-8,h*.72,0],[2,9,4],[12,6,10],[22,h*.53,9],[30,7,2],[20,5,-12],[7,h*.36,-17],[-8,6,-13],[-24,4,-7],[-34,3,0]);
+ else if(kind==='loop')p.push([-34,3,0],[-24,5,0],[-14,h,0],[-8,h*.7,0],[0,12,0],[5,19,0],[6,28,0],[0,34,0],[-6,28,0],[-5,19,0],[0,12,0],[12,8,8],[20,14,13],[26,7,6],[20,4,-8],[4,3,-13],[-18,3,-10],[-34,3,0]);
+ else if(kind==='launch')p.push([-34,3,0],[-22,3,0],[-10,3,0],[3,5,0],[16,h,0],[25,h*.68,7],[30,8,12],[18,5,16],[5,10,13],[-8,5,8],[-20,4,2],[-30,3,-5],[-34,3,0]);
+ else if(kind==='corkscrew')p.push([-34,3,0],[-22,4,0],[-12,h,0],[-4,h*.7,0],[6,8,0],[15,11,4],[23,8,8],[28,13,4],[23,8,0],[14,11,-5],[4,6,-10],[-8,5,-13],[-20,4,-8],[-34,3,0]);
+ else p.push([-34,3,0],[-24,8,0],[-15,18,0],[-7,8,4],[2,6,8],[11,16,10],[20,7,6],[26,5,-2],[16,4,-11],[0,5,-12],[-16,4,-8],[-34,3,0]);
+ return new THREE.CatmullRomCurve3(p.map(v=>new THREE.Vector3(v[0],v[1],v[2])),false,'catmullrom',0.42);
+}
+function clearRide(){if(rideRoot){scene.remove(rideRoot);rideRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}rideRoot=new THREE.Group();rideRoot.name='Foundry Generated Roller Coaster';scene.add(rideRoot);trainCars=[]}
+function addTrack(curve){
+ const railMat=mat($('trackColor').value,.72,.22),tieMat=mat('#4b5665',.72,.45),supportMat=mat($('supportColor').value,.7,.3);
+ const frames=curve.computeFrenetFrames(500,false),N=500,offset=.43;
+ for(const side of [-1,1]){
+  const pts=[];for(let i=0;i<=N;i++){const c=curve.getPointAt(i/N),b=frames.binormals[i];pts.push(c.clone().addScaledVector(b,side*offset))}
+  const railCurve=new THREE.CatmullRomCurve3(pts);const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,Math.max(500,N),.105,10,false),railMat);rail.castShadow=true;rideRoot.add(rail);
+ }
+ for(let i=0;i<=N;i+=5){const c=curve.getPointAt(i/N),b=frames.binormals[i],a=c.clone().addScaledVector(b,-offset),d=c.clone().addScaledVector(b,offset);rod(rideRoot,a.toArray(),d.toArray(),.065,tieMat)}
+ for(let i=0;i<=N;i+=24){const c=curve.getPointAt(i/N);if(c.y>2.8){const foot=c.clone();foot.y=.1;rod(rideRoot,foot.toArray(),c.toArray(),.16,supportMat);const brace=c.clone();brace.x+=2.2;brace.y=.2;rod(rideRoot,brace.toArray(),c.toArray(),.075,supportMat);box(rideRoot,3,.18,1,foot.x,.12,foot.z,supportMat)}}
+}
+function buildTrain(){
+ trainCars.forEach(c=>rideRoot.remove(c));trainCars=[];const count=THREE.MathUtils.clamp(+$('cars').value||7,3,12),seats=+$('seatRows').value||4,paint=mat($('trainColor').value,.68,.22),dark=mat('#202a38',.35,.35),rubber=mat('#101319',.05,.8),metal=mat('#dbe5ef',.9,.2),seat=mat('#202d42',.12,.72);
+ for(let n=0;n<count;n++){const car=new THREE.Group();car.name='Custom train car '+(n+1);box(car,2.65,.34,2.05,0,.55,0,paint);box(car,2.3,.12,1.82,0,.78,0,dark);
+  for(let row=0;row<2;row++)for(let s=0;s<seats/2;s++){const z=(s-(seats/2-1)/2)*.62;box(car,.64,.48,.48,(row-.5)*.9,1.12,z,seat);const bar=rod(car,[row===0?-.32:.32,1.43,z],[row===0?-.32:.32,.98,z],.045,metal);bar.name='Seat restraint';}
+  for(const x of [-.86,.86])for(const z of [-.93,.93]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.17,20),rubber);wheel.rotation.x=Math.PI/2;wheel.position.set(x,.32,z);car.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.19,16),metal);hub.rotation.x=Math.PI/2;hub.position.copy(wheel.position);car.add(hub)}
+  box(car,.16,.28,1.5,1.31,.65,0,metal);trainCars.push(car);rideRoot.add(car);
+ }
+}
+function buildStation(){const m=mat('#27384b',.55,.38),roof=mat('#1d2c42',.65,.28);box(rideRoot,13,.5,8,-39,1,-3,m);box(rideRoot,14,.35,9,-39,5,-3,roof);for(const x of [-45,-33])for(const z of [-7,1])rod(rideRoot,[x,1,z],[x,5,z],.18,roof);for(let x=-44;x<-33;x+=2)box(rideRoot,.12,.18,7,x,3.3,-3,mat('#8798ad',.6,.3))}
+function addTree(x,z,style){const trunk=mat('#594330',.05,.9),leaf=mat(style==='desert'?'#89904b':style==='coastal'?'#277b70':'#2f8057',.05,.86);const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2,8),trunk);t.position.set(x,1,z);rideRoot.add(t);const crown=new THREE.Mesh(new THREE.SphereGeometry(style==='desert'?1.2:1.55,10,8),leaf);crown.position.set(x,2.7,z);crown.scale.set(1,1.35,1);rideRoot.add(crown)}
+function addScenery(){const style=$('parkStyle').value,ground=mat(style==='desert'?'#9a8055':style==='coastal'?'#a9a18a':style==='industrial'?'#4b5964':style==='fantasy'?'#344b4b':'#47724e',0,.95);const floor=new THREE.Mesh(new THREE.PlaneGeometry(170,130),ground);floor.rotation.x=-Math.PI/2;floor.position.y=-.28;rideRoot.add(floor);
+ const density=$('trees').value==='high'?36:$('trees').value==='low'?12:24;for(let i=0;i<density;i++){const x=((i*37)%83)-41,z=((i*23)%53)-26;if(Math.abs(x)>33||Math.abs(z)>18)addTree(x,z,style)}
+ const fence=mat('#b8c6d8',.65,.35);for(let x=-32;x<=32;x+=4){rod(rideRoot,[x,.2,-22],[x,1.3,-22],.07,fence);rod(rideRoot,[x,.2,22],[x,1.3,22],.07,fence)}for(let z=-22;z<=22;z+=4){rod(rideRoot,[-42,.2,z],[-42,1.3,z],.07,fence);rod(rideRoot,[42,.2,z],[42,1.3,z],.07,fence)}
+ if($('lights').value==='on'){const pole=mat('#263548',.75,.28),glow=new THREE.MeshStandardMaterial({color:'#ffe4a3',emissive:'#ffb94d',emissiveIntensity:1.8});for(let i=0;i<12;i++){const x=(i%4)*23-34,z=Math.floor(i/4)*17-17;rod(rideRoot,[x,0,z],[x,6,z],.12,pole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.24,12,8),glow);bulb.position.set(x,6,z);rideRoot.add(bulb)}}
+ buildStation();
+}
+function buildRide(){rideActive=false;rideCamera=false;clearRide();const h=+$('height').value||72;trackCurve=makeCurve($('layoutType').value,h);addTrack(trackCurve);addScenery();buildTrain();rideProgress=0;frameRide();const len=trackCurve.getLength();$('stats').textContent='TRACK · '+Math.round(len)+' m · '+trainCars.length+' CARS';$('rideStatus').textContent='COASTER GENERATED · CUSTOM TRAIN INCLUDED';status('Generated track, train, supports and park scenery.');toast('Your coaster and its custom train are ready!')}
+function frameRide(){const box3=new THREE.Box3().setFromObject(rideRoot),center=box3.getCenter(new THREE.Vector3()),size=box3.getSize(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(max*.85,max*.72,max*1.12));camera.near=.1;camera.far=max*20;camera.updateProjectionMatrix();controls.update()}
+function updateTrainPositions(){if(!trackCurve||!trainCars.length)return;const len=trackCurve.getLength(),spacing=3.35;trainCars.forEach((car,i)=>{const d=((rideProgress*len-i*spacing)%len+len)%len,p=d/len,point=trackCurve.getPointAt(p),tan=trackCurve.getTangentAt(p);car.position.copy(point).add(new THREE.Vector3(0,.55,0));car.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),tan)})}
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-lastTime)/1000||0);lastTime=t;if(rideActive&&trackCurve){rideProgress=(rideProgress+dt*.035)%1;updateTrainPositions();if(rideCamera){const p=(rideProgress+1)%1,pt=trackCurve.getPointAt(p),tan=trackCurve.getTangentAt(p);camera.position.copy(pt).add(new THREE.Vector3(0,1.5,0));camera.lookAt(pt.clone().add(tan.multiplyScalar(10)))}}controls.update();renderer.render(scene,camera)}
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#8caec4');scene.fog=new THREE.Fog('#8caec4',100,230);camera=new THREE.PerspectiveCamera(50,host.clientWidth/host.clientHeight,.1,1000);camera.position.set(65,55,80);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;host.appendChild(renderer.domElement);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;scene.add(new THREE.HemisphereLight(0xddeeff,0x43533d,2.1));const sun=new THREE.DirectionalLight(0xfff1d9,3.2);sun.position.set(40,70,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);window.addEventListener('resize',()=>{camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)});buildRide();requestAnimationFrame(tick)}
+function validate(){if(!trackCurve){toast('Build a coaster first.');return}const pts=trackCurve.getSpacedPoints(300),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));let sharp=0;for(let i=2;i<pts.length-2;i++){const a=pts[i].clone().sub(pts[i-1]).normalize(),b=pts[i+1].clone().sub(pts[i]).normalize();if(a.angleTo(b)>.45)sharp++}const msg='Geometry check: '+Math.round(maxY-minY)+' m vertical range; '+sharp+' high-curvature samples. This is a preview diagnostic only—not a structural, G-force, clearance or ride-safety certification.';status(msg);toast('Preview check complete. Not a certified engineering test.')}
+function download(name,type,data){const blob=new Blob([data],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)}
+function safe(s){return(s||'Foundry-Coaster').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'foundry-coaster'}
+function projectData(){if(!trackCurve)throw new Error('Build a coaster first.');const samples=trackCurve.getSpacedPoints(500).map(p=>({x:+p.x.toFixed(4),y:+p.y.toFixed(4),z:+p.z.toFixed(4)}));return{format:'Foundry Coaster Project',schemaVersion:1,createdAt:new Date().toISOString(),prompt:$('prompt').value,layout:$('layoutType').value,maxHeight:+$('height').value,trackColor:$('trackColor').value,supportColor:$('supportColor').value,train:{style:$('trainStyle').value,cars:trainCars.length,seatsPerRow:+$('seatRows').value,color:$('trainColor').value,restraints:$('restraints').value},park:{theme:$('parkStyle').value,treeDensity:$('trees').value,lights:$('lights').value},trackCenterline:samples,exportNotes:'Geometry interchange only. This JSON is not a native UC2 save file or a guaranteed UC3 project.'}}
+async function exportGLB(){try{if(!rideRoot)throw new Error('Build a coaster first.');status('Preparing GLB export…');const exporter=new GLTFExporter();const data=await exporter.parseAsync(rideRoot,{binary:true,onlyVisible:true});download(safe('foundry-coaster')+'.glb','model/gltf-binary',data);status('Complete ride GLB exported.');toast('GLB contains track, train and generated scenery.')}catch(e){status('GLB export failed: '+e.message);toast(e.message)}}
+function exportCSV(){const d=projectData(),rows=['index,x,y,z'];d.trackCenterline.forEach((p,i)=>rows.push([i,p.x,p.y,p.z].join(',')));download(safe('foundry-coaster')+'-track.csv','text/csv',rows.join('\n'));toast('Sampled track centerline CSV exported.')}
+function exportJSON(){download(safe('foundry-coaster')+'.foundry-coaster.json','application/json',JSON.stringify(projectData(),null,2));toast('Foundry coaster project exported.')}
+function exportHandoff(){const d=projectData(),manifest={title:'Foundry coaster interchange handoff',nativeImportVerified:false,files:['foundry-coaster.glb','foundry-coaster-track.csv','foundry-coaster.foundry-coaster.json'],targetNotes:{UC2:'Native save/import mapping still requires validation against the current Ultimate Coaster 2 importer.',UC3:'Track CSV is a sampled centerline interchange file; validate required CSV schema and import behavior before claiming direct compatibility.'},project:d};download('foundry-coaster-handoff.json','application/json',JSON.stringify(manifest,null,2));exportCSV();exportJSON();exportGLB();toast('Handoff files prepared. Native game import is not yet verified.')}
+function audioPreview(type,record){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast('Web Audio is unavailable in this browser.');return}if(!audioContext)audioContext=new AC();audioContext.resume();if(activeSource){try{activeSource.stop()}catch(e){}activeSource=null}
+ const dest=record?audioContext.createMediaStreamDestination():audioContext.destination,master=audioContext.createGain();master.gain.value=.22;master.connect(dest);const start=audioContext.currentTime,duration=record?6:3.5;
+ function tone(freq,at,len,wave,gain){const o=audioContext.createOscillator(),g=audioContext.createGain();o.type=wave||'sine';o.frequency.setValueAtTime(freq,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(gain||.4,at+.015);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g);g.connect(master);o.start(at);o.stop(at+len);activeSource=o}
+ if(type==='lift'){for(let t=0;t<duration;t+=.22){tone(780,start+t,.07,'square',.16);tone(520,start+t+.08,.07,'square',.12)}}
+ else if(type==='wheels'){for(let t=0;t<duration;t+=.12)tone(95+Math.random()*35,start+t,.1,'sawtooth',.07)}
+ else if(type==='launch'){tone(70,start,duration,'sawtooth',.25);const o=audioContext.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(90,start);o.frequency.exponentialRampToValueAtTime(1100,start+2.8);const g=audioContext.createGain();g.gain.setValueAtTime(.001,start);g.gain.linearRampToValueAtTime(.16,start+.4);g.gain.linearRampToValueAtTime(.001,start+duration);o.connect(g);g.connect(master);o.start(start);o.stop(start+duration);activeSource=o}
+ else if(type==='brakes'){for(let t=0;t<duration;t+=.35){tone(1400,start+t,.22,'sine',.18);tone(90,start+t,.16,'triangle',.15)}}
+ else{for(let t=0;t<duration;t+=.65){tone(440,start+t,.28,'sine',.04);tone(554,start+t+.1,.32,'sine',.035)}}
+ if(record){const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';if(!window.MediaRecorder){toast('This Safari version cannot record audio directly. Preview is available.');return}const rec=new MediaRecorder(dest.stream,{mimeType:mime}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>download('foundry-custom-'+type+'.webm',mime,new Blob(chunks,{type:mime}));rec.start();setTimeout(()=>rec.stop(),duration*1000);toast('Recording original '+type+' sound for six seconds…')}else toast('Previewing original '+type+' sound.')}
+$('build').addEventListener('click',buildRide);$('regenerate').addEventListener('click',buildRide);$('updateTrain').addEventListener('click',()=>{if(!trackCurve){buildRide();return}buildTrain();updateTrainPositions();toast('Custom train regenerated for this coaster.')});$('regenScenery').addEventListener('click',()=>{if(!trackCurve){buildRide();return}buildRide()});$('validate').addEventListener('click',validate);$('orbit').addEventListener('click',()=>{rideCamera=false;rideActive=false;toast('Orbit camera enabled.')});$('rideCam').addEventListener('click',()=>{if(!trackCurve){toast('Build a coaster first.');return}rideActive=true;rideCamera=true;toast('Front-seat ride camera enabled.')});$('playRide').addEventListener('click',()=>{if(!trackCurve){toast('Build a coaster first.');return}rideActive=!rideActive;$('playRide').textContent=rideActive?'Ⅱ Pause Ride':'▶ Ride';if(rideActive)updateTrainPositions()});$('exportGLB').addEventListener('click',exportGLB);$('exportProject').addEventListener('click',exportJSON);$('exportCSV').addEventListener('click',exportCSV);$('exportHandoff').addEventListener('click',exportHandoff);$('playSound').addEventListener('click',()=>audioPreview($('soundType').value,false));$('recordSound').addEventListener('click',()=>audioPreview($('soundType').value,true));$('prompt').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')buildRide()});
+init();
+</script>
+</body>
+</html>
