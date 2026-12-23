@@ -75,6 +75,13 @@ No paths or license secrets are written back to the browser. Paid/proprietary ap
 
 Blender now has a first declarative batch adapter. The API accepts up to 80 allow-listed primitive objects (cube, UV sphere, cylinder, cone and torus), bounded transforms and PBR base material values. It creates a temporary JSON job description, invokes Blender in background mode with factory startup, exports a GLB, enforces a 180-second timeout, and never accepts arbitrary Python or shell commands from the browser. This is an initial engine execution proof, not a complete Blender feature set or an AI model generator.
 
+## Text-to-game-asset pipeline
+
+- `POST /pipeline/plan` — classify a prompt and report whether TRELLIS and Blender are available on this host.
+- `POST /pipeline/generate/text` — run TRELLIS text-to-3D, then import its GLB into Blender for transform application, normal recalculation, bounded decimation toward a 30,000-face target, grounding/centering and GLB export.
+
+The combined route is available only in the GPU `app.py` service, not the standalone CPU `engine_app.py` container. It requires a working TRELLIS CUDA runtime **and** a detected Blender executable on that same GPU host. The returned GLB is optimized for downstream game use, but this adapter does not rig characters, create collision meshes, generate LOD sets, or guarantee engine-specific material compatibility. A live end-to-end model generation still requires deployment on a compatible NVIDIA GPU host.
+
 ## Image-to-3D pipeline
 
 The TRELLIS API now includes an image-conditioned generation endpoint based on the official `TrellisImageTo3DPipeline`. It validates one to four uploaded reference views, their file types, byte sizes and pixel dimensions, uses TRELLIS multi-view inference when multiple angles are supplied, and generates a textured GLB, and serializes GPU jobs. Text and image pipelines are switched one at a time to avoid trying to keep both large model families resident in VRAM. This endpoint requires a deployed CUDA-capable GPU service; the browser upload control alone does not make image generation available on a static-only host.
