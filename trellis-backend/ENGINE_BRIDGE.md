@@ -32,6 +32,10 @@ It does **not** download desktop applications, install operating systems package
 
 The registry is intentionally explicit: listing an engine means the bridge knows how to identify and route toward it, not that the software is bundled or installed.
 
+## Run the full TRELLIS studio and GPU API on one origin
+
+From `trellis-backend`, install the TRELLIS runtime and its dependencies on a compatible CUDA host, then run `uvicorn app:app --host 0.0.0.0 --port 7860`. The GPU app serves the studio at `/`, exposes `/engines`, and handles `/generate/text` and `/generate/image` on the same origin. The browser image-upload flow therefore posts directly to the active service without a separate browser-side API URL. This deployment requires the full TRELLIS CUDA environment and model weights; it is not a static-only deployment.
+
 ## Start the standalone engine bridge
 
 From the `trellis-backend` directory, install the small API requirements and run:
