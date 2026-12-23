@@ -4,7 +4,7 @@
 
 The engine bridge is a host-side discovery and routing layer. It identifies which supported desktop engines are actually installed on the machine running the API, reports their capabilities, and recommends detected engines for a requested task.
 
-It does **not** download desktop applications, install operating systems packages, grant licenses, or make an iPhone browser a substitute for a workstation. The browser remains the control surface; the API host runs heavy desktop and AI workloads.
+It does **not** download desktop applications, install operating systems packages, grant licenses, or make an iPhone browser a substitute for a workstation. The browser remains the control surface; the API host runs heavy desktop and AI workloads. The standalone `engine_app.py` service runs without PyTorch, TRELLIS weights or a CUDA GPU.
 
 ## Supported engine families
 
@@ -21,6 +21,17 @@ It does **not** download desktop applications, install operating systems package
 | ZBrush | High-resolution digital sculpting | Commercial |
 
 The registry is intentionally explicit: listing an engine means the bridge knows how to identify and route toward it, not that the software is bundled or installed.
+
+## Start the standalone engine bridge
+
+From the `trellis-backend` directory, install the small API requirements and run:
+
+```bash
+pip install -r requirements.txt
+uvicorn engine_app:app --host 0.0.0.0 --port 7861
+```
+
+This starts the engine bridge independently of the TRELLIS GPU service. It detects only software installed on that API host; it does not install desktop applications or provide proprietary licenses.
 
 ## API
 
