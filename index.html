@@ -537,7 +537,42 @@ async function generateImageModel(){
   },undefined,error=>{URL.revokeObjectURL(url);button.disabled=false;setStatus('3D IMPORT FAILED');toast('The generated GLB could not be opened: '+(error?.message||'unknown error'))});
  }catch(error){button.disabled=false;setStatus('IMAGE-TO-3D UNAVAILABLE');toast(error.message||'Image-to-3D generation failed.')}
 }
-function generate(){if(forming){toast('Please wait for the current model to finish forming.');return}if(referenceImageFiles.length){if(activeMode==='skins'){toast('Reference-image generation is available in 3D Models mode.');return}generateImageModel();return}const spec=makeSpec();if(!spec)return;if(activeMode==='skins'){applySkin(spec);return}animateFormation(spec)}
+async function generateTextModel(spec){
+ const apiBase=(window.FOUNDRY_API_BASE||window.location.origin).replace(/\\/$/,'');
+ let healthData;
+ try{
+  const health=await fetch(apiBase+'/health',{headers:{Accept:'application/json'},cache:'no-store'});
+  if(!health.ok)return false;
+  healthData=await health.json();
+ }catch{return false}
+ // The CPU engine bridge intentionally has no CUDA field. Keep local creation
+ // available there; only dispatch to TRELLIS when a real CUDA GPU is reported.
+ if(healthData.cuda!==true)return false;
+ const button=$('generate');button.disabled=true;
+ setStatus('AI TEXT-TO-3D · CONNECTING TO TRELLIS');
+ $('modelInfo').textContent='MICROSOFT TRELLIS · GPU TEXT-TO-3D';
+ try{
+  const response=await fetch(apiBase+'/generate/text',{method:'POST',headers:{'Content-Type':'application/json','Accept':'model/gltf-binary'},body:JSON.stringify({prompt:spec.prompt,seed:1,texture_size:1024,simplify:.95})});
+  if(!response.ok){let detail='TRELLIS text-to-3D returned HTTP '+response.status;try{const payload=await response.json();if(payload.detail)detail=payload.detail}catch{}throw new Error(detail)}
+  const type=response.headers.get('content-type')||'';
+  if(!type.includes('model/gltf-binary')&&!type.includes('application/octet-stream'))throw new Error('TRELLIS did not return a GLB model.');
+  const blob=await response.blob();if(!blob.size)throw new Error('TRELLIS returned an empty model.');
+  const url=URL.createObjectURL(blob);
+  try{
+   const gltf=await new Promise((resolve,reject)=>new GLTFLoader().load(url,resolve,undefined,reject));
+   if(modelRoot)clearModel();
+   modelRoot=gltf.scene;previewAction=null;
+   modelRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   scene.add(modelRoot);frameObject(modelRoot);
+   activeSpec={...spec,sourceEngine:'Microsoft TRELLIS Text-to-3D',createdAt:new Date().toISOString(),construction:{...spec.construction,detail:'AI-generated',textured:true}};
+   setStatus('AI TEXT-TO-3D MODEL COMPLETE');
+   $('modelInfo').textContent='TRELLIS GPU MODEL · GLB';
+   toast('TRELLIS created your 3D model.');
+  }finally{URL.revokeObjectURL(url)}
+  return true;
+ }finally{button.disabled=false}
+}
+function generate(){if(forming){toast('Please wait for the current model to finish forming.');return}if(referenceImageFiles.length){if(activeMode==='skins'){toast('Reference-image generation is available in 3D Models mode.');return}generateImageModel();return}const spec=makeSpec();if(!spec)return;if(activeMode==='skins'){applySkin(spec);return}generateTextModel(spec).then(usedAI=>{if(!usedAI)animateFormation(spec)}).catch(error=>{setStatus('AI TEXT-TO-3D FAILED');toast(error.message||'AI generation failed. Your current model is preserved.')})}
 function sceneDocument(){if(!modelRoot||!activeSpec)throw new Error('Generate a model first.');const savedPosition=modelRoot.position.clone(),savedRotation=modelRoot.rotation.clone();try{modelRoot.position.set(0,0,0);modelRoot.rotation.set(0,0,0);const exportScene=new THREE.Scene();exportScene.name=activeSpec.projectName||'Model';exportScene.add(modelRoot.clone(true));const data=exportScene.toJSON();return{...activeSpec,documentType:'Portable Three.js Model Document',exportScope:'Model geometry and model materials only; studio lights, floor, grid and viewport helpers are excluded.',animationPolicy:'Preview animations are intentionally excluded. The exported model is static.',scene:data,constructionCode:"import * as THREE from 'three';\\nconst loader = new THREE.ObjectLoader();\\nconst modelScene = loader.parse(modelDocument.scene);\\nscene.add(modelScene);"}}finally{modelRoot.position.copy(savedPosition);modelRoot.rotation.copy(savedRotation)}}
 function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function safeName(s){return(s||'Untitled').replace(/[^a-z0-9-_]+/gi,'-').replace(/^-|-$/g,'')||'Untitled'}
