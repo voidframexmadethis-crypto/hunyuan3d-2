@@ -14,6 +14,16 @@ It does **not** download desktop applications, install operating systems package
 | FreeCAD | Parametric CAD, constraints, assemblies, STEP workflows | Open source |
 | OpenSCAD | Scripted parametric solids and CSG | Open source |
 | MeshLab | Mesh cleanup, repair, simplification and conversion | Open source |
+| Assimp | Model import and format conversion | Open source |
+| glTF Transform | GLB/glTF optimization and compression | Open source |
+| OpenUSD tools | USD scene inspection, validation and packaging | Open source |
+| OpenImageIO | Texture and image processing | Open source |
+| FFmpeg | Video/audio encoding for previews and renders | Open source; codec build terms vary |
+| ImageMagick | Image conversion and batch processing | Open source |
+| Inkscape | SVG/vector asset pipeline | Open source |
+| GIMP / Krita | Raster editing, painting and texture authoring | Open source |
+| POV-Ray | Scripted ray-traced rendering | Open source |
+| Instant Meshes | Automatic quad remeshing / retopology | Open source |
 | Houdini | Procedural VFX, particles, fluids and destruction | Commercial / edition-specific |
 | Maya | Character rigging, animation and production workflows | Commercial |
 | 3ds Max | Hard-surface modeling and architectural visualization | Commercial |
@@ -40,6 +50,7 @@ This starts the Foundry studio and engine bridge on the same origin, so the stud
 - `POST /engines/blender/generate` — build a bounded, validated primitive assembly in an installed Blender background process and return a GLB.
 - `POST /engines/openscad/generate` — compile a bounded cube/sphere/cylinder assembly with installed OpenSCAD and return an STL.
 - `POST /engines/freecad/generate` — create bounded box/cylinder/sphere solids in FreeCAD and return a STEP CAD file.
+- `POST /generate/image` — accept a PNG/JPEG/WebP reference image and generate a textured GLB using `microsoft/TRELLIS-image-large`.
 - `GET /health` — existing TRELLIS inference readiness.
 
 Example recommendation request:
@@ -67,6 +78,14 @@ No paths or license secrets are written back to the browser. Commercial license 
 ## Implemented adapter
 
 Blender now has a first declarative batch adapter. The API accepts up to 80 allow-listed primitive objects (cube, UV sphere, cylinder, cone and torus), bounded transforms and PBR base material values. It creates a temporary JSON job description, invokes Blender in background mode with factory startup, exports a GLB, enforces a 180-second timeout, and never accepts arbitrary Python or shell commands from the browser. This is an initial engine execution proof, not a complete Blender feature set or an AI model generator.
+
+## Image-to-3D pipeline
+
+The TRELLIS API now includes an image-conditioned generation endpoint based on the official `TrellisImageTo3DPipeline`. It validates uploaded image type, byte size and pixel dimensions, generates a textured GLB, and serializes GPU jobs. Text and image pipelines are switched one at a time to avoid trying to keep both large model families resident in VRAM. This endpoint requires a deployed CUDA-capable GPU service; the browser upload control alone does not make image generation available on a static-only host.
+
+## Expanded binary discovery inventory
+
+The read-only engine registry now detects 20 desktop engines and supporting production tools, including Assimp, glTF Transform, OpenUSD utilities, OpenImageIO, FFmpeg, ImageMagick, Inkscape, GIMP, Krita, POV-Ray and Instant Meshes. Detection means only that an executable is on the API host PATH or explicitly supplied to the host process. It does not download, install, activate or license software. Most newly catalogued utilities currently have discovery metadata rather than a dedicated generation adapter.
 
 ## Implemented OpenSCAD adapter
 
