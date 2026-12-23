@@ -59,6 +59,85 @@ bpy.ops.export_scene.gltf(filepath=output_path, export_format="GLB", export_appl
 '''
 
 
+
+BLENDER_MESH_FINISH_SCRIPT = r'''
+import bpy, json, sys
+args = sys.argv[sys.argv.index("--") + 1:]
+input_path = args[args.index("--input") + 1]
+output_path = args[args.index("--output") + 1]
+target_faces = int(args[args.index("--target-faces") + 1])
+
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+bpy.ops.import_scene.gltf(filepath=input_path)
+meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+if not meshes:
+    raise RuntimeError("Generated GLB contains no mesh objects")
+
+bpy.ops.object.select_all(action="DESELECT")
+for obj in meshes:
+    obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+    # Apply rotation and scale while preserving imported materials and UVs.
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+total_faces = sum(len(obj.data.polygons) for obj in meshes)
+if total_faces > target_faces:
+    ratio = max(0.02, min(1.0, target_faces / float(total_faces)))
+    for obj in meshes:
+        modifier = obj.modifiers.new(name="Foundry_Game_Optimization", type="DECIMATE")
+        modifier.ratio = ratio
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+# Ground the asset and center its footprint around the world origin.
+bpy.context.view_layer.update()
+corners = [obj.matrix_world @ __import__("mathutils").Vector(corner)
+           for obj in meshes for corner in obj.bound_box]
+min_x = min(v.x for v in corners); max_x = max(v.x for v in corners)
+min_y = min(v.y for v in corners); max_y = max(v.y for v in corners)
+min_z = min(v.z for v in corners)
+for obj in meshes:
+    obj.location.x -= (min_x + max_x) / 2.0
+    obj.location.y -= (min_y + max_y) / 2.0
+    obj.location.z -= min_z
+bpy.ops.export_scene.gltf(filepath=output_path, export_format="GLB", export_apply=True)
+'''
+
+
+def finish_generated_glb(input_path: Path, executable: str, output_dir: Path,
+                         target_faces: int = 30000, timeout_seconds: int = 300) -> Path:
+    """Import a generated GLB, normalize transforms/normals, reduce polygon count,
+    ground and center the asset, and export a game-oriented GLB.
+    """
+    import uuid
+    if not input_path.is_file():
+        raise FileNotFoundError("Generated GLB does not exist.")
+    if not 1000 <= target_faces <= 500000:
+        raise ValueError("target_faces must be between 1000 and 500000.")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    job_id = uuid.uuid4().hex
+    script_path = output_dir / f"blender-finish-{job_id}.py"
+    output_path = output_dir / f"foundry-game-ready-{job_id}.glb"
+    script_path.write_text(BLENDER_MESH_FINISH_SCRIPT, encoding="utf-8")
+    try:
+        completed = subprocess.run(
+            [executable, "--background", "--factory-startup", "--python",
+             str(script_path), "--", "--input", str(input_path), "--output",
+             str(output_path), "--target-faces", str(target_faces)],
+            capture_output=True, text=True, timeout=timeout_seconds, check=False,
+        )
+        if completed.returncode != 0 or not output_path.is_file():
+            detail = (completed.stderr or completed.stdout or "Blender did not create a finished GLB")[-4000:]
+            raise RuntimeError(f"Blender mesh finishing failed: {detail}")
+        return output_path
+    finally:
+        script_path.unlink(missing_ok=True)
+
 def generate_primitive_assembly(spec: dict[str, Any], executable: str,
                                 output_dir: Path, timeout_seconds: int = 180) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
