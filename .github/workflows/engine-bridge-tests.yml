@@ -1,0 +1,27 @@
+name: Engine bridge tests
+
+on:
+  push:
+    paths:
+      - "trellis-backend/engine_runtime.py"
+      - "trellis-backend/tests/**"
+      - ".github/workflows/engine-bridge-tests.yml"
+  pull_request:
+    paths:
+      - "trellis-backend/engine_runtime.py"
+      - "trellis-backend/tests/**"
+      - ".github/workflows/engine-bridge-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run engine bridge unit tests
+        working-directory: trellis-backend
+        run: python -m unittest discover -s tests -v
