@@ -14,13 +14,15 @@ class FoundryExpansionTests(unittest.TestCase):
         requirements = (ROOT / "trellis-backend" / "requirements.txt").read_text()
         self.assertIn("TrellisImageTo3DPipeline", source)
         self.assertIn('@app.post("/generate/image")', source)
-        self.assertIn('outputs = _image_pipeline.run(reference, seed=seed)', source)
+        self.assertIn('_image_pipeline.run_multi_image(references, seed=seed)', source)
         self.assertIn("python-multipart", requirements)
 
     def test_prompt_ui_has_reference_image_upload_and_glb_import(self):
         source = (ROOT / "index.html").read_text()
         self.assertIn('id="referenceImageInput"', source)
-        self.assertIn("referenceImageFile", source)
+        self.assertIn("referenceImageFiles", source)
+        self.assertIn("multiple hidden", source)
+        self.assertIn("form.append('images',file)", source)
         self.assertIn("new URL('/generate/image'", source)
 
     def test_coaster_engine_has_block_brakes_chain_lift_and_train_followers(self):
