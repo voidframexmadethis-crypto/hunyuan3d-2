@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from trellis.pipelines import TrellisTextTo3DPipeline
 from trellis.utils import postprocessing_utils
+from engine_runtime import discover_engines, recommend_engine
 
 os.environ.setdefault("SPCONV_ALGO", "native")
 
@@ -95,3 +96,29 @@ def generate_text(request: TextGenerationRequest):
         raise HTTPException(status_code=500, detail=f"TRELLIS generation failed: {type(exc).__name__}: {exc}")
     finally:
         _generation_lock.release()
+
+
+@app.get("/engines")
+def engines():
+    """Return engines detected on this API host; never imply they are bundled."""
+    result = discover_engines()
+    result["trellis_inference"] = {
+        "status": "ready" if _pipeline is not None else "not_ready",
+        "model": MODEL_ID,
+        "cuda": torch.cuda.is_available(),
+    }
+    return result
+
+
+class EngineRecommendationRequest(BaseModel):
+    capabilities: list[str] = Field(default_factory=list, max_length=32)
+
+
+@app.post("/engines/recommend")
+def engine_recommendation(request: EngineRecommendationRequest):
+    """Recommend only engines whose executables were detected on this host."""
+    return {
+        "requested_capabilities": request.capabilities,
+        "recommendations": recommend_engine(request.capabilities),
+        "note": "No engine is installed or licensed by this endpoint.",
+    }
