@@ -18,6 +18,7 @@ from engine_runtime import discover_engines, recommend_engine
 from blender_adapter import generate_primitive_assembly
 from openscad_adapter import generate_scad_assembly
 from freecad_adapter import generate_freecad_assembly
+from film_pipeline import create_film_manifest, read_film_manifest
 
 
 OUTPUT_DIR = Path(os.getenv("FOUNDRY_OUTPUT_DIR", "/tmp/foundry-engine-jobs"))
@@ -179,3 +180,49 @@ def freecad_generate(request: FreeCADAssemblyRequest):
         headers={"X-Foundry-Engine": "FreeCAD"},
         background=BackgroundTask(output_path.unlink, missing_ok=True),
     )
+
+
+
+FILM_DIR = Path(os.getenv("FOUNDRY_FILM_DIR", "/tmp/foundry-film-projects"))
+
+
+class FilmProjectRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    fps: int = Field(default=24, ge=1, le=120)
+    resolution: Literal["1280x720", "1920x1080", "2560x1440", "3840x2160"] = "1920x1080"
+    scenes: list[dict] = Field(min_length=1, max_length=500)
+
+
+@app.get("/film/capabilities")
+def film_capabilities():
+    """Report installed tools; never imply that uninstalled DCC apps are ready."""
+    discovered = discover_engines()
+    return {
+        "production_manifest": "available",
+        "render_workers": "not_configured",
+        "engines": discovered.get("engines", []),
+        "pipeline": ["OpenUSD interchange", "Blender scene assembly",
+                     "Houdini procedural VFX (optional licensed worker)",
+                     "Maya character animation (optional licensed worker)",
+                     "OpenEXR frame sequences", "FFmpeg master encoding"],
+        "note": "Detected executables are host-local. This API does not install Blender, Houdini, Maya, plugins, or GPU drivers."
+    }
+
+
+@app.post("/film/projects")
+def create_film_project(request: FilmProjectRequest):
+    """Create a shot/frame production manifest; no frames are rendered by this route."""
+    try:
+        return create_film_manifest(request.model_dump(), FILM_DIR)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.get("/film/projects/{project_id}")
+def get_film_project(project_id: str):
+    try:
+        return read_film_manifest(project_id, FILM_DIR)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Film project not found.")
