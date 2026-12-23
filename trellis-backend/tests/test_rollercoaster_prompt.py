@@ -19,8 +19,8 @@ class RollerCoasterPromptTests(unittest.TestCase):
     def test_registered_builder_has_dual_rails_and_supports(self):
         self.assertIn("id:'rollercoaster'", self.source)
         self.assertIn("function buildRollerCoaster(spec,root)", self.source)
-        self.assertIn("Left continuous steel rail", self.source)
-        self.assertIn("Right continuous steel rail", self.source)
+        self.assertIn("Left continuous banked steel rail", self.source)
+        self.assertIn("Right continuous banked steel rail", self.source)
         self.assertIn("Steel support column", self.source)
 
 
