@@ -25,6 +25,14 @@ class FoundryExpansionTests(unittest.TestCase):
         self.assertIn("form.append('images',file)", source)
         self.assertIn("const endpoint=apiBase+'/generate/image';", source)
 
+    def test_text_prompt_uses_trellis_when_cuda_is_connected_and_falls_back_locally(self):
+        source = (ROOT / "index.html").read_text()
+        self.assertIn("async function generateTextModel(spec)", source)
+        self.assertIn("healthData.cuda!==true", source)
+        self.assertIn("apiBase+'/generate/text'", source)
+        self.assertIn("generateTextModel(spec).then(usedAI=>{if(!usedAI)animateFormation(spec)}", source)
+        self.assertIn("Microsoft TRELLIS Text-to-3D", source)
+
     def test_coaster_engine_has_block_brakes_chain_lift_and_train_followers(self):
         source = (ROOT / "index.html").read_text()
         for feature in ("Block occupancy sensor", "Magnetic trim brake block",
