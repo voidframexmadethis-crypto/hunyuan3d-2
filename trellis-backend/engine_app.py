@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
 from engine_runtime import discover_engines, recommend_engine
+from pipeline_orchestrator import build_pipeline_plan
 from blender_adapter import generate_primitive_assembly
 from openscad_adapter import generate_scad_assembly
 from freecad_adapter import generate_freecad_assembly
@@ -54,6 +55,27 @@ def film_studio_home():
     if not FILM_STUDIO_HTML.is_file():
         raise HTTPException(status_code=503, detail="Film Studio page is missing from this deployment.")
     return HTMLResponse(FILM_STUDIO_HTML.read_text(encoding="utf-8"))
+
+
+class PipelinePlanRequest(BaseModel):
+    prompt: str = Field(min_length=3, max_length=1200)
+    asset_type: Literal["vehicle", "character", "environment", "prop", "unknown"] | None = None
+    output_format: Literal["glb", "gltf", "fbx", "obj", "stl"] = "glb"
+
+
+@app.post("/pipeline/plan")
+def pipeline_plan(request: PipelinePlanRequest):
+    """Build an honest, free-only job plan without pretending stages have run."""
+    try:
+        return build_pipeline_plan(
+            request.prompt,
+            discover_engines(),
+            ai_ready=False,
+            requested_format=request.output_format,
+            asset_type=request.asset_type,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 
 @app.get("/health")
