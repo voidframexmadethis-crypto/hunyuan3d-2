@@ -329,8 +329,8 @@ const BUILDER_REGISTRY=[
  {id:'plant',label:'Plants',match:p=>/tree|plant|flower|rose|tulip|pine|fir|spruce|bush|potted/.test(p),build:buildPlant},
  {id:'machine',label:'Machines',match:p=>/machine|generator|compressor|pump|engine|factory equipment|industrial/.test(p),build:buildMachine},
  {id:'tool',label:'Tools',match:p=>/wrench|spanner|hammer|mallet|screwdriver|toolbox/.test(p),build:buildTool},
- {id:'sword',label:'Bladed props',match:p=>/sword|blade|katana/.test(p),build:buildSword}
- {id:'coffin',label:'Coffins and caskets',match:p=>/coffin|casket/.test(p),build:buildCoffin}
+ {id:'sword',label:'Bladed props',match:p=>/sword|blade|katana/.test(p),build:buildSword},
+ {id:'coffin',label:'Coffins and caskets',match:p=>/coffin|casket/.test(p),build:buildCoffin},
 ];
 function classify(prompt){const p=prompt.toLowerCase();return BUILDER_REGISTRY.find(entry=>entry.match(p))?.id||null}
 function colorFromPrompt(p){const s=p.toLowerCase();const colors=[['candy apple red','#c82032'],['pearl white','#f2eee4'],['midnight blue','#142c59'],['royal blue','#2454b8'],['lime green','#83b735'],['forest green','#245c42'],['metallic purple','#673c9c'],['hot pink','#e54d9b'],['rose gold','#b87968'],['gunmetal','#555d68'],['silver','#b8c3ce'],['chrome','#dce6ef'],['gold','#c49a37'],['copper','#b86a3c'],['teal','#28a99f'],['orange','#df742d'],['purple','#7042a0'],['pink','#d96b9d'],['green','#347d58'],['blue','#2466bd'],['red','#b8323c'],['white','#e5e7eb'],['black','#242a34']];for(const [k,v] of colors)if(s.includes(k))return v;return'#c46b42'}
