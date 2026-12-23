@@ -23,7 +23,7 @@ from trellis.pipelines import TrellisTextTo3DPipeline, TrellisImageTo3DPipeline
 from trellis.utils import postprocessing_utils
 from engine_runtime import discover_engines, recommend_engine
 from pipeline_orchestrator import build_pipeline_plan
-from blender_adapter import generate_primitive_assembly
+from blender_adapter import generate_primitive_assembly, finish_generated_glb
 from openscad_adapter import generate_scad_assembly
 from freecad_adapter import generate_freecad_assembly
 
@@ -159,6 +159,67 @@ def generate_text(request: TextGenerationRequest):
         raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"TRELLIS generation failed: {type(exc).__name__}: {exc}")
+    finally:
+        _generation_lock.release()
+
+
+@app.post("/pipeline/generate/text")
+def generate_game_asset(request: TextGenerationRequest):
+    """Generate with TRELLIS, then finish the actual mesh with Blender before returning it."""
+    if not torch.cuda.is_available():
+        raise HTTPException(status_code=503, detail="A CUDA GPU is required for AI geometry generation.")
+    if not _generation_lock.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="The GPU is busy. Please try again shortly.")
+    raw_path = OUTPUT_DIR / f"foundry-raw-{uuid.uuid4().hex}.glb"
+    finished_path = None
+    try:
+        _activate_text_pipeline()
+        outputs = _pipeline.run(request.prompt, seed=request.seed)
+        glb = postprocessing_utils.to_glb(
+            outputs["gaussian"][0], outputs["mesh"][0],
+            simplify=request.simplify, texture_size=request.texture_size,
+        )
+        glb.export(str(raw_path))
+        blender = next((item for item in discover_engines().get("engines", [])
+                        if item.get("id") == "blender"
+                        and item.get("status") == "available"
+                        and item.get("detected_executable")), None)
+        if not blender:
+            raise HTTPException(
+                status_code=503,
+                detail="TRELLIS generated the raw model, but Blender is not installed on this GPU host. The game-asset finishing stage cannot run.",
+            )
+        finished_path = finish_generated_glb(
+            raw_path, blender["detected_executable"], OUTPUT_DIR, target_faces=30000,
+        )
+        raw_path.unlink(missing_ok=True)
+        return FileResponse(
+            path=str(finished_path),
+            media_type="model/gltf-binary",
+            filename="foundry-game-ready.glb",
+            headers={
+                "X-Foundry-Pipeline": "TRELLIS+Blender",
+                "X-Foundry-Geometry": "AI-generated",
+                "X-Foundry-Finishing": "decimated-normalized-grounded",
+                "X-Foundry-Target-Faces": "30000",
+            },
+            background=BackgroundTask(finished_path.unlink, missing_ok=True),
+        )
+    except HTTPException:
+        raw_path.unlink(missing_ok=True)
+        if finished_path:
+            finished_path.unlink(missing_ok=True)
+        raise
+    except subprocess.TimeoutExpired:
+        raw_path.unlink(missing_ok=True)
+        if finished_path:
+            finished_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=504, detail="Blender game-asset finishing timed out.")
+    except Exception as exc:
+        raw_path.unlink(missing_ok=True)
+        if finished_path:
+            finished_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=500, detail=f"Foundry asset pipeline failed: {type(exc).__name__}: {exc}")
     finally:
         _generation_lock.release()
 
