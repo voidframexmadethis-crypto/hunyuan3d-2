@@ -46,6 +46,18 @@ jobs:
         run: |
           python scripts/extract_inline_module.py
           node --check /tmp/foundry-inline.mjs
+      - name: Check Film Studio JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          source = Path("film-studio.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", source, re.S)
+          if not scripts:
+              raise SystemExit("Film Studio page has no inline application script")
+          Path("/tmp/film-studio.mjs").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/film-studio.mjs
       - name: Run engine bridge unit tests
         working-directory: trellis-backend
         run: python -m unittest discover -s tests -v
